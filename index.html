@@ -6567,7 +6567,7 @@ $('txtEd').addEventListener('blur', () => closeTextEditor(true));
 const chartEl = $('chart');
 const local = e => { const r = chartEl.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; };
 const inPane = ({x, y}) => x >= 0 && x <= paneW() && y >= 0 && y <= paneH();
-const lockChart = on => chart.applyOptions(on ? {handleScroll:false, handleScale:false} : {handleScroll:{mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false}, handleScale:{pinch:true, mouseWheel:true, axisPressedMouseMove:true, axisDoubleClickReset:true}});
+const lockChart = on => chart.applyOptions(on ? {handleScroll:false, handleScale:false} : {handleScroll:{mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true}, handleScale:{pinch:true, mouseWheel:true, axisPressedMouseMove:true, axisDoubleClickReset:true}});
 let uid = Date.now();
 function newDrawing(type, a){
   const d = {id: 'd' + (uid++).toString(36), type, pts:[{...a}], color:DEF_COLOR[type] || '#42a5f5', width:1, style:'solid', ext:false};
@@ -16131,7 +16131,7 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) $('wrap').addE
 // doble toque en el gráfico: vuelve a ajustarlo (en el móvil es difícil recolocarlo con el dedo)
 let lastTap = 0;
 $('chart').addEventListener('touchend', e => { if (e.touches.length) return; const t = Date.now(); if (t - lastTap < 300){ fitChart(); lastTap = 0; } else lastTap = t; }, {passive:true});
-try{ chart.applyOptions({handleScale:{pinch:true, mouseWheel:true, axisPressedMouseMove:true, axisDoubleClickReset:true}, handleScroll:{mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false}}); }catch(e){}
+try{ chart.applyOptions({handleScale:{pinch:true, mouseWheel:true, axisPressedMouseMove:true, axisDoubleClickReset:true}, handleScroll:{mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true}}); }catch(e){}
 Graficos.full = {set:setFull, fit:fitChart, get on(){ return FULL.on; }};
 
 // ---------- Ajustes > Puerta para Claude ----------
