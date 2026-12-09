@@ -2,13 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gráficos">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
+<style>@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -889,6 +890,14 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #vgBox{left:4px;bottom:28px;font-size:10px;padding:4px 5px;max-width:calc(100% - 8px)}#vgBox td,#vgBox th{padding:1px 3px}#vgBox td.vgN{max-width:96px}
 #dirBadge{left:auto;right:6px;bottom:auto;top:44px;transform:none;max-width:62%;font-size:10px;padding:4px 7px;text-align:left}
 }
+/* Pantalla completa: solo el gráfico */
+#chart,#wrap{touch-action:none}
+.ux-full header,.ux-full #tools,.ux-full #rbar{display:none!important}
+.ux-full #vgBox table{display:none}.ux-full #vgBox{bottom:28px}
+#fullBar{position:absolute;top:6px;right:72px;z-index:7;display:flex;gap:6px}#fullBar[hidden]{display:none}
+#fullBar button{width:38px;height:38px;border-radius:19px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+@media(max-width:600px){#fullBar{right:66px;top:auto;bottom:34px}}
+#fullBtn[aria-pressed=true]{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -931,6 +940,7 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
   <div id="status" class="wait"><i></i><span>Conectando…</span></div>
   <button id="refreshBtn" title="Actualizar el gráfico (Mayús + clic: recargar todo)" aria-label="Actualizar el gráfico"><svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16.2 3.5v3.2H13"/></svg></button>
   <div class="snapw">
+    <button id="fullBtn" title="Pantalla completa: solo el gráfico (F)" aria-label="Pantalla completa" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3.5 8V3.5H8M12 3.5h4.5V8M16.5 12v4.5H12M8 16.5H3.5V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="snapBtn" title="Captura del gráfico (Alt + S)" aria-label="Captura del gráfico" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M3 6.5h3l1.5-2h5l1.5 2h3v9H3z"/><circle cx="10" cy="11" r="3"/></svg></button>
     <div id="snapMenu" role="menu">
       <button data-snap="save" role="menuitem">Guardar imagen<kbd>Alt + S</kbd></button>
@@ -6557,7 +6567,7 @@ $('txtEd').addEventListener('blur', () => closeTextEditor(true));
 const chartEl = $('chart');
 const local = e => { const r = chartEl.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; };
 const inPane = ({x, y}) => x >= 0 && x <= paneW() && y >= 0 && y <= paneH();
-const lockChart = on => chart.applyOptions({handleScroll:!on, handleScale:!on});
+const lockChart = on => chart.applyOptions(on ? {handleScroll:false, handleScale:false} : {handleScroll:{mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false}, handleScale:{pinch:true, mouseWheel:true, axisPressedMouseMove:true, axisDoubleClickReset:true}});
 let uid = Date.now();
 function newDrawing(type, a){
   const d = {id: 'd' + (uid++).toString(36), type, pts:[{...a}], color:DEF_COLOR[type] || '#42a5f5', width:1, style:'solid', ext:false};
@@ -16087,6 +16097,42 @@ function djWire(){
 }
 setInterval(() => { djBx(); const b = $('djBox'); if (b && djLoad().some(e => !e.t1) && !b.contains(document.activeElement)) djRender(); }, 5000);
 Graficos.dj = {open:djOpen, close:djClose, stats:djStats, snap:djSnap, get list(){ return djLoad(); }, render:djRender};
+
+// ---------- Pantalla completa y gestos en el móvil ----------
+// Pantalla completa: esconde la cabecera y las barras para que el gráfico ocupe todo; en el iPhone (donde Safari no deja
+// poner una página a pantalla completa) lo hace con la propia página, y si la abres desde el icono de la pantalla de inicio
+// tampoco se ven las barras de Safari. Gestos: pellizcar sobre el gráfico hace zoom al GRÁFICO, no a la página.
+const FULL = {on:false};
+const fullBar = document.createElement('div'); fullBar.id = 'fullBar'; fullBar.hidden = true;
+fullBar.innerHTML = `<button id="fullFit" title="Ver las últimas velas a tamaño normal" aria-label="Ajustar gráfico">⟲</button><button id="fullExit" title="Salir de pantalla completa (Esc)" aria-label="Salir de pantalla completa">✕</button>`;
+$('wrap').append(fullBar);
+function setFull(on){
+  FULL.on = on; document.documentElement.classList.toggle('ux-full', on);
+  $('fullBtn').setAttribute('aria-pressed', on); fullBar.hidden = !on;
+  const d = document, el = d.documentElement;
+  try{
+    if (on && el.requestFullscreen && !d.fullscreenElement) el.requestFullscreen().catch(() => {});
+    if (!on && d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(() => {});
+  }catch(e){}
+  requestAnimationFrame(() => { try{ chart.timeScale().applyOptions({}); }catch(e){} });
+}
+function fitChart(){ try{ const ts = chart.timeScale(); ts.applyOptions({barSpacing:Math.max(4, Math.min(12, (cfg.barSpacing || 8)))}); ts.scrollToRealTime(); candles.priceScale().applyOptions({autoScale:true}); }catch(e){} }
+$('fullBtn').addEventListener('click', () => setFull(!FULL.on));
+$('fullExit').addEventListener('click', () => setFull(false));
+$('fullFit').addEventListener('click', fitChart);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && FULL.on && !/iPhone|iPad/.test(navigator.userAgent)) setFull(false); });
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (e.key === 'Escape' && FULL.on){ setFull(false); }
+  else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey){ setFull(!FULL.on); }
+});
+// iPhone/iPad: que el pellizco sobre el gráfico no agrande la página entera
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) $('wrap').addEventListener(ev, e => e.preventDefault(), {passive:false});
+// doble toque en el gráfico: vuelve a ajustarlo (en el móvil es difícil recolocarlo con el dedo)
+let lastTap = 0;
+$('chart').addEventListener('touchend', e => { if (e.touches.length) return; const t = Date.now(); if (t - lastTap < 300){ fitChart(); lastTap = 0; } else lastTap = t; }, {passive:true});
+try{ chart.applyOptions({handleScale:{pinch:true, mouseWheel:true, axisPressedMouseMove:true, axisDoubleClickReset:true}, handleScroll:{mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false}}); }catch(e){}
+Graficos.full = {set:setFull, fit:fitChart, get on(){ return FULL.on; }};
 
 // ---------- Ajustes > Puerta para Claude ----------
 async function doorUi(st){
