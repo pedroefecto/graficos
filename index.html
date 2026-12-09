@@ -896,7 +896,7 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 .ux-full #vgBox table{display:none}.ux-full #vgBox{bottom:28px}
 #fullBar{position:absolute;top:6px;right:72px;z-index:7;display:flex;gap:6px}#fullBar[hidden]{display:none}
 #fullBar button{width:38px;height:38px;border-radius:19px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-@media(max-width:600px){#fullBar{right:64px;top:42%;bottom:auto;flex-direction:column}}
+@media(max-width:600px){#fullBar{right:6px;top:auto;bottom:34px;flex-direction:column-reverse}#vgBox{max-width:calc(100% - 54px);overflow-x:auto;font-size:9.5px}#vgBox td.vgN{max-width:76px}#vgBox td,#vgBox th{padding:1px 2px}}
 #fullBtn[aria-pressed=true]{color:var(--accent)}
 /* el navegador no hace zoom a la página: lo hace el gráfico */
 html,body{touch-action:pan-x pan-y}
