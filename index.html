@@ -905,6 +905,7 @@ html,body{touch-action:pan-x pan-y}
 
 #drawBtn{display:none}@media(max-width:600px){header .snapw{order:-1;display:flex;gap:4px}#drawBtn{display:grid}#drawBtn[aria-pressed=true]{color:var(--accent)}}
 #drawBtn,#fullBtn{width:34px;height:32px;padding:0;place-items:center;cursor:pointer;color:var(--dim)}#fullBtn{display:grid}#drawBtn svg,#fullBtn svg{width:18px;height:18px;display:block}
+header .snapw{display:flex;align-items:center;gap:4px}
 </style>
 </head>
 <body>
@@ -1027,8 +1028,8 @@ html,body{touch-action:pan-x pan-y}
     <h2><span>Objetos del gráfico</span><button id="obClose" aria-label="Cerrar">Cerrar</button></h2>
     <div id="obBody"></div>
   </aside>
-  <aside id="cf" class="pnl" aria-label="Confluencias">
-    <h2><span id="cfTitle">Confluencias</span><button id="cfX" aria-label="Cerrar">Cerrar</button></h2>
+  <aside id="cf" class="pnl" aria-label="Estrategias y estudios">
+    <h2><span id="cfTitle">Estrategias y estudios</span><button id="cfX" aria-label="Cerrar">Cerrar</button></h2>
     <div id="cfBody"></div>
   </aside>
   <aside id="vg" class="pnl" aria-label="Resumen y avisos">
@@ -1483,7 +1484,7 @@ html,body{touch-action:pan-x pan-y}
     <button id="obBtn" aria-expanded="false" aria-controls="ob" title="Objetos del gráfico: todo lo que hay puesto y cómo quitarlo" aria-label="Objetos del gráfico"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg><span id="obCount" class="obc"></span></button>
     <button id="lvBtn" aria-expanded="false" aria-controls="lv" title="Niveles de precio" aria-label="Niveles de precio"><svg viewBox="0 0 24 24"><path d="M3 6h12M3 12h18M3 18h9"/><rect x="16" y="4" width="5" height="4" rx="1"/><rect x="13" y="16" width="5" height="4" rx="1"/></svg></button>
     <button id="vgBtn" aria-expanded="false" aria-controls="vg" title="Resumen y avisos: vigila por ti los indicadores que elijas" aria-label="Resumen y avisos"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10M15 9.5v10"/></svg></button>
-    <button id="cfBtn" aria-expanded="false" aria-controls="cf" title="Confluencias: señales de compra y venta cuando se juntan tus condiciones (RSI, EMAs, zonas, liquidez, Bookmap…)" aria-label="Confluencias"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5.5"/><circle cx="15" cy="9.5" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/></svg></button>
+    <button id="cfBtn" aria-expanded="false" aria-controls="cf" title="Estrategias y estudios: Tendencia BTC, cartera de funding, grabador y datos (las señales de Confluencias están archivadas)" aria-label="Estrategias y estudios"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5.5"/><circle cx="15" cy="9.5" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/></svg></button>
     <button id="alBtn" aria-expanded="false" aria-controls="al" title="Alertas" aria-label="Alertas"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.8"/><path d="M4.5 5.5L7 3.5M19.5 5.5L17 3.5M8 20.5l-1.5 1.5M16 20.5l1.5 1.5"/></svg><span class="badge" id="alBadge"></span></button>
     <button id="wlBtn" aria-expanded="false" aria-controls="wl" title="Lista de seguimiento" aria-label="Lista de seguimiento"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg></button>
     <button id="bxBtn" aria-expanded="false" aria-controls="bx" title="Cuenta Bitunix: posiciones y órdenes" aria-label="Cuenta Bitunix"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M15.5 13.5h5"/><circle cx="16.5" cy="13.5" r=".6"/></svg><span class="badge" id="bxBadge"></span></button>
@@ -14434,6 +14435,7 @@ function cfTick(){
 setInterval(cfTick, 2000);
 // flechas en el gráfico (las añade scrMarkersSync)
 function cfMarkers(){
+  if (!cfg.cf.on) return [];                                  // señales archivadas o apagadas: sin flechas viejas en el gráfico
   if (barsKey !== cfg.market + ':' + cfg.symbol + ':' + cfg.tf) return [];
   cfLoad(); const t0 = bars.length ? bars[0].time : 0;
   return CF.list.filter(t => t.t >= t0).map(t => ({time:t.t, position:t.d > 0 ? 'belowBar' : 'aboveBar', shape:t.d > 0 ? 'arrowUp' : 'arrowDown',
@@ -14496,7 +14498,7 @@ function cfRender(){
   // conservar lo que tenías abierto y dónde estabas (al cambiar algo se vuelve a pintar el panel)
   const keepOpen = new Set([...el.querySelectorAll('details.cfG')].map(d => (d.open ? '1' : '0') + (d.querySelector('summary') || {}).textContent)), keepTop = $('cf').scrollTop, keepMine = $('cfLabMine') && $('cfLabMine').checked;
   requestAnimationFrame(() => { el.querySelectorAll('details.cfG').forEach(d => { const t = (d.querySelector('summary') || {}).textContent; if (keepOpen.has('1' + t)) d.open = true; else if (keepOpen.has('0' + t)) d.open = false; }); if ($('cfLabMine')) $('cfLabMine').checked = !!keepMine; $('cf').scrollTop = keepTop; }); const C = cfg.cf, p = C.p, ek = cfEditK(), S = C.s[ek], both = C.act === 'both';
-  $('cfTitle').textContent = 'Confluencias · ' + cfg.symbol + ' ' + cfg.tf;
+  $('cfTitle').textContent = 'Estrategias y estudios';
   const groups = CF_GROUPS.map(([g, gname]) => {
     const items = CF_C.filter(c => c.g === g).map(c => {
       const s = S.c[c.id] || {}, h = typeof c.help === 'function' ? c.help(p) : c.help;
@@ -14511,6 +14513,14 @@ function cfRender(){
   }).join('');
   const tot = Object.values(S.c).filter(s => s.on).reduce((a, s) => a + (+s.w || 0), 0);
   el.innerHTML = `
+    <p class="cfWhy"><b>¿Para qué sirve?</b> Aquí está lo que ha pasado los estudios con datos reales (la tendencia de BTC y la cartera de funding en papel) y las herramientas para seguir investigando (el grabador de order flow y la descarga de datos). Para vigilar indicadores y que te avise cuando se junten, usa <b>Resumen y avisos</b> (el icono de la tabla).</p>
+    ${trSectionHtml()}
+    ${fcSectionHtml()}
+    ${recSectionHtml()}
+    ${dataSectionHtml()}
+    <details class="cfG cfOld"${C.oldOpen ? ' open' : ''}><summary>Señales de Confluencias (archivadas)</summary>
+    <p class="cfFew">Archivadas en diciembre de 2026: en los estudios, estas señales de compra y venta (y el escáner de varios pares) no dieron ventaja con datos nuevos, así que sus avisos están apagados. Siguen aquí por si quieres repetir un estudio; si vuelves a activarlas, volverán a sonar.</p>
+    ${scanSectionHtml()}
     <p class="cfWhy"><b>¿Para qué sirve?</b> Para que la app vigile tu gráfico y te avise solo cuando se juntan las cosas que tú exiges. Cada condición suma su <b>Importancia</b> (1 a 10) cuando se cumple; las <b>Obligatorias</b> tienen que cumplirse siempre. Cuando la suma llega a los puntos mínimos salta <b>COMPRA</b> o <b>VENTA</b>: aviso (sonido, notificación y Telegram), flecha en el gráfico y operación de prueba para medir si funciona.</p>
     <div class="cfTpl"><span>Vigilar:</span>${[['both', 'Las dos'], ['cont', 'Continuación'], ['giro', 'Giro'], ['pers', 'Personal']].map(([k, n]) => `<button data-act="${k}" aria-pressed="${C.act === k}"${k !== 'both' && k !== 'pers' ? ` title="${esc(CF_TPL[k].desc)}"` : k === 'both' ? ' title="Continuación y Giro a la vez: cada una con sus reglas y sus resultados aparte. El mercado decide cuál salta."' : ' title="Tu propia combinación, libre"'}>${n}</button>`).join('')}</div>
     <p class="cfH0"><b>Continuación</b>: retroceso a favor de la tendencia (la tendencia es obligatoria). <b>Giro</b>: caza de stops y agotamiento (el barrido de liquidez es obligatorio). Con <b>Las dos</b> se vigilan a la vez y cada una solo salta en su tipo de mercado, así que no tienes que elegir. <b>Personal</b>: tu combinación libre.</p>
@@ -14520,10 +14530,6 @@ function cfRender(){
     <label class="cfOn"><input type="checkbox" id="cfOn"${C.on ? ' checked' : ''}> <b>Avisar y apuntar operación de prueba</b> en ${esc(cfg.symbol)} ${esc(cfg.tf)} cuando se llega al mínimo</label>
     <div id="cfSem"></div>
     <div class="cfRow"><label>Señales <select id="cfDir"><option value="both"${C.dir === 'both' ? ' selected' : ''}>Compra y venta</option><option value="buy"${C.dir === 'buy' ? ' selected' : ''}>Solo compra</option><option value="sell"${C.dir === 'sell' ? ' selected' : ''}>Solo venta</option></select></label></div>
-    ${trSectionHtml()}
-    ${fcSectionHtml()}
-    ${scanSectionHtml()}
-    ${recSectionHtml()}
     <h4>Prueba en el histórico <button id="cfBtGo">Probar en el histórico</button></h4>
     <p class="cfH0"><b>¿Para qué sirve?</b> Para no esperar semanas: aplica tus reglas a los últimos meses de velas (unas 6.000) y te dice cuántas señales habría dado y con qué resultado, con comisiones. Así descartas en un minuto lo que no funciona.</p>
     <div id="cfBt"></div>
@@ -14534,7 +14540,6 @@ function cfRender(){
     <h4>Validación <button id="cfValGo">Validar en mercados nuevos</button></h4>
     <p class="cfH0"><b>¿Para qué sirve?</b> Para saber si tus reglas sirven de verdad o solo están ajustadas a los mercados con los que las has afinado: las prueba en 8 monedas y temporalidades que el laboratorio no usa (XRP, BNB, DOGE, AVAX, LINK, ADA, SOL 1h, XRP 1h), separando la primera y la segunda mitad del tiempo, y te dice la probabilidad de que el resultado sea suerte.</p>
     <div id="cfVal"></div>
-    ${dataSectionHtml()}
     <h4>Resultados en directo <select id="cfView"><option value="cur"${C.view !== 'all' ? ' selected' : ''}>Esta configuración</option><option value="all"${C.view === 'all' ? ' selected' : ''}>Todas</option></select></h4>
     <div id="cfStats">${cfStatsHtml()}</div>
     <div class="lvbtns"><button id="cfClr">Borrar resultados</button></div>
@@ -14563,8 +14568,10 @@ function cfRender(){
       <div class="cfRow"><label title="Lo que te cuesta cada operación entre comisión de entrada, de salida y deslizamiento. En futuros de Binance, con órdenes a mercado, unos 0,1 %">Comisiones + deslizamiento (ida y vuelta) <input type="number" id="cfFee" min="0" max="1" step="0.01" value="${C.fee}" class="num"> %</label></div>
       <p class="note"><b>Comisiones</b>: se restan de cada resultado, en R. Con stops muy cortos pesan mucho: con un stop del 0,2 % y 0,1 % de comisiones pierdes 0,5 R en cada operación. <b>Stop estructural</b>: detrás de lo que invalida la idea (la mecha del barrido, el order block o el FVG que ha dado la señal; si no hay, el último swing). Si queda a menos de 0,5 ATR o a más de 4 ATR, usa 1,5 ATR. <b>Liquidez contraria</b>: el objetivo es el máximo (compra) o mínimo (venta) sin romper más cercano, que es donde el precio suele ir a buscar stops; si está a menos del mínimo de R, se usan los R fijos, y como mucho 5 R. Sin dinero: solo para medir.</p>
     </details>
+    </details>
 `;
   const save = () => { store.save(cfg); CF.cache = null; cfTick(); };
+  const old = el.querySelector('.cfOld'); if (old) old.addEventListener('toggle', () => { C.oldOpen = old.open; store.save(cfg); });
   $('cfOn').onchange = e => { C.on = e.target.checked; save(); toast('Confluencias', C.on ? 'Vigilando ' + cfg.symbol + ' ' + cfg.tf + ' (' + cfActs().map(cfSigName).join(' y ') + '). Te aviso cuando se junten las condiciones.' : 'Vigilancia parada.', 'info', 2500); };
   $('cfDir').onchange = e => { C.dir = e.target.value; save(); };
   $('cfHudOn').onchange = e => { C.hud = e.target.checked; store.save(cfg); cfHud(); };
@@ -16156,6 +16163,13 @@ fitShow();
 // Móvil: la barra de dibujo va escondida para ganar sitio; el lápiz de la cabecera la saca y la vuelve a esconder
 $('drawBtn').addEventListener('click', () => { const on = !document.documentElement.classList.contains('ux-draw'); document.documentElement.classList.toggle('ux-draw', on); $('drawBtn').setAttribute('aria-pressed', on); });
 Graficos.full = {set:setFull, fit:fitChart, get on(){ return FULL.on; }};
+
+// Diciembre de 2026: se archivan las señales de Confluencias y el escáner (no dieron ventaja). Una sola vez: se apagan sus avisos,
+// su resumen sobre el gráfico y el indicador de puntuación. Si el usuario los vuelve a encender después, se respeta.
+if (!cfg.cf.arch1){
+  cfg.cf.on = false; cfg.cf.hud = false; if (cfg.cf.scan) cfg.cf.scan.on = false;
+  cfg.inds = cfg.inds.filter(i => i.id !== 'confl'); cfg.cf.arch1 = true; store.save(cfg);
+}
 
 // ---------- Ajustes > Puerta para Claude ----------
 async function doorUi(st){
