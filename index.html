@@ -11065,12 +11065,13 @@ window.OFX = {get st(){ return OF; }, get hits(){ return (bigPrim.hits || []).ma
 function ofUI(){
   if (!$('ofBox')) return;
   $('ofFp').checked = cfg.ctype === 'fp'; $('ofBig').checked = !!cfg.of.big;
-  $('ofBigMin').value = +cfg.of.bigMin > 0 ? cfg.of.bigMin : ''; $('ofBigMin').placeholder = 'auto ' + ofQ(ofBigAuto());
-  $('ofImb').value = cfg.of.imb; $('ofBack').value = cfg.of.back; $('ofNums').checked = cfg.of.nums !== false;
+  const busy = el => document.activeElement === el;          // no pisar lo que estás escribiendo (en el móvil se tarda más)
+  if (!busy($('ofBigMin'))) $('ofBigMin').value = +cfg.of.bigMin > 0 ? cfg.of.bigMin : ''; $('ofBigMin').placeholder = 'auto ' + ofQ(ofBigAuto());
+  if (!busy($('ofImb'))) $('ofImb').value = cfg.of.imb; if (!busy($('ofBack'))) $('ofBack').value = cfg.of.back; $('ofNums').checked = cfg.of.nums !== false;
   const sel = $('ofStep'), base = OF.base || (bars.length ? ofBaseFor(bars[bars.length - 1].close) : 0);
   const want = String(+cfg.of.step || 0);
-  sel.innerHTML = `<option value="0">Automático${OF.base ? ' (' + fmt(ofStep()) + ')' : ''}</option>` + (base ? OF_MULTS.map(m => `<option value="${m}">${fmt(base*m)}</option>`).join('') : '');
-  sel.value = want;
+  if (!busy(sel)) sel.innerHTML = `<option value="0">Automático${OF.base ? ' (' + fmt(ofStep()) + ')' : ''}</option>` + (base ? OF_MULTS.map(m => `<option value="${m}">${fmt(base*m)}</option>`).join('') : '');
+  if (!busy(sel)) sel.value = want;
   let txt;
   if (!ofSupported()) txt = 'El order flow solo está disponible en Binance (futuros y spot) y en Bitunix (con los datos de Binance futuros).';
   else if (!OF.key) txt = 'Apagado. Elige «Footprint» en el tipo de gráfico o activa las operaciones grandes.';
