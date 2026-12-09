@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -896,8 +896,11 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 .ux-full #vgBox table{display:none}.ux-full #vgBox{bottom:28px}
 #fullBar{position:absolute;top:6px;right:72px;z-index:7;display:flex;gap:6px}#fullBar[hidden]{display:none}
 #fullBar button{width:38px;height:38px;border-radius:19px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-@media(max-width:600px){#fullBar{right:66px;top:auto;bottom:34px}}
+@media(max-width:600px){#fullBar{right:64px;top:42%;bottom:auto;flex-direction:column}}
 #fullBtn[aria-pressed=true]{color:var(--accent)}
+/* el navegador no hace zoom a la página: lo hace el gráfico */
+html,body{touch-action:pan-x pan-y}
+#fullBar button[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -16109,7 +16112,7 @@ fullBar.innerHTML = `<button id="fullFit" title="Ver las últimas velas a tamañ
 $('wrap').append(fullBar);
 function setFull(on){
   FULL.on = on; document.documentElement.classList.toggle('ux-full', on);
-  $('fullBtn').setAttribute('aria-pressed', on); fullBar.hidden = !on;
+  $('fullBtn').setAttribute('aria-pressed', on); fitShow();
   const d = document, el = d.documentElement;
   try{
     if (on && el.requestFullscreen && !d.fullscreenElement) el.requestFullscreen().catch(() => {});
@@ -16127,12 +16130,24 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && FULL.on){ setFull(false); }
   else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey){ setFull(!FULL.on); }
 });
-// iPhone/iPad: que el pellizco sobre el gráfico no agrande la página entera
-for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) $('wrap').addEventListener(ev, e => e.preventDefault(), {passive:false});
+// iPhone/iPad: el pellizco nunca agranda la página entera (solo el gráfico), porque luego es muy difícil volver
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), {passive:false});
 // doble toque en el gráfico: vuelve a ajustarlo (en el móvil es difícil recolocarlo con el dedo)
-let lastTap = 0;
-$('chart').addEventListener('touchend', e => { if (e.touches.length) return; const t = Date.now(); if (t - lastTap < 300){ fitChart(); lastTap = 0; } else lastTap = t; }, {passive:true});
+let lastTap = 0, tapMoves = 0, tapStart = null;
+$('wrap').addEventListener('touchstart', e => { tapMoves = 0; tapStart = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive:true, capture:true});
+$('wrap').addEventListener('touchmove', e => { if (tapStart && e.touches.length === 1 && Math.hypot(e.touches[0].clientX - tapStart[0], e.touches[0].clientY - tapStart[1]) > 12) tapMoves++; }, {passive:true, capture:true});
+$('wrap').addEventListener('touchend', e => {
+  if (e.touches.length || !tapStart || tapMoves) { lastTap = 0; return; }
+  if (e.target.closest && e.target.closest('button,a,input,select,#vgBox,#fullBar')) return;
+  const t = Date.now(); if (t - lastTap < 350){ fitChart(); lastTap = 0; } else lastTap = t;
+}, {passive:true, capture:true});
+// en el móvil, el botón ⟲ siempre a mano (no solo en pantalla completa)
+const mq = matchMedia('(max-width:600px)'), fitShow = () => { fullBar.hidden = !(FULL.on || mq.matches); $('fullExit').hidden = !FULL.on; };
+mq.addEventListener ? mq.addEventListener('change', fitShow) : mq.addListener(fitShow);
+// que el zoom no se pueda ir a extremos de los que cuesta volver
+try{ chart.timeScale().applyOptions({minBarSpacing:0.5, maxBarSpacing:60}); }catch(e){}
 try{ chart.applyOptions({handleScale:{pinch:true, mouseWheel:true, axisPressedMouseMove:true, axisDoubleClickReset:true}, handleScroll:{mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true}}); }catch(e){}
+fitShow();
 Graficos.full = {set:setFull, fit:fitChart, get on(){ return FULL.on; }};
 
 // ---------- Ajustes > Puerta para Claude ----------
