@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.101.0">
+<meta name="graficos-version" content="1.102.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -58,6 +58,17 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .tfs button:hover{color:var(--ink)}
 .tfs button:disabled{cursor:not-allowed}
 .tfs button[aria-pressed=true]{color:var(--accent);background:var(--bg);border-color:var(--line)}
+.tfs button.tfHide{display:none}
+.tfMoreBtn{height:28px;min-width:24px;padding:0 6px;font-size:12px;border-color:transparent;background:transparent;color:var(--dim);cursor:pointer;margin-left:-2px}
+.tfMoreBtn:hover,.tfMoreBtn[aria-expanded=true]{color:var(--ink);background:var(--bg);border-color:var(--line)}
+#tfMenu{position:fixed;z-index:60;width:230px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+#tfMenu[hidden]{display:none}
+#tfMenu .tfmH{font-size:12.5px;font-weight:600;padding:4px 8px 6px;color:var(--ink)}#tfMenu .tfmH span{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:2px}
+#tfMenu .tfmR{display:flex;align-items:center;gap:2px;border-radius:7px}#tfMenu .tfmR:hover{background:var(--bg)}
+#tfMenu .tfmT{flex:1;display:flex;align-items:baseline;gap:8px;height:30px;padding:0 8px;border:0;background:transparent;color:var(--ink);cursor:pointer;text-align:left;font-size:13px}
+#tfMenu .tfmT b{min-width:30px;font-weight:600}#tfMenu .tfmT small{color:var(--muted);font-size:11.5px}
+#tfMenu .tfmR.on .tfmT{color:var(--accent)}#tfMenu .tfmT:disabled{opacity:.4;cursor:not-allowed}
+#tfMenu .tfmS{width:30px;height:30px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;line-height:1}#tfMenu .tfmS.fav{color:var(--accent)}#tfMenu .tfmS:hover{color:var(--ink)}
 .price{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:4px;padding-left:12px;border-left:1px solid var(--line);align-self:stretch;align-items:center}
 .emb .price{margin-left:4px;padding-left:8px}
 #last{font-size:18px;font-weight:700}
@@ -73,7 +84,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .emb #chg{display:none}
 .tfsel{display:none;height:28px;padding:0 4px;font-size:12.5px;font-weight:600;color:var(--accent)}
 .emb #symbol,.emb #market,.emb .price,.emb .tfsel{flex:none}
-@media(max-width:900px){.emb .tfs{display:none}.emb .tfsel{display:block}}
+@media(max-width:900px){.emb .tfs,.emb .tfMoreBtn{display:none}.emb .tfsel{display:block}}
 @media(max-width:700px){.emb #market{max-width:92px}.emb #symbol{width:92px;font-size:13px;padding:0 6px}.emb #status{display:none}}
 @media(max-width:560px){.emb #snapBtn,.emb #refreshBtn{display:none}}
 .emb #status span{display:none}
@@ -948,7 +959,7 @@ header .snapw{display:flex;align-items:center;gap:4px}
 @media(max-width:600px){
 header .sym{display:contents}
 #rbMenuBtn{order:-10}#symbol{order:-9;width:112px!important;flex:none;padding:0 5px!important}.chg24{display:none}
-header .tfs{display:none}header .tfsel{display:block;order:-8;flex:none;height:32px;padding:0 2px;color:var(--accent);font-weight:600}
+header .tfs,header .tfMoreBtn{display:none}header .tfsel{display:block;order:-8;flex:none;height:32px;padding:0 2px;color:var(--accent);font-weight:600}
 header .price{order:-7;margin-left:0;padding-left:6px;gap:5px}#last{font-size:15px}#chg{font-size:11px}
 header .snapw{order:-6}#market{order:-5;flex:none}
 /* Paneles: hoja que sube desde abajo, a todo el ancho; el título con «Cerrar» se queda fijo arriba al desplazar */
@@ -997,6 +1008,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     </select>
   </div>
   <div class="tfs" id="tfs" role="group" aria-label="Temporalidad"></div>
+  <button id="tfMoreBtn" class="tfMoreBtn" title="Todas las temporalidades: elige con la estrella cuáles salen en la barra" aria-label="Más temporalidades" aria-haspopup="menu" aria-expanded="false" aria-controls="tfMenu">▾</button>
   <select id="tfSel" class="tfsel" aria-label="Temporalidad"></select>
   <div class="ctw">
     <button id="ctBtn" title="Tipo de gráfico y escala" aria-label="Tipo de gráfico y escala" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M6 3v14M14 4v12"/><rect x="4" y="6" width="4" height="7" rx=".6" class="f"/><rect x="12" y="7" width="4" height="6" rx=".6"/></svg></button>
@@ -1761,7 +1773,12 @@ En el desplegable de **mercado** eliges: Binance Futuros, Binance Spot, Bitunix 
 
 ### Temporalidad
 
-Los botones 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 12h, 1d y 1w cambian el tiempo de cada vela. Con las flechas **↑ / ↓** subes o bajas de temporalidad.
+Los botones de arriba cambian el tiempo de cada vela. Para que la barra sea más limpia, solo salen tus **favoritas** (al principio 5m, 15m, 1h, 4h y 1d) y la que estés usando.
+
+- **▾** (al lado de las temporalidades) abre la lista completa: 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 12h, 1d y 1w. Clic en una para usarla.
+- La **★** de cada una la pone o la quita de la barra. Tiene que quedar al menos una.
+- Con las flechas **↑ / ↓** subes o bajas por todas, también las que no están en la barra.
+- En Bitunix, las que no ofrece salen en gris.
 
 ### Tipo de gráfico y escala
 
@@ -8273,6 +8290,42 @@ $('tfs').addEventListener('click', e => {
   $('tfSel').value = cfg.tf;
   load();
 });
+// ---------- Temporalidades favoritas: en la barra solo las que marcas con ★; las demás, en ▾ ----------
+const TF_FAV_DEF = ['5m', '15m', '1h', '4h', '1d'];
+const TF_NAME = {'1m':'1 minuto', '3m':'3 minutos', '5m':'5 minutos', '15m':'15 minutos', '30m':'30 minutos', '1h':'1 hora', '2h':'2 horas', '4h':'4 horas', '12h':'12 horas', '1d':'1 día', '1w':'1 semana'};
+if (!Array.isArray(cfg.tfFav) || !cfg.tfFav.some(t => TIMEFRAMES.includes(t))){ cfg.tfFav = TF_FAV_DEF.slice(); store.save(cfg); }
+// la temporalidad en uso se ve siempre, aunque no sea favorita
+function tfFavSync(){ $('tfs').querySelectorAll('button[data-tf]').forEach(b => b.classList.toggle('tfHide', !cfg.tfFav.includes(b.dataset.tf) && b.dataset.tf !== cfg.tf)); }
+new MutationObserver(tfFavSync).observe($('tfs'), {subtree:true, attributes:true, attributeFilter:['aria-pressed']});
+tfFavSync();
+{
+  const btn = $('tfMoreBtn'), m = document.createElement('div');
+  m.id = 'tfMenu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Temporalidades'); m.hidden = true; document.body.append(m);
+  const render = () => {
+    m.innerHTML = '<div class="tfmH">Temporalidades<span>¿Para qué sirve? Clic en una para usarla. Con la ★ eliges cuáles salen siempre en la barra.</span></div>'
+      + TIMEFRAMES.map(t => { const b = $('tfs').querySelector(`[data-tf="${t}"]`), off = !!(b && b.disabled), fav = cfg.tfFav.includes(t);
+        return `<div class="tfmR${t === cfg.tf ? ' on' : ''}"><button class="tfmT" role="menuitem" data-tfgo="${t}"${off ? ' disabled title="Bitunix no ofrece esta temporalidad"' : ''}><b>${t}</b><small>${TF_NAME[t] || ''}</small></button>`
+          + `<button class="tfmS${fav ? ' fav' : ''}" data-tffav="${t}" aria-pressed="${fav}" title="${fav ? 'Quitar de la barra' : 'Poner en la barra'}" aria-label="${fav ? 'Quitar ' + t + ' de la barra' : 'Poner ' + t + ' en la barra'}">${fav ? '★' : '☆'}</button></div>`; }).join('');
+  };
+  const set = on => {
+    m.hidden = !on; btn.setAttribute('aria-expanded', on); if (!on) return;
+    render(); const r = btn.getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left)) + 'px'; m.style.top = (r.bottom + 4) + 'px';
+  };
+  btn.addEventListener('click', e => { e.stopPropagation(); set(m.hidden); });
+  m.addEventListener('click', e => {
+    const go = e.target.closest('[data-tfgo]');
+    if (go){ const b = $('tfs').querySelector(`[data-tf="${go.dataset.tfgo}"]`); set(false); if (b && !b.disabled) b.click(); return; }
+    const st = e.target.closest('[data-tffav]'); if (!st) return;
+    const t = st.dataset.tffav, has = cfg.tfFav.includes(t);
+    if (has && cfg.tfFav.length <= 1){ toast('Temporalidades', 'Deja al menos una en la barra.', 'info', 2500); return; }
+    cfg.tfFav = has ? cfg.tfFav.filter(x => x !== t) : TIMEFRAMES.filter(x => x === t || cfg.tfFav.includes(x));
+    store.save(cfg); tfFavSync(); render();
+  });
+  document.addEventListener('pointerdown', e => { if (!m.hidden && !m.contains(e.target) && e.target !== btn) set(false); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden){ set(false); btn.focus(); } });
+  addEventListener('resize', () => set(false));
+}
 
 $('symbol').value = cfg.symbol;
 if (!APP){   // web: Bolsa y forex solo funciona en el PC; la cuenta Bitunix tampoco (por seguridad, las claves solo en el PC)
