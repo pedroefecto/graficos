@@ -938,6 +938,17 @@ header .sym{display:contents}
 header .tfs{display:none}header .tfsel{display:block;order:-8;flex:none;height:32px;padding:0 2px;color:var(--accent);font-weight:600}
 header .price{order:-7;margin-left:0;padding-left:6px;gap:5px}#last{font-size:15px}#chg{font-size:11px}
 header .snapw{order:-6}#market{order:-5;flex:none}
+/* Paneles: hoja que sube desde abajo, a todo el ancho; el título con «Cerrar» se queda fijo arriba al desplazar */
+#nc,#ob,#lv,#al,#cfg,#bk,aside#wl,#bx,#cf,#vg,#ps{width:auto!important;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.45)}
+#nc h2,#ob h2,#lv h2,#al h2,#cfg h2,#bk h2,#wl h2,#bx h2,#cf h2,#vg h2,#ps h2{position:sticky;top:-12px;z-index:2;margin:-12px -12px 0;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
+body:has(#wl.open) #toasts{right:auto}
+#nc>*,#ob>*,#lv>*,#al>*,#cfg>*,#bk>*,#wl>*,#bx>*,#cf>*,#vg>*,#ps>*{flex-shrink:0}
+#vg h2,#ps h2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}#vg h2 button,#ps h2 button{height:28px;padding:0 10px;cursor:pointer}
+body:has(#nc.open) #fullBar,body:has(#ob.open) #fullBar,body:has(#lv.open) #fullBar,body:has(#al.open) #fullBar,body:has(#cfg.open) #fullBar,body:has(#bk.open) #fullBar,body:has(#wl.open) #fullBar,body:has(#bx.open) #fullBar,body:has(#cf.open) #fullBar,body:has(#vg.open) #fullBar,body:has(#ps.open) #fullBar{display:none!important}
+aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
+.whead,.wrow{grid-template-columns:minmax(0,1fr) 96px 70px 28px}.wrow{height:40px;font-size:14px}.whead{font-size:12px;height:28px}.wrow .x{visibility:visible;width:28px;font-size:16px}
+.mkt>div{padding:7px 10px}.mkt span{font-size:12px}.mkt b{font-size:14px}
+#wl.cdl .wrow{grid-template-columns:64px minmax(0,1fr);height:52px}#wl.cdl .whead.whC{grid-template-columns:64px minmax(0,1fr)}
 /* los menús de Captura y Tipo de gráfico se abren fijos bajo la barra (antes quedaban cortados fuera de la pantalla) */
 #snapMenu,#ctMenu{position:fixed;top:46px;right:6px;max-height:calc(100vh - 60px);overflow-y:auto}#snapMenu button,#ctMenu button{min-height:40px;font-size:14px}
 }
@@ -1572,7 +1583,7 @@ header .snapw{order:-6}#market{order:-5;flex:none}
 <script type="text/plain" id="guiaMd">
 # Manual de usuario de Gráficos
 
-Dec 10, 2026 · @pedro · versión de la app 1.93.0
+Dec 10, 2026 · @pedro · versión de la app 1.94.0
 
 ## 1. Primeros pasos
 
@@ -1622,6 +1633,7 @@ Se abre con **F1**, con el botón **Guía** (el libro, abajo en la barra derecha
 - **Botón ☰ (arriba a la izquierda):** en el móvil la barra de paneles de la derecha (indicadores, alertas, ajustes, manual…) está escondida para que el gráfico use todo el ancho. Pulsa ☰ para sacarla; al elegir un panel o tocar fuera, se esconde sola. Si sale un **punto amarillo** en ☰, tienes avisos sin leer en la campana.
 - **Barra de arriba:** en el móvil se ve siempre lo importante, en este orden: ☰, el par, la **temporalidad** (toca «15m» y elige otra en la lista) y el **precio** con su cambio en 24 h. El resto (dibujar, pantalla completa, captura, mercado, tipo de gráfico, actualizar) está a la derecha: desliza la barra con el dedo para verlo.
 - Los menús de **Captura** y **Tipo de gráfico** se abren justo debajo de la barra.
+- **Paneles desde abajo:** en el móvil cada panel (Seguimiento, Alertas, Ajustes, Resumen y avisos…) sube desde abajo, ocupa todo el ancho y deja ver el gráfico arriba. El título con **Cerrar** se queda fijo arriba aunque bajes por el panel. Seguimiento tiene filas más grandes y una × en cada par para quitarlo.
 - **Resumen plegado:** en el móvil la tabla «Resumen» sale plegada (solo su título, abajo a la izquierda) para no tapar las velas ni el RSI. Pulsa ▸ para verla y ▾ para plegarla. Lo que elijas en el móvil se recuerda aparte del PC.
 
 ## 2. Moverse por la app
