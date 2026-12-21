@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.104.0">
+<meta name="graficos-version" content="1.105.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -400,8 +400,9 @@ main{position:relative;flex:1;display:flex;min-height:0}   /* min-height:0 → l
 .sep{width:1px;align-self:stretch;background:var(--line)}
 #nc,#ob,#lv,#al,#cfg,#bk,#wl,#bx,#cf,#vg,#ps{width:330px;flex:none;border-left:1px solid var(--line);background:var(--panel);display:none;flex-direction:column;overflow:auto;padding:12px;gap:12px;font-size:13px}
 #nc.open,#ob.open,#lv.open,#al.open,#cfg.open,#bk.open,#wl.open,#bx.open,#cf.open,#vg.open,#ps.open{display:flex}#cf,#vg,#ps{width:430px}#ob{width:360px}
-#nc h2,#ob h2,#lv h2,#al h2,#cfg h2,#bk h2,#wl h2,#bx h2,#cf h2{font-size:14px;margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
-#nc h2 button,#ob h2 button,#lv h2 button,#al h2 button,#cfg h2 button,#bk h2 button,#wl h2 button,#bx h2 button,#cf h2 button{height:28px;padding:0 10px;cursor:pointer}
+#nc h2,#ob h2,#lv h2,#al h2,#cfg h2,#bk h2,#wl h2,#bx h2,#cf h2,#vg h2{font-size:14px;margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#vg label.cfChk{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}#vg .vgTf{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px}
+#nc h2 button,#ob h2 button,#lv h2 button,#al h2 button,#cfg h2 button,#bk h2 button,#wl h2 button,#bx h2 button,#cf h2 button,#vg h2 button{height:28px;padding:0 10px;cursor:pointer}
 #lvList{display:flex;flex-direction:column;gap:6px}
 .lvrow{display:grid;grid-template-columns:18px 76px minmax(0,1fr) 28px 46px 22px;gap:4px;align-items:center}
 .lvrow .on{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
@@ -416,7 +417,7 @@ main{position:relative;flex:1;display:flex;min-height:0}   /* min-height:0 → l
 .cfUse{display:flex;gap:6px;align-items:flex-start;cursor:pointer}.cfReq{font-size:11px;color:var(--muted);display:flex;gap:4px;align-items:center;cursor:pointer;white-space:nowrap}
 .cfSt{grid-column:1;grid-row:2;align-items:center;display:flex;gap:10px;font-size:11px;color:var(--muted);padding-left:22px}.cfSt:empty{display:none}.cfH{grid-column:1/-1;font-size:11.5px;color:var(--muted);padding-left:22px;line-height:1.4}
 .cfY{color:#26a69a;font-style:normal}.cfN{color:#ef5350;font-style:normal}.cfU{color:var(--muted);font-style:normal}
-#cf h4{margin:4px 0 0;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}#cf h4 select{font-size:11.5px;height:26px}.cfTpl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}.cfTpl button{height:28px;padding:0 12px;cursor:pointer}.cfTpl button[aria-pressed=true],.cfTabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}.cfSemK{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}.cfEdit{display:flex;flex-direction:column;gap:8px;border-left:2px solid var(--accent);padding-left:8px}.cfTabs{display:flex;gap:6px;align-items:center;font-size:12px}.cfTabs button{height:26px;padding:0 10px;cursor:pointer}#cfReset{height:26px;font-size:11.5px;cursor:pointer;margin-left:auto}.cfH0{font-size:11.5px;color:var(--muted);line-height:1.4}.cfFew{color:var(--muted);font-size:11px}.cfWarn{color:#f0b90b;font-size:11.5px}.cfVer{font-size:12px;line-height:1.45}#cfLab{overflow-x:auto}#cfLab .cfPC{font-size:10.5px}#cfLab .cfPC td,#cfLab .cfPC th{padding:3px 3px}#cfHud{position:absolute;right:90px;top:34px;z-index:4;width:290px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11.5px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}.cfHt{pointer-events:auto;cursor:pointer}
+#cf h4{margin:4px 0 0;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}#cf h4>span{display:inline-flex;align-items:center;gap:8px;flex:none}#cf h4 label.cfChk{display:inline-flex;align-items:center;gap:5px;font-weight:400;font-size:12px;white-space:nowrap}#cf h4 label.cfChk input{margin:0}#cf h4 select{font-size:11.5px;height:26px}.cfTpl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}.cfTpl button{height:28px;padding:0 12px;cursor:pointer}.cfTpl button[aria-pressed=true],.cfTabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}.cfSemK{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}.cfEdit{display:flex;flex-direction:column;gap:8px;border-left:2px solid var(--accent);padding-left:8px}.cfTabs{display:flex;gap:6px;align-items:center;font-size:12px}.cfTabs button{height:26px;padding:0 10px;cursor:pointer}#cfReset{height:26px;font-size:11.5px;cursor:pointer;margin-left:auto}.cfH0{font-size:11.5px;color:var(--muted);line-height:1.4}.cfFew{color:var(--muted);font-size:11px}.cfWarn{color:#f0b90b;font-size:11.5px}.cfVer{font-size:12px;line-height:1.45}#cfLab{overflow-x:auto}#cfLab .cfPC{font-size:10.5px}#cfLab .cfPC td,#cfLab .cfPC th{padding:3px 3px}#cfHud{position:absolute;right:90px;top:34px;z-index:4;width:290px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11.5px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}.cfHt{pointer-events:auto;cursor:pointer}
 .cfHt{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:11px;color:var(--muted);margin-bottom:3px}.cfHt button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
 .cfHl{padding:4px 0;border-top:1px solid var(--line)}.cfHl .cfBar{margin:3px 0}.cfHl.up b{color:#26a69a}.cfHl.dn b{color:#ef5350}.cfHl.near b{color:#f0b90b}.cfHn{color:var(--muted)}
 .cfHc{display:flex;flex-wrap:wrap;gap:3px}.cfHc span{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:10.5px}.cfHc em{color:var(--muted);font-size:10.5px}.cfHm{color:#f0b90b!important}
@@ -16909,7 +16910,7 @@ async function doorUi(st){
   if (pill){ pill.hidden = !st.on; pill.textContent = '● Claude · ' + (st.nivel === 'rep' ? 'Reparación' : 'Análisis'); pill.classList.toggle('rep', st.nivel === 'rep'); pill.title = 'Puerta para Claude abierta. Pulsa para cerrarla o cambiar el nivel.'; }
 }
 if ($('doorBox')){
-  const set = async () => { const st = await graficosApp.door.set($('door_on').checked, $('door_lvl').value); doorUi(st);
+  const set = async () => { if (!(window.graficosApp && graficosApp.door)) return; const st = await graficosApp.door.set($('door_on').checked, $('door_lvl').value); doorUi(st);
     toast('Puerta para Claude', st.on ? 'Abierta (' + (st.nivel === 'rep' ? 'Reparación, 2 h' : 'Análisis') + '). Ya puedes pedirle a Claude que se conecte.' : 'Cerrada.', 'info', 3000); };
   $('door_on').addEventListener('change', set); $('door_lvl').addEventListener('change', () => { if ($('door_on').checked) set(); else doorUi(); });
   doorUi(); setInterval(() => { if (window.graficosApp && graficosApp.door) doorUi(); }, 30000);
