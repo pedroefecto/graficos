@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.100.0">
+<meta name="graficos-version" content="1.101.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -151,6 +151,16 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 #rbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #rbar .badge{position:absolute;top:-2px;right:-4px;margin:0;min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px}
 #rbar hr{width:26px;border:0;border-top:1px solid var(--line);margin:4px 0}
+#rbar #rbMoreBtn.act{color:var(--accent)}
+#rbMore{position:fixed;z-index:60;min-width:230px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px}
+#rbMore[hidden]{display:none}
+#rbMore button{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink);cursor:pointer;text-align:left;font-size:13px}
+#rbMore button:hover,#rbMore button:focus-visible{background:var(--bg);border-color:var(--line)}
+#rbMore button[aria-expanded=true]{color:var(--accent)}
+#rbMore svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--dim)}
+#rbMore .rmlab{flex:1}#rbMore kbd{font-size:10.5px;color:var(--muted)}
+#rbMore .obc{position:static;margin-left:auto}#rbMore .dot{position:static;width:8px;height:8px;border-radius:50%;display:none}#rbMore .dot.on{display:block;background:var(--up)}#rbMore .dot.paused{display:block;background:var(--accent)}
+#rbMore hr{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}
 .pnl{gap:10px}
 .pnl .sec{border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.015)}
 .pnl .sec summary{list-style:none;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--ink);user-select:none;border-radius:8px}
@@ -927,7 +937,7 @@ html,body{touch-action:pan-x pan-y}
 /* Móvil: la barra de paneles de la derecha se esconde detrás del botón ☰ para dejar sitio al gráfico */
 #rbMenuBtn{display:none;position:relative;width:34px;height:32px;padding:0;place-items:center;cursor:pointer;color:var(--dim)}#rbMenuBtn svg{width:18px;height:18px;display:block}
 #rbMenuBtn .dot{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:4px;background:var(--accent)}#rbMenuBtn .dot[hidden]{display:none}
-@media(max-width:600px){#rbMenuBtn{display:grid}#rbMenuBtn[aria-expanded=true]{color:var(--accent)}
+@media(max-width:600px){#rbMenuBtn{display:grid}#rbMenuBtn[aria-expanded=true]{color:var(--accent)}.ux-labels.ux-rbar #rbar{width:72px}.ux-labels.ux-rbar #rbar button{width:64px;height:48px}#rbMore button{height:42px}
 #rbar{display:none}.ux-rbar #rbar{display:flex;position:absolute;right:0;top:0;bottom:0;z-index:9;width:52px;box-shadow:-2px 0 12px rgba(0,0,0,.45)}.ux-rbar #rbar button{width:42px;height:42px}}
 #drawBtn{display:none}@media(max-width:600px){header .snapw{order:-1;display:flex;gap:4px}#drawBtn{display:grid}#drawBtn[aria-pressed=true]{color:var(--accent)}}
 #drawBtn,#fullBtn{width:34px;height:32px;padding:0;place-items:center;cursor:pointer;color:var(--dim)}#fullBtn{display:grid}#drawBtn svg,#fullBtn svg{width:18px;height:18px;display:block}
@@ -1081,8 +1091,8 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
       <button id="lvcNo">Cancelar</button>
     </div>
   </div>
-  <aside id="nc" class="pnl" aria-label="Centro de avisos">
-    <h2><span>Centro de avisos</span><button id="ncClose" aria-label="Cerrar">Cerrar</button></h2>
+  <aside id="nc" class="pnl" aria-label="Historial de avisos">
+    <h2><span>Historial de avisos</span><button id="ncClose" aria-label="Cerrar">Cerrar</button></h2>
     <p class="obHelp">Todo lo que ha pasado: alertas, cascadas de liquidaciones, zonas barridas, señales y órdenes de tus scripts y movimientos de tu cuenta. Pulsa uno para ir a ese par y momento.</p>
     <div id="ncBody"></div>
   </aside>
@@ -1543,14 +1553,14 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
   <nav id="rbar" aria-label="Paneles">
     <button id="cmdBtn" title="Buscar cualquier función, indicador o ajuste (Ctrl + K)" aria-label="Buscar funciones (Ctrl + K)"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button>
     <button id="wsBtn" aria-haspopup="menu" aria-expanded="false" title="Espacios de trabajo: cambia de modo con un clic" aria-label="Espacios de trabajo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><path d="M17.2 14v6.5M14 17.2h6.5"/></svg></button>
-    <button id="ncBtn" aria-expanded="false" aria-controls="nc" title="Centro de avisos: historial de todo lo que ha pasado" aria-label="Centro de avisos"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span id="ncCount" class="obc"></span></button>
+    <button id="ncBtn" aria-expanded="false" aria-controls="nc" title="Historial de avisos: todo lo que ha saltado (alertas, liquidaciones, zonas, Bitunix…)" aria-label="Historial de avisos"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span id="ncCount" class="obc"></span></button>
     <button id="indBtn" aria-haspopup="dialog" aria-expanded="false" title="Indicadores" aria-label="Indicadores"><svg viewBox="0 0 24 24"><path d="M3 18l5-6 4 4 8-10"/><path d="M16 6h4v4"/><path d="M3 21h18"/></svg></button>
     <button id="cfgBtn" aria-expanded="false" aria-controls="cfg" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.5"/></svg></button>
     <button id="obBtn" aria-expanded="false" aria-controls="ob" title="Objetos del gráfico: todo lo que hay puesto y cómo quitarlo" aria-label="Objetos del gráfico"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg><span id="obCount" class="obc"></span></button>
     <button id="lvBtn" aria-expanded="false" aria-controls="lv" title="Niveles de precio" aria-label="Niveles de precio"><svg viewBox="0 0 24 24"><path d="M3 6h12M3 12h18M3 18h9"/><rect x="16" y="4" width="5" height="4" rx="1"/><rect x="13" y="16" width="5" height="4" rx="1"/></svg></button>
     <button id="vgBtn" aria-expanded="false" aria-controls="vg" title="Resumen y avisos: vigila por ti los indicadores que elijas" aria-label="Resumen y avisos"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10M15 9.5v10"/></svg></button>
     <button id="cfBtn" aria-expanded="false" aria-controls="cf" title="Estrategias y estudios: Tendencia BTC, carteras en papel, grabador y datos" aria-label="Estrategias y estudios"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5.5"/><circle cx="15" cy="9.5" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/></svg></button>
-    <button id="alBtn" aria-expanded="false" aria-controls="al" title="Alertas" aria-label="Alertas"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.8"/><path d="M4.5 5.5L7 3.5M19.5 5.5L17 3.5M8 20.5l-1.5 1.5M16 20.5l1.5 1.5"/></svg><span class="badge" id="alBadge"></span></button>
+    <button id="alBtn" aria-expanded="false" aria-controls="al" title="Alertas: crea y gestiona tus alertas de precio, indicadores y dibujos (Alt + A)" aria-label="Alertas"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.8"/><path d="M4.5 5.5L7 3.5M19.5 5.5L17 3.5M8 20.5l-1.5 1.5M16 20.5l1.5 1.5"/></svg><span class="badge" id="alBadge"></span></button>
     <button id="wlBtn" aria-expanded="false" aria-controls="wl" title="Lista de seguimiento" aria-label="Lista de seguimiento"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg></button>
     <button id="bxBtn" aria-expanded="false" aria-controls="bx" title="Cuenta Bitunix: posiciones y órdenes" aria-label="Cuenta Bitunix"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M15.5 13.5h5"/><circle cx="16.5" cy="13.5" r=".6"/></svg><span class="badge" id="bxBadge"></span></button>
     <button id="pineBtn" aria-haspopup="dialog" title="Editor de scripts (tipo Pine Script)" aria-label="Editor de scripts"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg></button>
@@ -1627,7 +1637,7 @@ La primera vez que se abre la app pregunta cómo empezar: **Sencillo** (solo vel
 
 ### Esta guía dentro de la app
 
-Se abre con **F1**, con el botón **Guía** (el libro, abajo en la barra derecha) o con **Ctrl + K → «guía de uso»**. A la izquierda tienes el índice; arriba, un buscador que te enseña solo los apartados donde sale lo que escribes.
+Se abre con **F1**, con **Más → Guía de uso** (los tres puntos, abajo en la barra derecha) o con **Ctrl + K → «guía de uso»**. A la izquierda tienes el índice; arriba, un buscador que te enseña solo los apartados donde sale lo que escribes.
 
 ### En el iPhone (versión web)
 
@@ -1663,26 +1673,34 @@ Encuentra paneles, capas para encender o apagar (con su explicación), indicador
 
 ### Barra derecha
 
+**¿Para qué sirve?** Abre los paneles. A la vista están solo los de cada día, con su nombre debajo; lo que se usa menos está dentro de **Más** (los tres puntos, abajo).
+
 | Botón | Para qué sirve |
 | --- | --- |
-| Buscar | Abre la paleta de comandos |
-| Espacios | Cambia de modo de trabajo con un clic (ver abajo) |
-| Centro de avisos (número) | Historial de todo lo que ha pasado |
+| Buscar | Abre la paleta de comandos (Ctrl + K) |
 | Indicadores | Añadir, ajustar y quitar indicadores |
-| Ajustes | Todas las opciones de la app |
-| Objetos (número) | Todo lo que hay en el gráfico y cómo quitarlo |
-| Niveles | Tus niveles de precio con texto y color |
 | Resumen | Qué vigilar, la tabla del gráfico, combinaciones y el Diario de operaciones (sección 10) |
-| Estudios (tres círculos) | Tendencia BTC, carteras en papel (funding y BOS diario), grabador y datos para estudios (sección 11) |
-| Alertas | Crear y gestionar alertas, Telegram, vigilante |
+| Estudios | Tendencia BTC, carteras en papel (funding y BOS diario), grabador y datos para estudios (sección 11) |
+| Alertas | **Crear** y gestionar alertas, Telegram y vigilante 24 h |
+| Historial (número) | Todo lo que ya ha **saltado**: alertas, liquidaciones, zonas, scripts y Bitunix. El número son los avisos sin ver |
 | Lista | Lista de seguimiento con precio y % de 24 h |
-| Bitunix | Tu cuenta: posiciones y órdenes |
-| Scripts | Editor de scripts tipo Pine y estrategias |
-| Guía | Este manual (F1) |
-| Atajos | Lista de atajos de teclado (tecla **?**) |
-| Copias | Copia de seguridad automática y manual |
+| Bitunix | Tu cuenta: posiciones y órdenes (sale cuando la conectas) |
+| Ajustes | Todas las opciones de la app |
+| **Más** | Abre una lista con lo que se usa menos (ver abajo) |
 
-Al pasar el ratón sale el nombre. En **Ajustes → Apariencia y accesibilidad → Nombres en la barra derecha** puedes verlos siempre.
+Dentro de **Más**:
+
+| Opción | Para qué sirve |
+| --- | --- |
+| Espacios de trabajo | Cambia de modo de trabajo con un clic (ver abajo) |
+| Objetos del gráfico | Todo lo que hay en el gráfico y cómo quitarlo |
+| Niveles de precio | Tus niveles de precio con texto y color |
+| Editor de scripts | Scripts tipo Pine y estrategias |
+| Guía de uso | Este manual (F1) |
+| Atajos de teclado | Lista de atajos (tecla **?**) |
+| Copia de seguridad | Copia automática y manual. Si hay algo que mirar, sale un punto en **Más** |
+
+Todo sigue también en **Ctrl + K**. Si prefieres solo los iconos, quita los nombres en **Ajustes → Apariencia y accesibilidad → Nombres en la barra derecha**; al pasar el ratón sale el nombre igualmente.
 
 ### Menú del clic derecho
 
@@ -2041,7 +2059,7 @@ El order flow no es un sistema por sí solo: las burbujas, muros e icebergs pasa
 2. **Zona** (15m): tu OB, FVG, EQH/EQL o zona de liquidación. Márcala como **nivel** (Alt + clic) para verla también en el Bookmap.
 3. **Gatillo** (Bookmap): qué hacen los grandes cuando el precio llega.
 
-**Configuración en un clic**: espacio de trabajo **Order flow pro** (botón de espacios de la barra derecha). Pone el gráfico en 15m con estructura, OB, FVG, liquidez y zonas de liquidación, y abre el Bookmap en una ventana aparte con Bybit + OKX, perfil, icebergs, niveles, grabación, avisos (iceberg, spoof y barrido), lista desde 250K en BTC y **contraste automático** (botón **Auto**: ajusta solo para que destaquen 3–6 franjas, las de verdad).
+**Configuración en un clic**: espacio de trabajo **Order flow pro** (**Más → Espacios de trabajo**, en la barra derecha). Pone el gráfico en 15m con estructura, OB, FVG, liquidez y zonas de liquidación, y abre el Bookmap en una ventana aparte con Bybit + OKX, perfil, icebergs, niveles, grabación, avisos (iceberg, spoof y barrido), lista desde 250K en BTC y **contraste automático** (botón **Auto**: ajusta solo para que destaquen 3–6 franjas, las de verdad).
 
 | Setup | Qué ver | Entrada y stop |
 | --- | --- | --- |
@@ -2164,9 +2182,9 @@ Los avisos del día a día salen ahora de la sección 10 (Resumen y avisos y sus
 2. Sigue «Cómo crear el bot (2 minutos)»: hablas con @BotFather, creas un bot y pegas su token.
 3. Escribe a tu bot desde el móvil**, pulsa «Detectar chat» y luego «Enviar prueba»**.
 
-### Centro de avisos
+### Historial de avisos
 
-La **campana** de la barra derecha guarda el historial de todo lo que ha pasado: alertas, cascadas de liquidaciones, zonas cerca o barridas, señales y órdenes de scripts, y movimientos de tu cuenta de Bitunix. El número son los avisos sin leer. Filtra por tipo y pulsa uno para ir a ese par y momento.
+El botón **Historial** de la barra derecha guarda el historial de todo lo que ha pasado: alertas, cascadas de liquidaciones, zonas cerca o barridas, señales y órdenes de scripts, y movimientos de tu cuenta de Bitunix. El número son los avisos sin leer. Filtra por tipo y pulsa uno para ir a ese par y momento.
 
 ### Vigilante 24 h (con el PC apagado)
 
@@ -2352,7 +2370,7 @@ En **Ajustes → Apariencia y accesibilidad**:
 
 ### Copias de seguridad
 
-En el panel **Copias** (la nube con flecha, abajo en la barra derecha):
+En **Más → Copia de seguridad** (barra derecha):
 
 - **Copia automática**: elige una carpeta y la app guarda allí tu configuración, dibujos y scripts.
 - **Exportar todo / Importar copia**: un archivo con todo para pasarlo a otro PC.
@@ -8753,7 +8771,7 @@ $('bkClose').addEventListener('click', () => openBk(false));
       let p = 'prompt'; try{ p = await h.queryPermission({mode:'readwrite'}); }catch(e){}
       bkState = p === 'granted' ? 'on' : 'paused';
       bkRender();
-      if (bkState === 'paused') toast('Copia automática en pausa', 'Abre «Copia de seguridad» en la barra derecha y pulsa «Reanudar»', 'info', 8000);
+      if (bkState === 'paused') toast('Copia automática en pausa', 'Abre Más → «Copia de seguridad» en la barra derecha y pulsa «Reanudar»', 'info', 8000);
       else bkWrite(true);
     }
   }
@@ -9489,7 +9507,7 @@ const HELP = {
   lqRealMin:'Tamaño mínimo (en USDT) de una liquidación para dibujarla. Vacío = automático (20K en BTC y ETH, 5K en el resto).',
   uxTheme:'<b>Oscuro</b> es el de siempre. <b>Claro</b> va mejor de día o con mucha luz. <b>Medianoche</b> es negro puro: descansa la vista de noche y en pantallas OLED gasta menos.',
   uxFocus:'Oculta de golpe todo lo que no sean las velas, el precio y tus posiciones (SMC, indicadores, scripts, dibujos, capas). Sirve para decidir con la mente despejada. Pulsa <b>Alt + Z</b> otra vez y todo vuelve a estar como lo tenías.',
-  uxGuia:'El manual de la app: cómo se usa paso a paso y para qué sirve cada función. Tiene índice y buscador. Se abre también con F1 o con el libro de la barra derecha.',
+  uxGuia:'El manual de la app: cómo se usa paso a paso y para qué sirve cada función. Tiene índice y buscador. Se abre también con F1 o con Más → Guía de uso, en la barra derecha.',
   doorOn:'Abre una conexión privada dentro de este PC para que Claude pueda conectarse a la app. Ciérrala cuando terminéis.',
   doorLvl:'Análisis: leer, probar en el histórico, ajustar reglas e instalar versiones. Reparación: además, ejecutar código para arreglar fallos; dura 2 horas.',
   uxTour:'Un recorrido de un minuto por las partes principales de la app. Puedes verlo cuando quieras.',
@@ -12955,6 +12973,8 @@ obCountOnly();
    ===================================================================== */
 const UX_DEF = {labels:false, cb:false, hc:false, calm:false};
 cfg.ux = {...UX_DEF, ...(cfg.ux || {})};
+// 1.101.0: los nombres debajo de los iconos de la barra derecha vienen puestos (se pueden quitar en Ajustes → Apariencia)
+if (!cfg.ux.lab101){ cfg.ux.labels = true; cfg.ux.lab101 = true; store.save(cfg); }
 const uxNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 // ---------- Apariencia y accesibilidad ----------
 function uxApply(){
@@ -12972,12 +12992,43 @@ const uxRgba = (hex, a) => { const h = hex.replace('#', ''), n = parseInt(h.leng
 // ---------- Barra derecha: grupos y nombres ----------
 {
   const rb = $('rbar'), get = id => $(id);
-  const groups = [['cmdBtn', 'wsBtn'], ['indBtn', 'vgBtn', 'obBtn', 'cfBtn', 'pineBtn'], ['ncBtn', 'alBtn', 'lvBtn', 'wlBtn', 'bxBtn'], ['cfgBtn', 'guiaBtn', 'kbBtn', 'bkBtn']];
-  const NAMES = {vgBtn:'Resumen', cmdBtn:'Buscar', wsBtn:'Espacios', ncBtn:'Avisos', indBtn:'Indicadores', cfBtn:'Estudios', obBtn:'Objetos', pineBtn:'Scripts', alBtn:'Alertas', lvBtn:'Niveles', wlBtn:'Lista', bxBtn:'Bitunix', cfgBtn:'Ajustes', guiaBtn:'Guía', kbBtn:'Atajos', bkBtn:'Copias'};
+  // 1.101.0: a la vista solo lo de cada día; lo demás, dentro de «Más»
+  const more = document.createElement('button'); more.id = 'rbMoreBtn'; more.title = 'Más: espacios de trabajo, objetos, niveles, scripts, manual, atajos y copias'; more.setAttribute('aria-label', 'Más paneles');
+  more.setAttribute('aria-haspopup', 'menu'); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-controls', 'rbMore');
+  more.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg><span class="dot" id="rbMoreDot"></span>';
+  rb.append(more);
+  const groups = [['cmdBtn', 'indBtn', 'vgBtn', 'cfBtn'], ['alBtn', 'ncBtn', 'wlBtn', 'bxBtn'], ['cfgBtn', 'rbMoreBtn']];
+  const MORE = [['wsBtn', 'obBtn', 'lvBtn', 'pineBtn'], ['guiaBtn', 'kbBtn', 'bkBtn']];
+  const NAMES = {rbMoreBtn:'Más', vgBtn:'Resumen', cmdBtn:'Buscar', wsBtn:'Espacios', ncBtn:'Historial', indBtn:'Indicadores', cfBtn:'Estudios', obBtn:'Objetos', pineBtn:'Scripts', alBtn:'Alertas', lvBtn:'Niveles', wlBtn:'Lista', bxBtn:'Bitunix', cfgBtn:'Ajustes', guiaBtn:'Guía', kbBtn:'Atajos', bkBtn:'Copias'};
   rb.querySelectorAll('hr').forEach(h => h.remove());
   groups.forEach((g, i) => { if (i){ const hr = document.createElement('hr'); rb.append(hr); } for (const id of g){ const b = get(id); if (!b) continue; rb.append(b);
     b.dataset.tip = b.title || b.getAttribute('aria-label'); b.removeAttribute('title');
     const s = document.createElement('span'); s.className = 'rlab'; s.textContent = NAMES[id]; b.append(s); } });
+  // menú «Más»: los botones de siempre (con todo lo que hacían), ahora en una lista con su nombre completo
+  const mm = document.createElement('div'); mm.id = 'rbMore'; mm.setAttribute('role', 'menu'); mm.setAttribute('aria-label', 'Más paneles'); mm.hidden = true; document.body.append(mm);
+  const FULL = {wsBtn:'Espacios de trabajo', obBtn:'Objetos del gráfico', lvBtn:'Niveles de precio', pineBtn:'Editor de scripts', guiaBtn:'Guía de uso', kbBtn:'Atajos de teclado', bkBtn:'Copia de seguridad'};
+  const KEYS = {guiaBtn:'F1', kbBtn:'?'};
+  MORE.forEach((g, i) => { if (i){ const hr = document.createElement('hr'); mm.append(hr); } for (const id of g){ const b = get(id); if (!b) continue; mm.append(b);
+    b.setAttribute('role', 'menuitem'); b.dataset.tip = b.title || b.getAttribute('aria-label'); b.removeAttribute('title');
+    const s = document.createElement('span'); s.className = 'rmlab'; s.textContent = FULL[id]; b.append(s);
+    if (KEYS[id]){ const k = document.createElement('kbd'); k.textContent = KEYS[id]; b.append(k); } } });
+  const moreSet = on => {
+    mm.hidden = !on; more.setAttribute('aria-expanded', on);
+    if (!on) return;
+    const r = more.getBoundingClientRect(), bar = rb.getBoundingClientRect(), right = bar.width ? innerWidth - bar.left + 6 : 8;
+    mm.style.right = right + 'px'; mm.style.top = Math.max(8, Math.min(innerHeight - mm.offsetHeight - 8, r.bottom - mm.offsetHeight)) + 'px';
+  };
+  more.addEventListener('click', e => { e.stopPropagation(); moreSet(mm.hidden); });
+  mm.addEventListener('click', e => { if (e.target.closest('button')) moreSet(false); }, true);   // se cierra antes de abrir el panel elegido
+  document.addEventListener('pointerdown', e => { if (!mm.hidden && !mm.contains(e.target) && !more.contains(e.target)) moreSet(false); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !mm.hidden){ moreSet(false); more.focus(); } });
+  addEventListener('resize', () => moreSet(false));
+  // «Más» se marca si hay abierto un panel de dentro, y lleva el punto de aviso de la copia de seguridad
+  const inner = MORE.flat().map(get).filter(Boolean), bkDot = $('bkDot'), mDot = $('rbMoreDot');
+  const sync = () => { more.classList.toggle('act', inner.some(b => b.getAttribute('aria-expanded') === 'true'));
+    if (bkDot && mDot) mDot.className = 'dot' + (bkDot.classList.contains('on') ? ' on' : bkDot.classList.contains('paused') ? ' paused' : ''); };
+  const mo = new MutationObserver(sync); inner.forEach(b => mo.observe(b, {attributes:true, attributeFilter:['aria-expanded']})); if (bkDot) mo.observe(bkDot, {attributes:true, attributeFilter:['class']}); sync();
+  Graficos.more = {open:() => moreSet(true), close:() => moreSet(false)};
   const tip = document.createElement('div'); tip.id = 'rtip'; tip.hidden = true; document.body.append(tip);
   const show = b => { if (cfg.ux.labels){ tip.hidden = true; return; } tip.textContent = b.dataset.tip; tip.hidden = false; const r = b.getBoundingClientRect(); tip.style.top = (r.top + r.height/2 - tip.offsetHeight/2) + 'px'; tip.style.left = (r.left - tip.offsetWidth - 8) + 'px'; };
   rb.addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b && b.dataset.tip) show(b); });
@@ -13034,7 +13085,7 @@ function cmdItems(){
   add('Gráfico', (cfg.prevClose === false ? 'Mostrar' : 'Quitar') + ' la línea «Cierre anterior» (Yahoo)', () => { cfg.prevClose = cfg.prevClose === false; store.save(cfg); yLoadPrevClose(); obCountOnly(); }, {on:cfg.prevClose !== false});
   add('Paneles', 'Resumen y avisos (tabla en el gráfico)', click('vgBtn'));
   add('Gráfico', FOCUS.on ? 'Salir del modo concentración' : 'Modo concentración', () => focusSet(!FOCUS.on), {key:'Alt + Z', hint:'Solo velas, precio y posiciones'});
-  add('Paneles', 'Centro de avisos', () => ncOpen(true), {hint:'Historial de alertas, cascadas, zonas y órdenes'});
+  add('Paneles', 'Historial de avisos (centro de avisos)', () => ncOpen(true), {hint:'Historial de alertas, cascadas, zonas y órdenes'});
   add('Ayuda', 'Guía de uso (manual completo)', () => guiaOpen(), {key:'F1', hint:'Todas las funciones explicadas paso a paso, con buscador'});
   add('Ayuda', 'Guía de bienvenida', () => tourStart(), {hint:'Recorrido de un minuto por la app'});
   for (const w of wsAll()) add('Espacio de trabajo', w.name, () => wsApply(w.id, cfg.wsTf !== false), {on:cfg.ws === w.id, hint:obShort(w.desc, 90)});
@@ -13186,7 +13237,7 @@ function wsMenuRender(){
 }
 function wsOpen(open){
   const m = $('wsMenu'); m.classList.toggle('open', open); $('wsBtn').setAttribute('aria-expanded', open);
-  if (open){ wsMenuRender(); const r = $('wsBtn').getBoundingClientRect(); m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.top) + 'px'; m.style.right = (innerWidth - r.left + 8) + 'px'; }
+  if (open){ wsMenuRender(); const wb = $('wsBtn'), r = (wb.offsetParent ? wb : $('rbMoreBtn') || wb).getBoundingClientRect(); m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.top) + 'px'; m.style.right = (innerWidth - r.left + 8) + 'px'; }
 }
 $('wsBtn').addEventListener('click', e => { e.stopPropagation(); wsOpen(!$('wsMenu').classList.contains('open')); });
 $('wsMenu').addEventListener('click', e => {
@@ -13227,15 +13278,14 @@ const TOUR = [
   {sel:'#tfs', t:'Temporalidad', d:'Cuánto tiempo vale cada vela, de 1 minuto a 1 semana. Con las flechas <kbd>↑</kbd> <kbd>↓</kbd> subes o bajas de temporalidad.'},
   {sel:'#tools', t:'Herramientas de dibujo', d:'Líneas, canales, Fibonacci, rectángulos, posiciones largas y cortas y textos. Doble clic en un dibujo para poner su precio exacto; la campana de su barra le pone una alerta. <kbd>Esc</kbd> vuelve al cursor.'},
   {sel:'#cmdBtn', t:'Buscar cualquier cosa', d:'Pulsa <kbd>Ctrl K</kbd> (o esta lupa) y escribe lo que quieras: «RSI», «alertas», «ETH», «tema claro»… Es la forma más rápida de encontrarlo todo.'},
-  {sel:'#wsBtn', t:'Espacios de trabajo', d:'Cambia de golpe lo que se ve en el gráfico: Limpio, Swing SMC, Scalping, Order flow, Liquidaciones… También puedes guardar el tuyo.'},
   {sel:'#indBtn', t:'Indicadores', d:'Más de 30 indicadores (medias, RSI, MACD, VWAP…), cada uno con su explicación. Clic en la línea de un indicador para ajustarlo, quitarlo o ponerle una alerta.'},
-  {sel:'#obBtn', t:'Objetos del gráfico', d:'Todo lo que hay puesto en el gráfico, qué es cada cosa y cómo quitarla. Si ves algo y no sabes qué es, míralo aquí.'},
   {sel:'#vgBtn', t:'Resumen y avisos', d:'Elige qué vigilar (RSI, cruces, barridos, operaciones grandes…) y en qué temporalidades: lo ves en una tabla sobre el gráfico y te avisa. También tiene el Diario de tus operaciones.'},
-  {sel:'#alBtn', t:'Alertas', d:'Alertas de precio, de indicadores y de dibujos, con aviso al móvil por Telegram. <kbd>Alt A</kbd> crea una en el precio del cursor.'},
+  {sel:'#alBtn', t:'Alertas', d:'Aquí <b>creas</b> alertas de precio, de indicadores y de dibujos, con aviso al móvil por Telegram. <kbd>Alt A</kbd> crea una en el precio del cursor.'},
+  {sel:'#ncBtn', t:'Historial de avisos', d:'Todo lo que ya ha <b>saltado</b>: alertas, cascadas de liquidaciones, zonas y movimientos de Bitunix. El número son los que aún no has visto.'},
   {sel:'#wlBtn', t:'Lista de seguimiento', d:'Tus monedas con su precio y cuánto se han movido (eliges 5 min, 1 h, 24 h…). Arriba, Market overview: dominancia de BTC y ETH y el mercado entero; clic para ver su gráfico.'},
   {sel:'#bxBtn', t:'Bitunix', d:'Tu cuenta de Bitunix: posiciones, órdenes, riesgo y calculadora. Tus posiciones salen también como líneas en el gráfico.'},
   {sel:'#cfgBtn', t:'Ajustes', d:'SMC, sesiones, order flow, liquidaciones, riesgo y apariencia (tema, tamaño, nombres de esta barra). Cada opción tiene su <b>ⓘ</b> con lo que hace.'},
-  {sel:'#guiaBtn', t:'Guía de uso', d:'El manual completo, paso a paso y con buscador. Se abre también con <kbd>F1</kbd>.'},
+  {sel:'#rbMoreBtn', t:'Más', d:'Lo que se usa menos: Espacios de trabajo, Objetos del gráfico, Niveles de precio, Editor de scripts, la Guía de uso (<kbd>F1</kbd>), los Atajos y la Copia de seguridad.'},
   {sel:'#chart', t:'El gráfico', d:'Rueda del ratón para acercar, arrastra para moverte y clic derecho para el menú rápido. ¡Listo! Esta guía la vuelves a ver con Ctrl + K → «guía».'}
 ];
 const TR = {i:0, on:false};
@@ -16686,7 +16736,7 @@ fitShow();
   btn.addEventListener('click', e => { e.stopPropagation(); set(!root.classList.contains('ux-rbar')); });
   bar.addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => set(false), 0); });
   document.addEventListener('pointerdown', e => { if (root.classList.contains('ux-rbar') && !bar.contains(e.target) && !btn.contains(e.target)) set(false); }, true);
-  // punto amarillo en ☰ si hay avisos sin leer en el Centro de avisos (en el móvil no se ve el número de la campana)
+  // punto amarillo en ☰ si hay avisos sin leer en el Historial de avisos (en el móvil no se ve el número de la campana)
   const dot = $('rbMenuDot'), marks = ['ncCount'].map(id => $(id)).filter(Boolean);
   const upd = () => { dot.hidden = !marks.some(m => m.textContent.trim() && getComputedStyle(m).display !== 'none'); };
   const mo = new MutationObserver(upd); marks.forEach(m => mo.observe(m, {childList:true, characterData:true, subtree:true, attributes:true})); upd();
