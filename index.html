@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.102.0">
+<meta name="graficos-version" content="1.103.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1173,6 +1173,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
       <summary><span class="si"><svg viewBox="0 0 20 20"><path d="M6 4v12M14 3v14"/><rect x="4" y="7" width="4" height="6" rx=".8"/><rect x="12" y="6" width="4" height="7" rx=".8"/></svg></span>Gráfico<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary>
       <div class="sb">
         <label class="row"><span>Volumen</span><input type="checkbox" class="sw" id="volOn"></label>
+        <label class="row"><span>Volumen en su propio panel</span><input type="checkbox" class="sw" id="volPaneOn"></label>
         <label class="row"><span>Cuenta atrás de la vela</span><input type="checkbox" class="sw" id="cdOn"></label>
       </div>
     </details>
@@ -1787,6 +1788,14 @@ El botón de las dos velitas (a la derecha de las temporalidades) abre:
 - **Velas**, **Velas huecas**, **Heikin Ashi** (velas suavizadas que muestran mejor la tendencia), **Barras**, **Línea**, **Área** y **Footprint** (order flow, sección 7).
 - **Escala de precios**: Normal, Logarítmica (para movimientos grandes en %) o Porcentaje (todo respecto al primer precio visible).
 - **Perfil de volumen visible**: volumen negociado en cada precio de lo que estás viendo.
+
+### Volumen
+
+**¿Para qué sirve?** Ver cuánto se negoció en cada vela: un movimiento con volumen alto es más fiable. El volumen va en **su propio panel**, justo debajo de las velas, con su escala: así no lo tapan el mapa de calor del libro, las zonas ni las velas.
+
+- **Ajustes → Gráfico → Volumen** lo enciende o lo apaga.
+- **Ajustes → Gráfico → Volumen en su propio panel**: apágalo para verlo como antes, en la parte baja del gráfico, debajo de las velas.
+- Si quieres además su media, añade el indicador **Volumen con media**.
 
 ### Moverte por el gráfico
 
@@ -4012,7 +4021,7 @@ const TIMEFRAMES = ['1m','3m','5m','15m','30m','1h','2h','4h','12h','1d','1w'];
 const DEFAULTS = {
   symbol:'BTCUSDT', market:'futures', tf:'15m',
   ema1:{on:true,p:20}, ema2:{on:true,p:50}, ema3:{on:true,p:200},
-  rsi:{on:true,p:14}, vol:true, countdown:true,
+  rsi:{on:true,p:14}, vol:true, volPane:true, countdown:true,
   watch:['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','BNBUSDT','DOGEUSDT'],
   smc:{struct:true, ob:true, obTouch:true, fvg:true, mitig:false, len:5, max:5, liqEq:true, liqSweep:true, liqTol:0.1, htf:'',
        sens:'media', internal:false, structLbl:true, colUp:'#26a69a', colDn:'#ef5350', obUp:'#26a69a', obDn:'#ef5350',
@@ -5102,11 +5111,23 @@ const indFmt = def => def.fmt === 'price' || !def.fmt && def.pane === 'overlay' 
   : def.fmt && def.fmt.type === 'price' ? esFmt(def.fmt.precision ?? 2) : (def.fmt || OSC_FMT);
 const indColor = (inst, pl) => (inst.c && inst.c[pl.k]) || pl.color;
 
+// 1.103.0: el volumen puede ir en su propio panel, justo debajo de las velas (cfg.volPane), para que no lo tapen ni el mapa de calor ni las velas
+const VOLP = {on:false};
+const volPaneWanted = () => !!(cfg.vol && cfg.volPane);
+function volToPane(on){
+  try{
+    if (on){ volume.moveToPane(1); volume.applyOptions({priceScaleId:'right', lastValueVisible:false}); chart.priceScale('right', 1).applyOptions({scaleMargins:{top:0.12, bottom:0}}); }
+    else { if (VOLP.on) volume.moveToPane(0); volume.applyOptions({priceScaleId:'vol'}); chart.priceScale('vol').applyOptions({scaleMargins:{top:0.82, bottom:0}}); }
+    VOLP.on = on;
+  }catch(e){ VOLP.on = false; }
+}
 function rebuildIndSeries(){
   for (const rt of indRt.values()) for (const s of Object.values(rt.series)) chart.removeSeries(s);
   indRt.clear();
+  if (VOLP.on) volToPane(false);            // el volumen vuelve al gráfico antes de borrar paneles (si no, se borraría con su panel)
   for (let i = chart.panes().length - 1; i > 0; i--){ try{ chart.removePane(i); }catch(e){} }
   let pane = 0;
+  if (volPaneWanted()){ volToPane(true); if (VOLP.on) pane = 1; }
   for (const inst of cfg.inds){
     const def = IND[inst.id]; if (!def) continue;
     const pi = def.pane === 'overlay' ? 0 : ++pane;
@@ -5138,7 +5159,7 @@ function sizePanes(n){
   if (typeof panes[0].setStretchFactor === 'function'){
     panes[0].setStretchFactor(3.5);
     // en «ocultarlo todo» los paneles de indicadores se encogen y el gráfico ocupa todo
-    for (let i = 1; i < panes.length; i++) panes[i].setStretchFactor(window.FOCUS_ON ? 0.0001 : 1);
+    for (let i = 1; i < panes.length; i++) panes[i].setStretchFactor(window.FOCUS_ON ? 0.0001 : i === 1 && VOLP.on ? 0.75 : 1);
   } else {
     const H = $('chart').clientHeight, ph = Math.max(70, Math.round(H/(3.5 + n)));
     for (let i = panes.length - 1; i >= 1; i--) panes[i].setHeight(ph);
@@ -7966,6 +7987,7 @@ const auxPoint = b => auxKind === 'bar' ? {time:b.time, open:b.open, high:b.high
 function renderAll(){
   candles.setData((cfg.ctype === 'ha' ? haAll(bars) : bars).map(candlePt));
   if (auxSeries) auxSeries.setData(bars.map(auxPoint));
+  if (volPaneWanted() !== VOLP.on){ rebuildIndSeries(); }
   volume.setData(cfg.vol ? bars.map(b => ({time:b.time, value:b.volume, color:volColor(b)})) : []);
   renderInds();
   recomputeOverlays();
@@ -8360,6 +8382,10 @@ $('cdOn').checked = cfg.countdown !== false;
 $('cdOn').addEventListener('change', e => { cfg.countdown = e.target.checked; store.save(cfg); countdown.update(); });
 $('volOn').checked = cfg.vol;
 $('volOn').addEventListener('change', e => { cfg.vol = e.target.checked; store.save(cfg); if (bars.length) renderAll(); });
+// 1.103.0: el volumen pasa a su propio panel (una sola vez; se puede volver a lo de antes en Ajustes → Gráfico)
+if (!cfg.vp103){ cfg.volPane = true; cfg.vp103 = true; store.save(cfg); }
+$('volPaneOn').checked = !!cfg.volPane;
+$('volPaneOn').addEventListener('change', e => { cfg.volPane = e.target.checked; store.save(cfg); if (bars.length) renderAll(); else rebuildIndSeries(); });
 
 // SMC: cada control lleva data-smc="clave" y se guarda en cfg.smc
 const smcIds = {liqEq:'liqEq', liqSweep:'liqSweep'};
@@ -9400,7 +9426,7 @@ if (EMB){
 // Lo que cambie otro gráfico (u otra pestaña) se aplica aquí al momento
 function syncCfgUI(){
   setTimeout(cfgDeps, 0);
-  $('volOn').checked = !!cfg.vol; $('cdOn').checked = cfg.countdown !== false;
+  $('volOn').checked = !!cfg.vol; $('volPaneOn').checked = !!cfg.volPane; $('cdOn').checked = cfg.countdown !== false;
   for (const [k, id] of Object.entries(smcIds)) $(id).checked = !!cfg.smc[k];
   smcSyncUI(); $('liqTol').value = cfg.smc.liqTol; $('htfSel').value = cfg.smc.htf || '';
   if (cfg.risk){ $('riskCap').value = cfg.risk.cap; $('riskPct').value = cfg.risk.pct; $('cLev').value = cfg.risk.lev || 10; calcRender(); }
@@ -9526,7 +9552,8 @@ const HELP = {
   liqTol:'Lo cerca que tienen que estar dos máximos o mínimos para contar como «iguales», medido en ATR. Un valor más alto marca más zonas.',
   prevD:'Máximo y mínimo del día anterior (<b>PDH / PDL</b>). Son niveles de liquidez muy vigilados: el precio suele reaccionar en ellos o ir a barrerlos.',
   prevW:'Máximo y mínimo de la semana anterior (<b>PWH / PWL</b>). Como los de ayer, pero a más largo plazo y con más peso.',
-  vol:'Barras de volumen en la parte baja del gráfico: cuánto se negoció en cada vela. Un volumen alto confirma los movimientos.',
+  vol:'Barras de volumen: cuánto se negoció en cada vela. Un volumen alto confirma los movimientos.',
+  volPane:'¿Para qué sirve? Pone el volumen en un panel aparte, justo debajo de las velas, con su propia escala. Así no lo tapan el mapa de calor del libro, las zonas ni las velas, y se lee mucho mejor. Apágalo para volver a verlo en la parte baja del gráfico, como antes.',
   cd:'Tiempo que falta para que cierre la vela actual, debajo del precio en el eje.',
   tplTf:'Si lo activas, la plantilla guarda también la temporalidad y, al cargarla, el gráfico cambia a ella.',
   sess:'Cajas con el rango (máximo y mínimo) de cada sesión. En SMC se usan para la liquidez: es típico que Londres barra el máximo o el mínimo de Asia y que Nueva York barra el de Londres antes de dar la dirección del día.',
@@ -9604,7 +9631,7 @@ const HELP = {
   for (const k of ['sens','struct','internal','ob','fvg','pd','strongWeak','mitBy','prevD','prevW']) at(`#cfg [data-smc="${k}"]`, k);
   at('#htfSel', 'htf'); at('#liqEq', 'liqEq'); at('#liqSweep', 'liqSweep'); at('#liqTol', 'liqTol');
   for (const k of ['ofFp','ofNums','ofStep','ofImb','ofBack','ofBig','ofBigMin']) at('#' + k, k);
-  at('#volOn', 'vol'); at('#cdOn', 'cd'); at('#tplTf', 'tplTf'); at('#riskCap', 'risk');
+  at('#volOn', 'vol'); at('#volPaneOn', 'volPane'); at('#cdOn', 'cd'); at('#tplTf', 'tplTf'); at('#riskCap', 'risk');
   document.querySelectorAll('.pnl [data-help]').forEach((row, n) => {
     const txt = HELP[row.dataset.help]; if (!txt) return;
     const lab = row.querySelector(':scope > label, :scope > span'); if (!lab) return;
@@ -13152,6 +13179,7 @@ function cmdItems(){
   const lay = (name, on, set, help) => add('Mostrar u ocultar', name, () => set(!on), {on, toggle:true, hint:obShort(help, 90)});
   const smcT = (k, nm) => lay(nm, !!cfg.smc[k], v => { const n = JSON.parse(JSON.stringify(cfg)); n.smc[k] = v; applyCfgChange(n); store.save(cfg); }, HELP[k]);
   lay('Volumen', !!cfg.vol, v => { const n = JSON.parse(JSON.stringify(cfg)); n.vol = v; applyCfgChange(n); store.save(cfg); }, HELP.vol);
+  lay('Volumen en su propio panel', !!cfg.volPane, v => { cfg.volPane = v; store.save(cfg); $('volPaneOn').checked = v; if (bars.length) renderAll(); }, HELP.volPane);
   lay('Cuenta atrás de la vela', cfg.countdown !== false, v => { cfg.countdown = v; store.save(cfg); countdown.update(); syncCfgUI(); }, HELP.cd);
   smcT('struct', 'SMC · Estructura (BOS / CHoCH)'); smcT('internal', 'SMC · Estructura interna'); smcT('ob', 'SMC · Order blocks'); smcT('fvg', 'SMC · FVG');
   smcT('liqEq', 'SMC · EQH / EQL'); smcT('liqSweep', 'SMC · Barridos de liquidez'); smcT('pd', 'SMC · Premium / Discount'); smcT('strongWeak', 'SMC · Fuerte / débil');
