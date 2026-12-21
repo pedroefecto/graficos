@@ -1583,7 +1583,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
 <script type="text/plain" id="guiaMd">
 # Manual de usuario de Gráficos
 
-Dec 10, 2026 · @pedro · versión de la app 1.95.0
+Dec 10, 2026 · @pedro · versión de la app 1.96.0
 
 ## 1. Primeros pasos
 
@@ -1635,6 +1635,8 @@ Se abre con **F1**, con el botón **Guía** (el libro, abajo en la barra derecha
 - Los menús de **Captura** y **Tipo de gráfico** se abren justo debajo de la barra.
 - **Paneles desde abajo:** en el móvil cada panel (Seguimiento, Alertas, Ajustes, Resumen y avisos…) sube desde abajo, ocupa todo el ancho y deja ver el gráfico arriba. El título con **Cerrar** se queda fijo arriba aunque bajes por el panel. Seguimiento tiene filas más grandes y una × en cada par para quitarlo.
 - **Menos etiquetas SMC:** en el móvil solo se pintan las más recientes: las 4 últimas rupturas (BOS/CHoCH), los 2 últimos barridos y hasta 2 OB y 2 FVG por lado. Así las etiquetas no tapan las velas. Tus ajustes no cambian, y en el PC se sigue viendo todo como lo tengas.
+- **Lo que solo funciona en el PC:** en la web, **Bitunix** y **Bolsa y forex** salen como «(solo en el PC)» y no se pueden elegir, porque sus servidores no dejan leer datos desde una página web. Si los tenías elegidos, la web te enseña el mismo par en Binance Futuros y te lo avisa. Tampoco salen en la web la **cuenta Bitunix**, el **Grabador de order flow** ni **Datos para estudios**, porque guardan o leen cosas de tu ordenador.
+- **Alertas en el móvil:** Safari no deja que una web avise con la página cerrada. Para recibir avisos en el iPhone, usa el aviso por **Telegram**, que lo manda la app del PC (ver Alertas).
 - **Resumen plegado:** en el móvil la tabla «Resumen» sale plegada (solo su título, abajo a la izquierda) para no tapar las velas ni el RSI. Pulsa ▸ para verla y ▾ para plegarla. Lo que elijas en el móvil se recuerda aparte del PC.
 
 ## 2. Moverse por la app
@@ -4087,6 +4089,13 @@ const PANE = window.top !== window ? +((location.hash.match(/pane=(\d+)/) || [])
 const EMB = PANE >= 0;
 // Puente con la app de escritorio (preload de Electron). En el navegador vale null.
 const APP = window.graficosApp || (() => { try{ return window.top.graficosApp || null; }catch(e){ return null; } })();
+/* En la web (iPhone) Bitunix y «Bolsa y forex» no cargan: sus servidores no dejan leer datos desde una página web
+   (solo desde la app de escritorio). Si estaba elegido uno de ellos, se pasa a Binance Futuros con el mismo par. */
+const WEB_ONLY_PC = APP ? null : cfg.market === 'bitunix' || cfg.market === 'yahoo' ? cfg.market : '';
+if (!APP && WEB_ONLY_PC){
+  if (cfg.market === 'yahoo'){ cfg.lastYahoo = cfg.symbol; cfg.symbol = cfg.lastCrypto || 'BTCUSDT'; }
+  cfg.market = 'futures'; try{ store.save(cfg); }catch(e){}
+}
 if (APP) document.documentElement.classList.add('app');
 { const v = document.getElementById('aboutVer'); if (v && APP && APP.version) v.textContent = 'v' + APP.version + ' '; }
 const layoutGet = () => { try{ return JSON.parse(localStorage.getItem('graficos.layout') || 'null'); }catch(e){ return null; } };
@@ -8294,6 +8303,11 @@ $('tfs').addEventListener('click', e => {
 });
 
 $('symbol').value = cfg.symbol;
+if (!APP){   // web: Bitunix y Bolsa y forex solo funcionan en el PC; la cuenta Bitunix tampoco
+  for (const o of $('market').options) if (o.value === 'bitunix' || o.value === 'yahoo'){ o.disabled = true; o.textContent += ' (solo en el PC)'; }
+  $('bxBtn').hidden = true;
+  if (WEB_ONLY_PC) setTimeout(() => toast('Binance Futuros en la web', `${WEB_ONLY_PC === 'yahoo' ? 'Bolsa y forex' : 'Bitunix'} solo funciona en la app del PC: sus servidores no dejan leer datos desde una página web. Te enseño el mismo par en Binance Futuros.`, 'info', 9000), 1500);
+}
 $('market').value = cfg.market;
 function applySymbol(){
   const s = $('symbol').value.trim().toUpperCase().replace(cfg.market === 'yahoo' ? /[^A-Z0-9^=.\-]/g : /[^A-Z0-9]/g, '');
@@ -15593,8 +15607,9 @@ function cfRender(){
     ${trSectionHtml()}
     ${fcSectionHtml()}
     ${bdSectionHtml()}
-    ${recSectionHtml()}
-    ${dataSectionHtml()}
+    ${APP ? recSectionHtml() : ''}
+    ${APP ? dataSectionHtml() : ''}
+    ${APP ? '' : '<p class="cfFew">El <b>Grabador de order flow</b> y <b>Datos para estudios</b> están solo en la app del PC, porque guardan archivos en tu ordenador.</p>'}
     <details class="cfG cfOld"${C.oldOpen ? ' open' : ''}><summary>Señales de Confluencias (archivadas)</summary>
     <p class="cfFew">Archivadas en diciembre de 2026: en los estudios, estas señales de compra y venta (y el escáner de varios pares) no dieron ventaja con datos nuevos, así que sus avisos están apagados. Siguen aquí por si quieres repetir un estudio; si vuelves a activarlas, volverán a sonar.</p>
     ${scanSectionHtml()}
