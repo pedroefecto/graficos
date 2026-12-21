@@ -1583,7 +1583,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
 <script type="text/plain" id="guiaMd">
 # Manual de usuario de Gráficos
 
-Dec 10, 2026 · @pedro · versión de la app 1.96.0
+Dec 10, 2026 · @pedro · versión de la app 1.97.0
 
 ## 1. Primeros pasos
 
@@ -1635,7 +1635,8 @@ Se abre con **F1**, con el botón **Guía** (el libro, abajo en la barra derecha
 - Los menús de **Captura** y **Tipo de gráfico** se abren justo debajo de la barra.
 - **Paneles desde abajo:** en el móvil cada panel (Seguimiento, Alertas, Ajustes, Resumen y avisos…) sube desde abajo, ocupa todo el ancho y deja ver el gráfico arriba. El título con **Cerrar** se queda fijo arriba aunque bajes por el panel. Seguimiento tiene filas más grandes y una × en cada par para quitarlo.
 - **Menos etiquetas SMC:** en el móvil solo se pintan las más recientes: las 4 últimas rupturas (BOS/CHoCH), los 2 últimos barridos y hasta 2 OB y 2 FVG por lado. Así las etiquetas no tapan las velas. Tus ajustes no cambian, y en el PC se sigue viendo todo como lo tengas.
-- **Lo que solo funciona en el PC:** en la web, **Bitunix** y **Bolsa y forex** salen como «(solo en el PC)» y no se pueden elegir, porque sus servidores no dejan leer datos desde una página web. Si los tenías elegidos, la web te enseña el mismo par en Binance Futuros y te lo avisa. Tampoco salen en la web la **cuenta Bitunix**, el **Grabador de order flow** ni **Datos para estudios**, porque guardan o leen cosas de tu ordenador.
+- **Bitunix en el iPhone:** Bitunix no deja leer su historial de velas desde una página web, así que la web lo pide a través de **tu intermediario gratis de Cloudflare** (`graficos-bitunix.pedroefecto.workers.dev`). **¿Para qué sirve?** Para ver en el móvil exactamente las mismas velas que usa Bitunix para tus órdenes. El intermediario solo reenvía velas y precios públicos: no usa claves, no ve tu cuenta y no puede operar. El plan gratis de Cloudflare da 100.000 peticiones al día, que sobran. Si algún día falla, la web avisa y basta con recargar. La vela en directo llega de Bitunix sin pasar por el intermediario.
+- **Lo que solo funciona en el PC:** en la web, **Bolsa y forex** sale como «(solo en el PC)» y no se puede elegir, porque Yahoo no deja leer datos desde una página web. Si lo tenías elegido, la web te enseña Binance Futuros y te lo avisa. Tampoco salen en la web la **cuenta Bitunix**, el **Grabador de order flow** ni **Datos para estudios**, porque guardan o leen cosas de tu ordenador.
 - **Alertas en el móvil:** Safari no deja que una web avise con la página cerrada. Para recibir avisos en el iPhone, usa el aviso por **Telegram**, que lo manda la app del PC (ver Alertas).
 - **Resumen plegado:** en el móvil la tabla «Resumen» sale plegada (solo su título, abajo a la izquierda) para no tapar las velas ni el RSI. Pulsa ▸ para verla y ▾ para plegarla. Lo que elijas en el móvil se recuerda aparte del PC.
 
@@ -4089,9 +4090,9 @@ const PANE = window.top !== window ? +((location.hash.match(/pane=(\d+)/) || [])
 const EMB = PANE >= 0;
 // Puente con la app de escritorio (preload de Electron). En el navegador vale null.
 const APP = window.graficosApp || (() => { try{ return window.top.graficosApp || null; }catch(e){ return null; } })();
-/* En la web (iPhone) Bitunix y «Bolsa y forex» no cargan: sus servidores no dejan leer datos desde una página web
-   (solo desde la app de escritorio). Si estaba elegido uno de ellos, se pasa a Binance Futuros con el mismo par. */
-const WEB_ONLY_PC = APP ? null : cfg.market === 'bitunix' || cfg.market === 'yahoo' ? cfg.market : '';
+/* En la web (iPhone) «Bolsa y forex» no carga: Yahoo no deja leer datos desde una página web (solo desde la app de
+   escritorio). Si estaba elegido, se pasa a Binance Futuros. (Bitunix sí va, a través del intermediario de Cloudflare.) */
+const WEB_ONLY_PC = APP ? null : cfg.market === 'yahoo' ? cfg.market : '';
 if (!APP && WEB_ONLY_PC){
   if (cfg.market === 'yahoo'){ cfg.lastYahoo = cfg.symbol; cfg.symbol = cfg.lastCrypto || 'BTCUSDT'; }
   cfg.market = 'futures'; try{ store.save(cfg); }catch(e){}
@@ -4363,11 +4364,14 @@ class YahooFeed {
   close(){ this.dead = true; clearInterval(this.poll); }
 }
 const BITUNIX = {
-  rest:'https://fapi.bitunix.com', proxy:'http://localhost:8765', ws:'wss://fapi.bitunix.com/public/',
+  rest:'https://fapi.bitunix.com',
+  // En la web (iPhone) Bitunix no deja leer su historial desde una página: se pasa por tu intermediario gratis de Cloudflare
+  // (solo reenvía velas y precios públicos; ver movil/cloudflare/worker-bitunix.js). En la app de escritorio, el de siempre.
+  proxy: APP ? 'http://localhost:8765' : 'https://graficos-bitunix.pedroefecto.workers.dev', ws:'wss://fapi.bitunix.com/public/',
   ch:{'1m':'1min','3m':'3min','5m':'5min','15m':'15min','30m':'30min','1h':'60min','2h':'2h','4h':'4h','12h':'12h','1d':'1day','1w':'1week'},
   restTf:new Set(['1m','5m','15m','30m','1h','2h','4h','12h','1d','1w'])   // el REST no tiene 3m
 };
-let bitunixVia = null;   // 'direct' | 'proxy' (se recuerda lo que funcionó)
+let bitunixVia = APP ? null : 'proxy';   // 'direct' | 'proxy' (se recuerda lo que funcionó); en la web, primero el intermediario
 async function bitunixGet(path, params){
   const qs = new URLSearchParams(params).toString();
   const call = async base => {
@@ -4381,7 +4385,7 @@ async function bitunixGet(path, params){
     try{ const d = await call(via === 'direct' ? BITUNIX.rest : BITUNIX.proxy); bitunixVia = via; return d; }
     catch(e){ if (e.real) throw e; }          // error de red / CORS → probar la otra vía
   }
-  throw new Error('El navegador no puede conectar con la API de Bitunix (bloqueo CORS). Abre proxy_bitunix.py, déjalo abierto y recarga la página.');
+  throw new Error(APP ? 'El navegador no puede conectar con la API de Bitunix (bloqueo CORS). Abre proxy_bitunix.py, déjalo abierto y recarga la página.' : 'No se pudo leer Bitunix a través del intermediario de Cloudflare. Revisa tu conexión y recarga.');
 }
 
 class BitunixFeed {
@@ -8303,10 +8307,10 @@ $('tfs').addEventListener('click', e => {
 });
 
 $('symbol').value = cfg.symbol;
-if (!APP){   // web: Bitunix y Bolsa y forex solo funcionan en el PC; la cuenta Bitunix tampoco
-  for (const o of $('market').options) if (o.value === 'bitunix' || o.value === 'yahoo'){ o.disabled = true; o.textContent += ' (solo en el PC)'; }
+if (!APP){   // web: Bolsa y forex solo funciona en el PC; la cuenta Bitunix tampoco (por seguridad, las claves solo en el PC)
+  for (const o of $('market').options) if (o.value === 'yahoo'){ o.disabled = true; o.textContent += ' (solo en el PC)'; }
   $('bxBtn').hidden = true;
-  if (WEB_ONLY_PC) setTimeout(() => toast('Binance Futuros en la web', `${WEB_ONLY_PC === 'yahoo' ? 'Bolsa y forex' : 'Bitunix'} solo funciona en la app del PC: sus servidores no dejan leer datos desde una página web. Te enseño el mismo par en Binance Futuros.`, 'info', 9000), 1500);
+  if (WEB_ONLY_PC) setTimeout(() => toast('Binance Futuros en la web', `Bolsa y forex solo funciona en la app del PC: sus servidores no dejan leer datos desde una página web. Te enseño el mismo par en Binance Futuros.`, 'info', 9000), 1500);
 }
 $('market').value = cfg.market;
 function applySymbol(){
