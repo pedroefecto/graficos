@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.99.0">
+<meta name="graficos-version" content="1.100.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1094,10 +1094,6 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     <h2><span id="cfTitle">Estrategias y estudios</span><button id="cfX" aria-label="Cerrar">Cerrar</button></h2>
     <div id="cfBody"></div>
   </aside>
-  <aside id="ps" class="pnl" aria-label="Buscador de patrones">
-    <h2><span>Buscador de patrones</span><button id="psX" aria-label="Cerrar">Cerrar</button></h2>
-    <div id="psBody"></div>
-  </aside>
   <aside id="vg" class="pnl" aria-label="Resumen y avisos">
     <h2><span>Resumen y avisos</span><button id="vgX" aria-label="Cerrar">Cerrar</button></h2>
     <div id="vgBody"></div>
@@ -1253,11 +1249,11 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     <details class="sec" data-sec="door" id="doorBox">
       <summary><span class="si"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="12" height="14" rx="1.5"/><circle cx="12.5" cy="10.5" r="1"/></svg></span>Puerta para Claude<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary>
       <div class="sb">
-        <p class="note"><b>¿Para qué sirve?</b> Para que Claude se conecte a la app desde este PC y haga él los análisis, las pruebas en el histórico, los ajustes y las reparaciones, sin que tengas que mandarle capturas. La conexión es privada: solo funciona dentro de este ordenador y con una clave que cambia cada vez que la abres. Claude la usa a través de la app de escritorio de Claude con la carpeta <code>%APPDATA%\Gráficos</code> añadida.</p>
+        <p class="note"><b>¿Para qué sirve?</b> Para que Claude se conecte a la app desde este PC y haga él los análisis, los ajustes y las reparaciones, sin que tengas que mandarle capturas. La conexión es privada: solo funciona dentro de este ordenador y con una clave que cambia cada vez que la abres. Claude la usa a través de la app de escritorio de Claude con la carpeta <code>%APPDATA%\Gráficos</code> añadida.</p>
         <label class="row" data-help="doorOn"><span>Abrir la puerta</span><input type="checkbox" class="sw" id="door_on"></label>
         <label class="row" data-help="doorLvl"><span>Nivel</span><select class="sel" id="door_lvl"><option value="an">Análisis</option><option value="rep">Reparación (2 h)</option></select></label>
         <p class="note" id="doorSt"></p>
-        <p class="note"><b>Análisis</b>: leer el estado y los errores, probar en el histórico, cambiar reglas de Confluencias, cambiar de par o temporalidad, hacer capturas e instalar versiones nuevas. <b>Reparación</b>: además, ejecutar código dentro de la app para encontrar y arreglar fallos al momento; a las 2 h vuelve sola a Análisis. En ningún nivel puede ver tus claves de Bitunix ni operar. Cuando la puerta está abierta verás abajo a la izquierda «● Claude».</p>
+        <p class="note"><b>Análisis</b>: leer el estado y los errores, cambiar de par o temporalidad, hacer capturas e instalar versiones nuevas. <b>Reparación</b>: además, ejecutar código dentro de la app para encontrar y arreglar fallos al momento; a las 2 h vuelve sola a Análisis. En ningún nivel puede ver tus claves de Bitunix ni operar. Cuando la puerta está abierta verás abajo a la izquierda «● Claude».</p>
       </div>
     </details>
     <details class="sec" data-sec="lq" id="lqBox">
@@ -1553,8 +1549,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     <button id="obBtn" aria-expanded="false" aria-controls="ob" title="Objetos del gráfico: todo lo que hay puesto y cómo quitarlo" aria-label="Objetos del gráfico"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg><span id="obCount" class="obc"></span></button>
     <button id="lvBtn" aria-expanded="false" aria-controls="lv" title="Niveles de precio" aria-label="Niveles de precio"><svg viewBox="0 0 24 24"><path d="M3 6h12M3 12h18M3 18h9"/><rect x="16" y="4" width="5" height="4" rx="1"/><rect x="13" y="16" width="5" height="4" rx="1"/></svg></button>
     <button id="vgBtn" aria-expanded="false" aria-controls="vg" title="Resumen y avisos: vigila por ti los indicadores que elijas" aria-label="Resumen y avisos"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10M15 9.5v10"/></svg></button>
-    <button id="cfBtn" aria-expanded="false" aria-controls="cf" title="Estrategias y estudios: Tendencia BTC, cartera de funding, grabador y datos (las señales de Confluencias están archivadas)" aria-label="Estrategias y estudios"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5.5"/><circle cx="15" cy="9.5" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/></svg></button>
-    <button id="psBtn" aria-expanded="false" aria-controls="ps" title="Buscador de patrones: marca unas velas y mira si ya pasó antes y qué hizo el precio (Alt + P)" aria-label="Buscador de patrones"><svg viewBox="0 0 24 24"><path d="M5 5v8M5 7h0M9 8v7M13 4v6"/><rect x="3.8" y="7" width="2.4" height="4"/><rect x="7.8" y="9.5" width="2.4" height="4"/><rect x="11.8" y="5" width="2.4" height="3.5"/><circle cx="16.5" cy="15.5" r="3.5"/><path d="M19 18l2.5 2.5"/></svg></button>
+    <button id="cfBtn" aria-expanded="false" aria-controls="cf" title="Estrategias y estudios: Tendencia BTC, carteras en papel, grabador y datos" aria-label="Estrategias y estudios"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="5.5"/><circle cx="15" cy="9.5" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/></svg></button>
     <button id="alBtn" aria-expanded="false" aria-controls="al" title="Alertas" aria-label="Alertas"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.8"/><path d="M4.5 5.5L7 3.5M19.5 5.5L17 3.5M8 20.5l-1.5 1.5M16 20.5l1.5 1.5"/></svg><span class="badge" id="alBadge"></span></button>
     <button id="wlBtn" aria-expanded="false" aria-controls="wl" title="Lista de seguimiento" aria-label="Lista de seguimiento"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg></button>
     <button id="bxBtn" aria-expanded="false" aria-controls="bx" title="Cuenta Bitunix: posiciones y órdenes" aria-label="Cuenta Bitunix"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M15.5 13.5h5"/><circle cx="16.5" cy="13.5" r=".6"/></svg><span class="badge" id="bxBadge"></span></button>
@@ -1678,7 +1673,7 @@ Encuentra paneles, capas para encender o apagar (con su explicación), indicador
 | Objetos (número) | Todo lo que hay en el gráfico y cómo quitarlo |
 | Niveles | Tus niveles de precio con texto y color |
 | Resumen | Qué vigilar, la tabla del gráfico, combinaciones y el Diario de operaciones (sección 10) |
-| Estudios (tres círculos) | Tendencia BTC, cartera de funding, grabador, datos para estudios y las señales archivadas (sección 11) |
+| Estudios (tres círculos) | Tendencia BTC, carteras en papel (funding y BOS diario), grabador y datos para estudios (sección 11) |
 | Alertas | Crear y gestionar alertas, Telegram, vigilante |
 | Lista | Lista de seguimiento con precio y % de 24 h |
 | Bitunix | Tu cuenta: posiciones y órdenes |
@@ -1727,7 +1722,6 @@ Oculta todo menos las velas, el precio y tus posiciones: indicadores, scripts, S
 | Alt + T / H / J / V / C | Línea de tendencia / horizontal / rayo horizontal / vertical / cruce |
 | Alt + S | Captura del gráfico |
 | Alt + B | Modo Bookmap (libro y operaciones en directo) |
-| Alt + P | Buscar patrón parecido en el histórico |
 | ↑ / ↓ | Temporalidad mayor / menor |
 | Ctrl + Z / Ctrl + Y | Deshacer / rehacer |
 | Supr | Borrar el dibujo, nivel o indicador seleccionado |
@@ -1801,7 +1795,6 @@ Eliges una herramienta en la barra izquierda y haces clic en el gráfico (uno, d
 | Posiciones | Larga y corta | Entrada, stop y objetivo con riesgo/beneficio y tamaño según tu capital |
 | Anotaciones | Texto, nota con fondo, flecha, marcas de flecha | Apuntar ideas en el gráfico |
 | Medir | Rango de precio, rango de fechas, medir | Distancia en precio, %, tiempo y velas (o Mayús + arrastrar) |
-| Buscar patrón | Velas con lupa (Alt + P) | Busca en el histórico velas parecidas a las que marcas y qué hizo el precio después (ver abajo) |
 
 Un grupo con flechita guarda varias herramientas: mantén pulsado o pulsa la flechita para elegir otra.
 
@@ -1829,71 +1822,6 @@ Son líneas horizontales con texto y color que se guardan por par. Sirven para m
 | Ojo tachado | Lo oculta todo menos las velas, el precio y tus posiciones (Alt + Z); otra vez y vuelve todo |
 | Flecha atrás | Deshacer (Ctrl + Z); arriba tienes también deshacer y rehacer |
 | Papelera | Borra los dibujos (se puede deshacer) |
-
-### Buscador de patrones
-
-**¿Para qué sirve?** Para saber si un dibujo de velas que estás viendo ya pasó antes y qué hizo el precio después. Por ejemplo: en 4h ves un posible giro y quieres saber si, las otras veces que las velas hicieron algo parecido, el precio subió o bajó. La app lo busca en años de historial y te lo dice en palabras, con números y con un dibujo.
-
-**Cómo se usa:**
-
-1. Pulsa la herramienta **Buscar patrón** (las velas con lupa, en la barra izquierda), o **Alt + P**, o el botón **Patrones** de la barra derecha → **Marcar velas**.
-2. Haz clic en la **primera vela** del patrón y luego en la **última** (de 3 a 60 velas). También puedes pulsar **Usar las últimas** y elegir cuántas.
-3. Se abre el panel **Buscador de patrones** y empieza a buscar. La primera vez tarda un poco porque baja el historial (unas 7.500 velas por moneda); luego va más rápido.
-
-**Qué te enseña:**
-
-- **Una frase con la conclusión**: cuántas veces subió el precio después, la media, y si eso es mejor o peor que una **vela cualquiera** de las mismas monedas. Si dice «no se distingue del azar», ese patrón no te da ventaja.
-- **El cono**: cada línea fina es un caso (verde si acabó arriba, roja si abajo); la línea azul es la mediana y la zona azul, la mitad central de los casos. En el gráfico sale el mismo cono azul a partir de tu patrón.
-- **La tabla** 1, 3, 6 y 12 velas después: cuántas veces subió, la media (con su margen de error), la mediana y lo que hace una vela cualquiera.
-- **Los casos**, de más a menos parecido, con un dibujito de sus velas (el patrón en azul y lo que vino después). **Clic en un caso** para verlo en el gráfico; si es de otra moneda, la abre. Los casos de la moneda que tienes abierta salen también marcados en amarillo en el gráfico.
-
-**Opciones:**
-
-- **Dónde buscar**: solo en esta moneda, o también en unas 20 monedas grandes de Binance Futuros (las 20 más líquidas y las de tu cartera BOS). Con más monedas hay más casos y el resultado es más fiable.
-- **Casos**: cuántos casos parecidos se usan (20, 30 o 50).
-- **Parecido mínimo**: *Ninguno* coge siempre los más parecidos que haya; 30 a 60 % deja fuera los que se parecen poco (salen menos casos).
-- **Velas de antes**: cuántas velas de antes del patrón cuentan también (de dónde venía el precio). Para un giro importa mucho: no es lo mismo una vela así después de caer que después de subir.
-
-**Cómo se mide el parecido:** vela a vela se comparan el **cuerpo**, la **mecha de arriba**, la **mecha de abajo**, el **volumen** frente a su media y el **camino** del precio, todo medido en «lo que suele moverse» esa moneda (la volatilidad, ATR de 14 velas). Así un patrón pequeño no se confunde con uno enorme. **100 %** es idéntico y **0 %** es tan distinto como un trozo cualquiera. Si el parecido típico sale por debajo del 40 %, te avisa: los casos se parecen poco (pasa con patrones largos).
-
-### Prueba de la verdad (¿funciona el buscador?)
-
-**¿Para qué sirve?** Para saber si te puedes fiar del buscador antes de usarlo. Pulsa **Hacer la prueba de la verdad**, abajo del panel. La app coge 200 momentos del pasado al azar y, en cada uno, hace la misma búsqueda usando **solo lo que se sabía en ese momento** (nada del futuro). Luego mira si lo que decían los parecidos acertó hacia dónde iba el precio 12 velas después.
-
-- Te dice el **acierto** (tirar una moneda acierta el 50 %, y te dice también cuánto acertaría ir siempre en largo) y cuánto se ganaba o perdía de media haciéndole caso, con su margen de error y sin comisiones.
-- También lo mismo **solo cuando 2 de cada 3 parecidos iban al mismo lado** (cuando el buscador «está seguro»).
-- Si dice **«No da ventaja»**, no uses el buscador para decidir entradas. Si dice **«Tiene algo de ventaja»**, repítela en otra temporalidad antes de fiarte.
-- Usa la temporalidad del gráfico, el largo de tu patrón y las opciones del panel. Tarda menos de un minuto. El último resultado se queda guardado.
-
-**A tener en cuenta:**
-
-- Se compara la **forma** (aperturas, máximos, mínimos y cierres de cada vela), no el precio: da igual que BTC valga 90.000 y XRP 2.
-- Si varias monedas tienen el parecido **en la misma fecha**, solo cuenta el mejor, porque las monedas se mueven juntas y contarlo varias veces engañaría.
-- Si la última vela marcada **aún no ha cerrado**, te avisa: el patrón puede cambiar. Pulsa **Buscar otra vez** cuando cierre.
-- En Bolsa y forex, o en monedas que no están en Binance, busca solo en las velas que tiene cargado el gráfico.
-- Es una ayuda para leer el gráfico, no una señal de entrada.
-
-### Buscador automático (¿hay algún patrón que funcione de verdad?)
-
-**¿Para qué sirve?** Para que la app busque sola si existe algún patrón de velas que funcione de verdad en la temporalidad del gráfico, sin engañarte. Está abajo del todo en el panel **Patrones**: elige cuántas velas después quieres mirar (3, 6 o 12) y pulsa **Buscar patrones buenos**. Tarda unos segundos (más la primera vez, porque baja las velas).
-
-**Cómo lo hace:**
-
-1. Resume cada vela en un **tipo**: grande o pequeña, alcista o bajista (según lo que suele moverse la moneda) y si tiene una **mecha larga** arriba o abajo. También mira **de dónde venía el precio** (tras caer, en lateral o tras subir).
-2. Prueba **todos los patrones de 1, 2 y 3 velas** que salen al menos 60 veces (suelen ser varios cientos).
-3. **Aprende** con el 60 % más antiguo del historial y **comprueba** con el 40 % más reciente, que no usó para nada.
-4. **Filtro estricto**: al probar tantos patrones, alguno saldría bueno por pura suerte. Solo pasan los que destacan tanto que la suerte no lo explica ni contando todos los intentos (en la parte de aprender, unas 4 veces su margen de error).
-5. Un patrón **aguanta** solo si pasa el filtro, sigue funcionando en la parte nueva (en el mismo sentido) y gana algo después de comisiones (0,10 %).
-
-**Qué te enseña:** si aguanta alguno o ninguno, la tabla de los que aguantan y los **10 mejores al aprender** con lo que hicieron después en la parte nueva (así ves cómo se desinflan los que eran suerte). **AHORA** marca un patrón que sale en la última vela cerrada de tu gráfico.
-
-**Giros con EMAs** (en «Qué buscar»): para buscar **reversiones**. Solo mira las velas cuando el precio está **estirado**: lejos de la EMA 20, más de 1 vez (estirado) o de 2 veces (muy estirado) lo que suele moverse la moneda (ATR). Separa también si el precio está **por encima o por debajo de la EMA 200** (un giro a favor de la tendencia o en contra). Aquí un acierto es que el precio **gire**: que suba si estaba estirado abajo y que baje si estaba estirado arriba.
-
-- Prueba también **«solo estar estirado»** con cualquier vela. Así ves si las velas añaden algo o si el giro viene solo de estar lejos de la EMA. En cada patrón que aguanta pone cuánto mejor (o peor) salió **frente a solo estirado**.
-- **Antes y después**: si has hecho las dos búsquedas, abajo salen juntas (sin EMAs y con EMAs) con los mismos filtros, para ver si mejora. Para compararlas bien, usa la misma temporalidad y el mismo «Mirar».
-- Necesita más historial (la EMA 200 tarda 200 velas en formarse).
-
-**A tener en cuenta:** si el mismo patrón sale el mismo día en varias monedas, cuenta como un solo caso. En temporalidades cortas (1h o menos) el historial es corto (unas 7.500 velas) y hay menos casos. Lo más normal es que diga **«Ningún patrón aguanta»**: es la respuesta honesta en monedas tan líquidas.
 
 ## 5. Indicadores
 
@@ -1929,7 +1857,6 @@ Como máximo puedes tener 30 a la vez, y no se repite uno idéntico.
 | Dirección y entrada | Cartel con la tendencia de una temporalidad superior y flecha «E» cuando el precio retrocede a favor (ver abajo) |
 | Mapa de zonas | Líneas en los precios que el mercado suele mirar, según cuántos motivos coinciden (ver abajo) |
 | Patrones de velas | Marca los 5 patrones de giro menos malos del estudio y NR7 (ver abajo) |
-| Confluencias (puntuación) | Puntos de compra y venta vela a vela. Archivado (sección 11) |
 
 ### Dirección y entrada
 
@@ -2102,7 +2029,7 @@ Es el setup de absorción convertido en reglas: tú pones las zonas y la app vig
    - **Giro**: en los últimos 10 s entran órdenes a favor (300K $ en BTC y al menos 1,5 veces más que en contra) y el precio sale del extremo.
    - Opcional: **Exigir también absorción** (iceberg, muro con 1 min o más, o CVD en contra con el precio quieto): menos señales, más limpias.
 4. Si se cumplen, salta **COMPRA** o **VENTA** con **entrada, stop** (un poco detrás de la zona) **y objetivo** (el POC de la última hora si da al menos 1,5 R; si no, 2 R), con sonido, notificación y Telegram. Como mucho una señal por zona cada 15 min.
-5. Cada señal se apunta como **operación de prueba** (sin dinero) y se cierra sola al tocar el stop, el objetivo, o a las 4 h. El stop queda como mínimo a un 0,3 % de la entrada y a cada resultado se le restan las comisiones de Confluencias. Si la app estuvo cerrada más de 5 minutos con la operación abierta, sale como **anulada** y no cuenta. Una zona nueva o editada empieza a vigilar al cabo de 1 minuto. En el panel ves cuántas, el acierto, la R total y la media (netas). Úsalo unas semanas antes de operar con dinero.
+5. Cada señal se apunta como **operación de prueba** (sin dinero) y se cierra sola al tocar el stop, el objetivo, o a las 4 h. El stop queda como mínimo a un 0,3 % de la entrada y a cada resultado se le restan las comisiones (0,1 %). Si la app estuvo cerrada más de 5 minutos con la operación abierta, sale como **anulada** y no cuenta. Una zona nueva o editada empieza a vigilar al cabo de 1 minuto. En el panel ves cuántas, el acierto, la R total y la media (netas). Úsalo unas semanas antes de operar con dinero.
 
 Funciona aunque la pantalla del Bookmap esté cerrada, mientras la app esté abierta con **Grabar**.
 
@@ -2229,7 +2156,7 @@ Todas te llegan también por **Telegram** si lo tienes activado (panel Alertas �
 
 ### Avisos de Resumen, Dirección, Zonas y Patrones
 
-Los avisos del día a día salen ahora de la sección 10 (Resumen y avisos y sus combinaciones) y de los indicadores Dirección, Mapa de zonas y Patrones (sección 5). Las señales de Confluencias están archivadas (sección 11).
+Los avisos del día a día salen ahora de la sección 10 (Resumen y avisos y sus combinaciones) y de los indicadores Dirección, Mapa de zonas y Patrones (sección 5).
 
 ### Recibirlas en el móvil (Telegram)
 
@@ -2311,22 +2238,11 @@ El botón de los **tres círculos** de la barra derecha (o Ctrl + K → «Estrat
 
 ### Grabador de order flow
 
-**¿Para qué sirve?** Graba minuto a minuto el order flow (compras, ventas, operaciones grandes, libro) de los mismos pares que el escáner, para poder estudiarlo después. Una vez por minuto también apunta **los muros del libro hasta ±2 %** (cuánto dinero hay en cada tramo de 0,1 % por encima y por debajo, y el muro más grande de cada lado): con 3–4 semanas se podrá estudiar si el precio rebota en el techo y el suelo o los rompe, y cuándo. Activa **Grabar**; el PC tiene que estar encendido con la app abierta. Guarda un archivo al día en `Documentos\Gráficos\Grabador` (unos 2 MB al día).
+**¿Para qué sirve?** Graba minuto a minuto el order flow (compras, ventas, operaciones grandes, libro) de unos pocos pares (BTC, ETH, SOL, XRP y BNB, o los que elijas en **Pares**), para poder estudiarlo después. Una vez por minuto también apunta **los muros del libro hasta ±2 %** (cuánto dinero hay en cada tramo de 0,1 % por encima y por debajo, y el muro más grande de cada lado): con 3–4 semanas se podrá estudiar si el precio rebota en el techo y el suelo o los rompe, y cuándo. Activa **Grabar**; el PC tiene que estar encendido con la app abierta. Guarda un archivo al día en `Documentos\Gráficos\Grabador` (unos 2 MB al día).
 
 ### Datos para estudios
 
 **¿Para qué sirve?** Descarga datos a `Documentos\Gráficos\Datos` para que Claude pueda hacer estudios con ellos: **Descargar velas**, **Mis monedas**, **Historia larga**, **Scalping**, **Funding** y **Operaciones**.
-
-### Señales de Confluencias (archivadas)
-
-Desde diciembre de 2026 están archivadas: en los estudios no dieron ventaja con datos nuevos, así que sus avisos, flechas y cartel están apagados. Se quedan como herramienta de investigación:
-
-- **Escáner de varios pares**: hasta 12 pares y una temporalidad; avisa al cerrar la vela.
-- **Probar en el histórico**: aplica unas reglas a unas 6.000 velas y da señales, acierto, neto con comisiones, factor de beneficio y peor caída.
-- **Laboratorio** (Probar variantes): unas 35 variantes en 5 mercados.
-- **Validación** (Validar en mercados nuevos): la prueba honesta, en 8 mercados que el laboratorio no usa y con la probabilidad de que sea suerte.
-
-Si una idea no pasa la validación, no la uses con dinero.
 
 ## 12. Scripts y estrategias
 
@@ -2407,7 +2323,7 @@ Sirve para tener a mano las monedas que vigilas, con su precio y su variación (
 
 ### Objetos del gráfico
 
-Sirve para ver **todo** lo que hay puesto en el gráfico (indicadores, scripts, dibujos, niveles, líneas de alerta, capas de liquidaciones, order flow, mapa de calor, la tabla «Resumen», el cartel y las flechas de Confluencias, la línea «Cierre anterior»…) y quitar lo que no reconozcas. También se abre con clic derecho en el gráfico.
+Sirve para ver **todo** lo que hay puesto en el gráfico (indicadores, scripts, dibujos, niveles, líneas de alerta, capas de liquidaciones, order flow, mapa de calor, la tabla «Resumen», la línea «Cierre anterior»…) y quitar lo que no reconozcas. También se abre con clic derecho en el gráfico.
 
 Las marcas de un indicador (las flechas de Patrones, el cartel y las «E» de Dirección, las líneas del Mapa de zonas) van dentro de su indicador: si lo quitas u ocultas, desaparecen al momento.
 
@@ -2444,7 +2360,7 @@ En el panel **Copias** (la nube con flecha, abajo en la barra derecha):
 
 ### Puerta para Claude
 
-**¿Para qué sirve?** Para que Claude se conecte a la app y haga él los análisis, las pruebas en el histórico, los ajustes y las reparaciones, sin que tengas que mandarle capturas.
+**¿Para qué sirve?** Para que Claude se conecte a la app y haga él los análisis, los ajustes y las reparaciones, sin que tengas que mandarle capturas.
 
 1. En el PC donde tienes Gráficos, abre la **app de escritorio de Claude** y la conversación en la que estás trabajando con él.
 2. En el menú **+** elige **Añadir carpeta** y añade `%APPDATA%\Gráficos`.
@@ -2452,7 +2368,7 @@ En el panel **Copias** (la nube con flecha, abajo en la barra derecha):
 4. Dile a Claude que se conecte.
 
 **Niveles:**
-- **Análisis**: leer el estado y los errores, probar en el histórico, cambiar de par o temporalidad, hacer capturas e instalar versiones nuevas.
+- **Análisis**: leer el estado y los errores, cambiar de par o temporalidad, hacer capturas e instalar versiones nuevas.
 - **Reparación**: además, ejecutar código dentro de la app para encontrar y arreglar fallos al momento. A las 2 h vuelve sola a Análisis.
 
 La conexión solo funciona dentro de tu ordenador y con una clave que cambia cada vez que la abres. En ningún nivel se pueden ver tus claves de Bitunix ni operar. Cuando Claude hace algo, sale un aviso «Claude conectado». Ciérrala cuando terminéis.
@@ -4086,6 +4002,8 @@ const isTyping = e => !!(e.target && e.target.matches && e.target.matches('texta
 const PRO_FIRST_RUN = !localStorage.getItem('graficos.cfg');
 let PRO_TF_REMOTE = false;
 const cfg = store.load();
+// 1.100.0: el indicador «Confluencias (puntuación)» ya no existe
+if (Array.isArray(cfg.inds)) cfg.inds = cfg.inds.filter(i => i && i.id !== 'confl');
 // Ajustes SMC de versiones anteriores → equivalentes nuevos (sin cambiar lo que ya se veía)
 if (cfg.smc && cfg.smc.sens === undefined){
   const o = cfg.smc, L = +o.len || 5;
@@ -4884,13 +4802,6 @@ const IND_DEFS = [
           {k:'macd', name:'MACD', color:'#2962ff'}, {k:'signal', name:'Señal', color:'#ff6d00'}],
    levels:[{v:0, dim:true}], fmt:OSC_FMT,
    calc:(B, p) => { const x = TA.src(B, p.src), m = TA.sub(TA.ema(x, p.fast), TA.ema(x, p.slow)), s = TA.ema(m, p.sig); return {macd:m, signal:s, hist:TA.sub(m, s)}; }},
-  {id:'confl', name:'Confluencias (puntuación)', cat:'osc', pane:'new', short:p => 'Confluencias · ' + ({act:'activa', cont:'Continuación', giro:'Giro', pers:'Personal'}[p.est] || ''),
-   inputs:[inSel('est', 'Reglas de', 'act', [['act', 'La estrategia que editas'], ['cont', 'Continuación'], ['giro', 'Giro'], ['pers', 'Personal']]), inSel('modo', 'Escala', 'pts', [['pts', 'Puntos'], ['pct', '% del total']])],
-   plots:[{k:'compra', name:'Compra', color:'#26a69a', type:'hist', colorFn:(v, p, i) => window.__cfFire && window.__cfFire.c[i] ? '#26a69a' : 'rgba(38,166,154,.35)'},
-          {k:'venta', name:'Venta', color:'#ef5350', type:'hist', colorFn:(v, p, i) => window.__cfFire && window.__cfFire.v[i] ? '#ef5350' : 'rgba(239,83,80,.35)'},
-          {k:'min', name:'Mínimo compra', color:'#f0b90b'}, {k:'minv', name:'Mínimo venta', color:'#f0b90b'}],
-   levels:[{v:0, dim:true}], fmt:OSC_FMT,
-   calc:(B, p) => (typeof cfIndCalc === 'function' ? cfIndCalc(B, p) : {})},
   {id:'cci', name:'Commodity Channel Index (CCI)', cat:'osc', pane:'new', short:p => `CCI ${p.len}`,
    inputs:[inLen('len', 'Periodo', 20), inSrc('hlc3')], plots:[{k:'cci', name:'CCI', color:'#2962ff'}],
    levels:[{v:100}, {v:0, dim:true}, {v:-100}], fmt:OSC_FMT,
@@ -6026,7 +5937,7 @@ function addLevel(price, field){
 }
 // Paneles laterales: solo uno abierto a la vez
 function closeSides(except){
-  for (const [id, btn] of [['nc','ncBtn'], ['ob','obBtn'], ['lv','lvBtn'], ['al','alBtn'], ['cfg','cfgBtn'], ['bk','bkBtn'], ['wl','wlBtn'], ['bx','bxBtn'], ['cf','cfBtn'], ['vg','vgBtn'], ['ps','psBtn']]){
+  for (const [id, btn] of [['nc','ncBtn'], ['ob','obBtn'], ['lv','lvBtn'], ['al','alBtn'], ['cfg','cfgBtn'], ['bk','bkBtn'], ['wl','wlBtn'], ['bx','bxBtn'], ['cf','cfBtn'], ['vg','vgBtn']]){
     if (id === except) continue;
     $(id).classList.remove('open'); $(btn).setAttribute('aria-expanded', 'false');
   }
@@ -6101,7 +6012,6 @@ const TOOLS = [
   {id:'vprof',   n:2, name:'Perfil de volumen (rango fijo)'},
   {id:'long',    n:2, name:'Posición larga'},
   {id:'short',   n:2, name:'Posición corta'},
-  {id:'pattern', n:2, name:'Buscar patrón parecido (marca la primera y la última vela)', key:'Alt + P'},
   {id:'text',    n:1, g:'notes', name:'Texto'},
   {id:'note',    n:1, g:'notes', name:'Nota con fondo'},
   {id:'arrow',   n:2, g:'notes', name:'Flecha'},
@@ -6509,13 +6419,6 @@ function drawOne(ctx, d, W, H, selected){
       if (selected){ ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1; ctx.stroke(); }
       break;
     }
-    case 'pattern': {
-      const sp = spacing(), hb = sp ? Math.max(2, sp.sp/2) : 3, xa = Math.min(P[0].x, P[1].x) - hb, xb = Math.max(P[0].x, P[1].x) + hb;
-      ctx.setLineDash([4, 3]); ctx.fillStyle = 'rgba(41,98,255,.12)'; ctx.fillRect(xa, 0, xb - xa, H); ctx.strokeStyle = 'rgba(41,98,255,.9)'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(xa) + .5, .5, Math.round(xb - xa), H - 1); ctx.setLineDash([]);
-      const nb = Math.abs(Math.round(t2l(d.pts[1].t) - t2l(d.pts[0].t))) + 1;
-      label(ctx, `Buscar patrón · ${nb} velas`, (xa + xb)/2, H - 14, '#fff', 'rgba(41,98,255,.9)', 'center');
-      break;
-    }
     case 'prange': case 'drange': {
       const xa = Math.min(P[0].x, P[1].x), xb = Math.max(P[0].x, P[1].x), ya = Math.min(P[0].y, P[1].y), yb = Math.max(P[0].y, P[1].y);
       const a = d.pts[0], b = d.pts[1];
@@ -6652,7 +6555,6 @@ class DrawLayer {
       if (creating && !hideDrawings && creating.d.type !== 'measure') drawOne(ctx, creating.d, W, H, true);
       if (measureD) drawMeasure(ctx, measureD);
       if (creating && creating.d.type === 'measure') drawMeasure(ctx, creating.d);
-      try{ psDraw(ctx, W, H); }catch(e){}
       ctx.restore();
     });
   }
@@ -6969,7 +6871,6 @@ function updateCreating(x, y){
 function finishCreating(){
   const d = creating.d; creating = null;
   if (d.type === 'measure'){ measureD = d; drawLayer.update(); setTool('cursor'); return; }
-  if (d.type === 'pattern'){ setTool('cursor'); drawLayer.update(); psFromChart(d.pts[0].t, d.pts[1].t); return; }   // el buscador de patrones no deja dibujo
   const a = scr(d.pts[0]), b = scr(d.pts[1]);
   if (Math.hypot(a.x - b.x, a.y - b.y) < 3 && d.type !== 'long' && d.type !== 'short'){ drawLayer.update(); setTool('cursor'); return; }
   snapshot(); drawings.push(d); selId = d.id; saveDrawings();
@@ -7580,7 +7481,7 @@ function toastUndo(title, body, undo, ms = 7000){
 const SAVE_FAIL = {n:0, last:0};
 function saveKeyName(k){
   const N = [['graficos.bmsig', 'señales de order flow'], ['graficos.bmzones', 'zonas de order flow'], ['graficos.bmtrades', 'operaciones grandes'],
-    ['graficos.liq', 'liquidaciones'], ['graficos.cf.', 'operaciones de Señales'], ['graficos.niveles', 'niveles'], ['graficos.dibujos', 'dibujos'],
+    ['graficos.liq', 'liquidaciones'], ['graficos.cf.', 'operaciones de Señales (ya no se usan)'], ['graficos.niveles', 'niveles'], ['graficos.dibujos', 'dibujos'],
     ['graficos.alertas', 'alertas'], ['graficos.scripts', 'scripts'], ['graficos.plantillas', 'plantillas'], ['graficos.cfg', 'ajustes']];
   const f = N.find(([p]) => k.startsWith(p)); return f ? f[1] : k;
 }
@@ -10576,7 +10477,6 @@ function scrFill(rt){
 // Todas las formas de los scripts sobre el precio van en un único juego de marcas de las velas
 function scrMarkersSync(){
   const all = []; for (const sc of cfg.scripts){ const rt = SRT.get(sc.id); if (!rt || sc.hidden) continue; if (rt.mk && rt.meta && rt.meta.overlay) all.push(...rt.mk); if (rt.mkFo && rt.meta && !rt.meta.overlay) all.push(...rt.mkFo); if (rt.fmk) all.push(...rt.fmk); }
-  try{ all.push(...cfMarkers()); }catch(e){}
   try{ all.push(...patMarkers()); }catch(e){}
   try{ if (typeof dirMarkers === 'function') all.push(...dirMarkers()); }catch(e){}
   all.sort((a, b) => a.time - b.time);
@@ -12959,9 +12859,6 @@ function obFeatures(){
   // marcas que ponen otros paneles sobre el gráfico
   const vis = id => { const el = $(id); return !!(el && !el.hidden && el.offsetParent !== null); };
   F.push({k:'vgbox', on:vis('vgBox'), name:'Tabla «Resumen» (panel Resumen y avisos)', help:'La tabla de abajo a la izquierda: cómo está cada cosa que vigilas en cada temporalidad (verde alcista, rojo bajista, amarillo evento, gris nada). Al quitarla, los avisos siguen funcionando; se vuelve a poner en Resumen y avisos → «Tabla sobre el gráfico».', off(){ cfg.vg.box = false; store.save(cfg); vgRender(); }});
-  F.push({k:'cfhud', on:vis('cfHud'), name:'Cartel de Confluencias', help:'El resumen de confluencias de arriba a la derecha (compra / venta y «Tu operación»). Se vuelve a poner en el panel Estrategias y estudios.', off(){ cfg.cf.hud = false; store.save(cfg); cfHud(); }});
-  let cfN = 0; try{ cfN = cfMarkers().length; }catch(e){}
-  F.push({k:'cfmk', on:cfN > 0, name:`Flechas de Confluencias (${cfN})`, help:'Flechas «Compra / Venta … pts» de las señales de Confluencias. Al quitarlas se apaga la vigilancia de esas señales (están archivadas).', off(){ cfg.cf.on = false; store.save(cfg); scrMarkersSync(); }});
   F.push({k:'prevc', on:!!yPrevLine, name:'Línea «Cierre anterior»', help:'Línea discontinua gris con el cierre de la sesión anterior (solo en Yahoo: acciones, índices, divisas). Se vuelve a poner en Ctrl + K → «cierre anterior».', off(){ cfg.prevClose = false; store.save(cfg); if (yPrevLine){ try{ candles.removePriceLine(yPrevLine); }catch(e){} yPrevLine = null; } }});
   F.push({k:'bx', on:!!(cfg.bx && cfg.bx.chart && cfg.market === 'bitunix' && typeof bx !== 'undefined' && bx.connected), name:'Posiciones y órdenes de Bitunix', help:HELP.bxChart, off(){ cfg.bx.chart = false; store.save(cfg); try{ bxDrawLines(); syncCfgUI(); }catch(e){} }});
   return F;
@@ -13075,8 +12972,8 @@ const uxRgba = (hex, a) => { const h = hex.replace('#', ''), n = parseInt(h.leng
 // ---------- Barra derecha: grupos y nombres ----------
 {
   const rb = $('rbar'), get = id => $(id);
-  const groups = [['cmdBtn', 'wsBtn'], ['indBtn', 'vgBtn', 'obBtn', 'cfBtn', 'psBtn', 'pineBtn'], ['ncBtn', 'alBtn', 'lvBtn', 'wlBtn', 'bxBtn'], ['cfgBtn', 'guiaBtn', 'kbBtn', 'bkBtn']];
-  const NAMES = {psBtn:'Patrones', vgBtn:'Resumen', cmdBtn:'Buscar', wsBtn:'Espacios', ncBtn:'Avisos', indBtn:'Indicadores', cfBtn:'Estudios', obBtn:'Objetos', pineBtn:'Scripts', alBtn:'Alertas', lvBtn:'Niveles', wlBtn:'Lista', bxBtn:'Bitunix', cfgBtn:'Ajustes', guiaBtn:'Guía', kbBtn:'Atajos', bkBtn:'Copias'};
+  const groups = [['cmdBtn', 'wsBtn'], ['indBtn', 'vgBtn', 'obBtn', 'cfBtn', 'pineBtn'], ['ncBtn', 'alBtn', 'lvBtn', 'wlBtn', 'bxBtn'], ['cfgBtn', 'guiaBtn', 'kbBtn', 'bkBtn']];
+  const NAMES = {vgBtn:'Resumen', cmdBtn:'Buscar', wsBtn:'Espacios', ncBtn:'Avisos', indBtn:'Indicadores', cfBtn:'Estudios', obBtn:'Objetos', pineBtn:'Scripts', alBtn:'Alertas', lvBtn:'Niveles', wlBtn:'Lista', bxBtn:'Bitunix', cfgBtn:'Ajustes', guiaBtn:'Guía', kbBtn:'Atajos', bkBtn:'Copias'};
   rb.querySelectorAll('hr').forEach(h => h.remove());
   groups.forEach((g, i) => { if (i){ const hr = document.createElement('hr'); rb.append(hr); } for (const id of g){ const b = get(id); if (!b) continue; rb.append(b);
     b.dataset.tip = b.title || b.getAttribute('aria-label'); b.removeAttribute('title');
@@ -13136,8 +13033,6 @@ function cmdItems(){
   add('Gráfico', 'Zonas de liquidación de varias monedas', () => lqmOpen());
   add('Gráfico', (cfg.prevClose === false ? 'Mostrar' : 'Quitar') + ' la línea «Cierre anterior» (Yahoo)', () => { cfg.prevClose = cfg.prevClose === false; store.save(cfg); yLoadPrevClose(); obCountOnly(); }, {on:cfg.prevClose !== false});
   add('Paneles', 'Resumen y avisos (tabla en el gráfico)', click('vgBtn'));
-  add('Paneles', 'Buscador de patrones', () => openPs(true), {key:'Alt + P', hint:'Marca unas velas y busca en el histórico las más parecidas y qué hizo el precio después'});
-  add('Gráfico', 'Buscar patrón parecido en el histórico (marcar velas)', () => setTool('pattern'), {key:'Alt + P'});
   add('Gráfico', FOCUS.on ? 'Salir del modo concentración' : 'Modo concentración', () => focusSet(!FOCUS.on), {key:'Alt + Z', hint:'Solo velas, precio y posiciones'});
   add('Paneles', 'Centro de avisos', () => ncOpen(true), {hint:'Historial de alertas, cascadas, zonas y órdenes'});
   add('Ayuda', 'Guía de uso (manual completo)', () => guiaOpen(), {key:'F1', hint:'Todas las funciones explicadas paso a paso, con buscador'});
@@ -13474,7 +13369,7 @@ focusUI();
 /* ---------- 6. Centro de avisos ---------- */
 const NC = {filter:'all', seen:+(localStorage.getItem('graficos.avisos.visto') || 0)};
 const ncKind = a => a.kind || (/cascada|liquidaci/i.test(a.title) ? 'liq' : /zona/i.test(a.title) ? 'zona' : /estrategia|orden|script|compra|venta|largo|corto/i.test(a.title + ' ' + (a.msg || '')) && a.src === 'scr' ? 'scr' : a.src === 'scr' ? 'scr' : 'alerta');
-const NC_KINDS = {all:'Todos', alerta:'Alertas', liq:'Liquidaciones', zona:'Zonas', of:'Order flow', cf:'Confluencias', scr:'Scripts', bx:'Bitunix'};
+const NC_KINDS = {all:'Todos', alerta:'Alertas', liq:'Liquidaciones', zona:'Zonas', of:'Order flow', scr:'Scripts', bx:'Bitunix'};
 const NC_ICON = {alerta:'🔔', liq:'💥', zona:'🎯', of:'📊', scr:'⚙️', bx:'💼'};
 function ncRender(){
   const unread = alertLog.filter(a => a.t > NC.seen).length;
@@ -14954,12 +14849,9 @@ setInterval(() => { if (BM.win && BM.win.closed){ BM.win = null; bmDock(); bmOpe
 addEventListener('keydown', e => { if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'b' && !isTyping(e)){ e.preventDefault(); bmOpen(!BM.on); } });
 
 /* =====================================================================
-   CONFLUENCIAS — constructor de señales (gráfico abierto)
-   Eliges condiciones de varios grupos (tendencia, momento, zonas/SMC,
-   order flow del Bookmap y horario). Cada una puede ser «Obligatoria»
-   o sumar un punto. Cuando se cumplen todas las obligatorias y se llega
-   a los puntos mínimos → señal de COMPRA o VENTA: aviso, flecha en el
-   gráfico y operación de prueba con entrada, stop y objetivo.
+   CONDICIONES (tendencia, momento, zonas/SMC, order flow y horario)
+   Las usa «Resumen y avisos». Antes eran las piezas de las señales de
+   Confluencias, que se quitaron en la 1.100.0 (no dieron ventaja).
    Todo en espejo: lo que en compra es «sobre la EMA», en venta es «bajo».
    ===================================================================== */
 const CF_W = {cdelta:5, cabs:7, cvdiv:7, vspike:4, htf:6, conf:7, ema:7, emax:4, struct:7, rsi:5, rsidiv:6, macd:3, ob:7, fvg:5, sweep:8, pd:4, lvl:6, zn:8, delta:6, abs:8, bsweep:6, imb:4, kz:3};   // importancia por defecto (1-10)
@@ -14970,13 +14862,6 @@ cfg.cf.p = Object.assign({}, CF_DEF.p, cfg.cf.p || {});
 if (cfg.cf.c) for (const [id, s] of Object.entries(cfg.cf.c)) if (!(s.w >= 1)) s.w = CF_W[id] || 5;
 // v1 contaba condiciones; v2 suma importancias: se pasa a la mitad de lo que suman las marcadas
 if (cfg.cf.c && (cfg.cf.v || 1) < 2){ const tot = Object.entries(cfg.cf.c).filter(([, s]) => s.on).reduce((a, [, s]) => a + s.w, 0); cfg.cf.minPts = Math.max(1, Math.round(tot*0.45)); cfg.cf.v = 2; }
-const CF = {key:'', list:[], st:{}, cache:null, tick:0, lastP:0};
-const cfKey = () => 'graficos.cf.' + cfg.symbol + '.' + cfg.tf;
-function cfLoad(){
-  const k = cfKey(); if (CF.key === k) return; CF.key = k;
-  try{ CF.list = JSON.parse(localStorage.getItem(k) || '[]'); }catch(e){ CF.list = []; }
-}
-function cfSave(){ try{ localStorage.setItem(CF.key, JSON.stringify(CF.list.slice(-300))); }catch(e){} }
 // ¿hay datos del Bookmap de esta moneda? (modo Bookmap abierto o «Grabar en segundo plano»)
 const cfOF = () => (BM.on || window.BM_REC) && BM.key === cfg.market + ':' + cfg.symbol && BM.lastP > 0;
 const cfNear = (p, P, pct) => Math.abs(p - P)/P*100 <= pct;
@@ -15090,101 +14975,7 @@ function cfBase(B, tf = cfg.tf){
   const vma = TA.sma(B.map(b => b.volume), 20);
   return {B, dl, cvd, vma, ema:TA.ema(c, +p.ema || 200), emaF:TA.ema(c, +p.emaF || 50), emaS:TA.ema(c, +p.emaS || 200), rsi:TA.rsi(c, +p.rsi || 14), hist:TA.sub(m, sg), atr:TA.atr(B, 14), smc, liq, trendA, htfA, L:+cfg.smc.len || 5};
 }
-function cfCtx(){
-  const closeM = !!cfg.cf.close, B = closeM ? bars.slice(0, -1) : bars; if (!B || B.length < 30) return null;
-  const n = B.length, last = B[n - 1], p = cfg.cf.p;
-  const k = [cfg.symbol, cfg.tf, closeM, n, last.time, last.close, last.high, last.low, p.ema, p.emaF, p.emaS, p.rsi, cfg.smc.len].join('|');
-  if (!CF.cache || CF.cache.k !== k) CF.cache = Object.assign(cfBase(B), {k});
-  return Object.assign({}, CF.cache, {i:n - 1, c:B[n - 1].close, n});
-}
-// evaluar una dirección con una estrategia S = {c, minPts}: {pts, max, tot, n, reqOk, res:{id:true/false/null}, met:[ids], fire}
-function cfEval(x, d, S){
-  const out = {pts:0, max:0, tot:0, n:0, reqOk:true, nReq:0, res:{}, met:[]};
-  for (const c of CF_C){
-    const s = S.c[c.id]; if (!s || !s.on) continue;
-    let r = null; if (!(x.bt && (c.g === 'of' || c.id === 'lvl' || c.id === 'zn'))){ try{ r = c.ev(x, d); }catch(e){ r = null; } }
-    const w = Math.min(10, Math.max(1, +s.w || CF_W[c.id] || 5));
-    out.res[c.id] = r; out.tot += w; if (r !== null) out.max += w;
-    if (r === true){ out.pts += w; out.n++; out.met.push(c.id); }
-    if (s.req){ out.nReq++; if (r !== true) out.reqOk = false; }
-  }
-  out.fire = out.max > 0 && out.reqOk && out.pts >= (+S.minPts || 1);
-  return out;
-}
-const cfName = id => { const c = CF_C.find(x => x.id === id); return c ? c.name(cfg.cf.p) : id; };
-// ---------- Estrategias: Continuación, Giro y Personal ----------
-const CF_TPL = {
-  cont:{name:'Continuación', desc:'Retroceso dentro de la tendencia: la tendencia es obligatoria y se compra barato (en un OB, FVG o descuento) cuando el order flow vuelve a empujar a favor.',
-    minPts:32, c:{ema:[1, 8], struct:[1, 8], htf:[0, 7], emax:[0, 3], macd:[0, 3], ob:[0, 7], fvg:[0, 6], pd:[0, 5], conf:[0, 8], lvl:[0, 5], zn:[0, 7], delta:[0, 6], abs:[0, 6], imb:[0, 3], kz:[0, 3]}},
-  giro:{name:'Giro', desc:'Agotamiento y caza de stops: el barrido de liquidez y la vela de rechazo son obligatorios y se busca sobreventa, divergencia y absorción en una zona tuya. Sin filtros de tendencia, porque van en contra por definición.',
-    minPts:32, c:{sweep:[1, 9], conf:[1, 8], rsi:[0, 7], rsidiv:[0, 8], abs:[0, 8], delta:[0, 6], bsweep:[0, 5], lvl:[0, 6], zn:[0, 8], pd:[0, 5], ob:[0, 5], kz:[0, 3]}}
-};
-const CF_SN = {cont:'Continuación', giro:'Giro', pers:'Personal'}, CF_SS = {cont:'Cont.', giro:'Giro', pers:'Pers.'};
-function cfTplStrat(k){
-  const T = CF_TPL[k], c = {};
-  for (const id of Object.keys(CF_W)){ const v = T.c[id]; c[id] = v ? {on:true, req:!!v[0], w:v[1]} : {on:false, req:false, w:CF_W[id]}; }
-  return {c, minPts:T.minPts};
-}
-const cfMatch = (S, k) => { const T = CF_TPL[k]; return !!T && +S.minPts === T.minPts && Object.keys(CF_W).every(id => { const v = T.c[id], s = S.c[id] || {}; return v ? s.on && !!s.req === !!v[0] && +s.w === v[1] : !s.on; }); };
-// paso a v3: lo que tenías se guarda como «Personal» (o como la plantilla, si era una de ellas)
-if (!cfg.cf.s){
-  const old = cfg.cf.c ? {c:cfg.cf.c, minPts:+cfg.cf.minPts || 20} : null;
-  cfg.cf.s = {cont:cfTplStrat('cont'), giro:cfTplStrat('giro'), pers:old || cfTplStrat('cont')};
-  cfg.cf.act = !old ? 'both' : cfMatch(old, 'cont') ? 'cont' : cfMatch(old, 'giro') ? 'giro' : 'pers';
-  delete cfg.cf.c; delete cfg.cf.minPts; cfg.cf.v = 3;
-}
-for (const k of ['cont', 'giro', 'pers']){
-  const S = cfg.cf.s[k] || (cfg.cf.s[k] = k === 'pers' ? cfTplStrat('cont') : cfTplStrat(k));
-  for (const id of Object.keys(CF_W)){ const s = S.c[id] || (S.c[id] = {on:false, req:false}); if (!(s.w >= 1)) s.w = CF_W[id]; }
-}
-// plantillas mejoradas (v2): las que no se habían tocado se ponen al día
-if ((cfg.cf.tv || 1) < 2){ for (const k of ['cont', 'giro']) cfg.cf.s[k] = cfTplStrat(k); cfg.cf.tv = 2; }
-const cfActs = () => cfg.cf.act === 'both' ? ['cont', 'giro'] : [CF_SN[cfg.cf.act] ? cfg.cf.act : 'cont'];
-const cfEditK = () => cfg.cf.act === 'both' ? (cfg.cf.edit === 'giro' ? 'giro' : 'cont') : cfActs()[0];
-const cfSigName = k => CF_SN[k] + (k !== 'pers' && !cfMatch(cfg.cf.s[k], k) ? ' (retocada)' : '');
-// firma: cada operación guarda con qué reglas exactas se hizo
-function cfSig(k){
-  const C = cfg.cf, S = C.s[k], on = CF_C.filter(x => S.c[x.id] && S.c[x.id].on).map(x => x.id + ':' + (S.c[x.id].w || 0) + (S.c[x.id].req ? 'R' : ''));
-  const str = [k, on.join(','), S.minPts, C.close ? 1 : 0, C.stop, C.rr, C.maxBars, C.dir, JSON.stringify(C.p), C.tgt, C.room, C.maxCost, C.cool].join('|');
-  let h = 5381; for (let i = 0; i < str.length; i++) h = (h*33 ^ str.charCodeAt(i)) >>> 0;
-  return h.toString(36);
-}
-// Plan de la operación, como lo haría un trader:
-//  · stop detrás de lo que invalida la idea: la mecha del barrido, el order block o el FVG; si no, el último swing
-//  · objetivo en la liquidez contraria (el swing opuesto más cercano) o en R fijos
-//  · se descarta si no hay recorrido hasta esa liquidez o si las comisiones se comen demasiado del riesgo
-function cfPlan(x, d, r, P, C = cfg.cf){
-  const atr = x.atr[x.n - 1] || P*0.003, buf = atr*0.1, met = new Set(r.met);
-  let sl = null, why = '';
-  if (met.has('sweep') && x.liq){
-    const sw = x.liq.sweeps.filter(s => s.dir === -d && s.i >= x.i - 10 && s.i <= x.i).pop();
-    if (sw){ let ext = d > 0 ? Infinity : -Infinity; for (let i = sw.i; i <= x.i; i++) ext = d > 0 ? Math.min(ext, x.B[i].low) : Math.max(ext, x.B[i].high); sl = ext - d*buf; why = 'detrás del barrido'; }
-  }
-  if (sl == null && met.has('ob')){ const o = cfOb(x, d); if (o){ sl = (d > 0 ? o.bot : o.top) - d*buf; why = 'detrás del order block'; } }
-  if (sl == null && met.has('fvg')){ const f = cfFvg(x, d); if (f){ sl = (d > 0 ? f.bot : f.top) - d*buf; why = 'detrás del FVG'; } }
-  if (sl == null && C.stop === 'swing'){ let ext = P; for (let i = x.n - 1; i >= Math.max(0, x.n - 10); i--) ext = d > 0 ? Math.min(ext, x.B[i].low) : Math.max(ext, x.B[i].high); sl = ext - d*buf; why = 'detrás del último swing'; }
-  let dist = sl == null ? 0 : (P - sl)*d;
-  if (sl == null || C.stop === 'atr' || dist < atr*0.5 || dist > atr*4){ sl = P - d*atr*1.5; dist = atr*1.5; why = '1,5 ATR'; }
-  const risk = dist, cost = (+C.fee || 0)/100*P/risk;
-  if (cost > (+C.maxCost || 0.25)) return {block:`stop demasiado corto (${numES(risk/P*100, 2)} %): las comisiones se comen ${numES(cost, 2)} R`};
-  // liquidez contraria: el swing opuesto sin romper más cercano por delante
-  let liq = null;
-  if (x.smc) for (const sw of x.smc.swings){
-    if (sw.high !== (d > 0) || sw.i < x.n - 300 || sw.i + x.L > x.i) continue;
-    const dd = (sw.price - P)*d; if (dd <= 0) continue;
-    let taken = false; for (let i = sw.i + 1; i < x.n; i++) if (d > 0 ? x.B[i].high > sw.price : x.B[i].low < sw.price){ taken = true; break; }
-    if (!taken && (liq == null || dd < liq)) liq = dd;
-  }
-  if (C.room !== false && liq != null && liq < risk) return {block:`sin recorrido: la liquidez contraria está a solo ${numES(liq/risk, 2)} R`};
-  let rr = Math.max(0.5, +C.rr || 2), tgt = 'R fijos';
-  if (C.tgt === 'liq' && liq != null && liq/risk >= rr){ rr = Math.min(liq/risk, 5); tgt = 'liquidez contraria'; }
-  return {sl, tp:P + d*risk*rr, rr, cost, risk, why, tgt};
-}
-// ---------- Prueba en el histórico ----------
-// Recorre las velas pasadas (solo velas cerradas, sin mirar al futuro) con las mismas reglas que en directo:
-// entrada en la apertura de la vela siguiente, stop y objetivo como en el plan, stop primero si en una vela se tocan los dos.
-// El order flow y tus niveles o zonas de hoy no existen hacia atrás: cuentan como «sin datos».
-const CFBT = {busy:false, res:null};
+// ---------- Velas cerradas de Binance (Resumen y avisos, Tendencia BTC, carteras y Dirección) ----------
 async function cfHist(pages, sym = cfg.symbol, tf = cfg.tf, market = cfg.market){
   const tfMs = tfSeconds(tf)*1000, spot = market === 'spot';
   const base = spot ? 'https://api.binance.com/api/v3/klines' : 'https://fapi.binance.com/fapi/v1/klines', lim = spot ? 1000 : 1500;
@@ -15199,572 +14990,39 @@ async function cfHist(pages, sym = cfg.symbol, tf = cfg.tf, market = cfg.market)
   if (out.length && Date.now() < (out[out.length - 1].time*1000 + tfMs)) out.pop();      // la vela que aún no ha cerrado, fuera
   return out;
 }
-// simulación sobre velas cerradas: mismas reglas que en directo, entrada en la apertura de la vela siguiente
-async function cfSim(B, base, ks, Smap, C, prog){
-  const N = B.length, cool = +C.cool || 0, mb = +C.maxBars || 60;
-  const allowed = d => !(C.dir === 'buy' && d < 0 || C.dir === 'sell' && d > 0);
-  const T = Object.fromEntries(ks.map(k => [k, []])), busyTo = [];
-  for (let i = 220; i < N - 2; i++){
-    if (i % 400 === 0){ if (prog) prog(Math.round(i/N*100)); await new Promise(r => setTimeout(r, 0)); }
-    const x = Object.assign({}, base, {i, c:B[i].close, n:i + 1, bt:true});
-    const R = {}; for (const k of ks) R[k] = {1:cfEval(x, 1, Smap[k]), '-1':cfEval(x, -1, Smap[k])};
-    for (const k of ks) for (const d of [1, -1]){
-      const r = R[k][d]; if (!r.fire || !allowed(d)) continue;
-      const opp = ks.filter(q => R[q][-d].fire);
-      if (opp.length && allowed(-d) && !(opp.length === 1 && opp[0] === k && r.pts - R[k][-d].pts >= 5)) continue;
-      if (busyTo.some(o => o.to > i && (o.d === -d || o.k === k && o.d === d))) continue;
-      if (cool && T[k].some(t => t.d === d && t.res < 0 && i - t.xi < cool)) continue;
-      const P = B[i + 1].open, pl = cfPlan(x, d, r, P, C); if (pl.block) continue;
-      let xi = i + 1, gross = null;
-      for (let j = i + 1; j < N; j++){
-        const b = B[j]; xi = j;
-        if (d > 0 ? b.low <= pl.sl : b.high >= pl.sl){ gross = -1; break; }
-        if (d > 0 ? b.high >= pl.tp : b.low <= pl.tp){ gross = pl.rr; break; }
-        if (j - i >= mb){ gross = (b.close - P)*d/pl.risk; break; }
-      }
-      // sigue abierta al acabarse las velas: no se cuenta, pero ocupa su hueco (como en directo)
-      if (gross == null){ busyTo.push({k, d, to:Infinity}); continue; }
-      T[k].push({d, e:P, sl:pl.sl, tp:pl.tp, rr:pl.rr, gross, res:gross - pl.cost, cost:pl.cost, ti:i, xi, tc:B[xi].time, t:B[i].time, met:r.met.slice(), on:Object.keys(r.res), pts:r.pts});
-      busyTo.push({k, d, to:xi});
-    }
-  }
-  return T;
-}
-// ---------- Laboratorio: muchas variantes en varios mercados a la vez ----------
-// Una mejora solo vale si funciona en datos distintos: BTC 15m, ETH 15m y BTC 1h. Si solo sale bien en uno, es casualidad.
-const CFLAB = {busy:false, res:null};
-const CF_LAB_DS = [{sym:'BTCUSDT', tf:'15m'}, {sym:'ETHUSDT', tf:'15m'}, {sym:'SOLUSDT', tf:'15m'}, {sym:'BTCUSDT', tf:'1h'}, {sym:'ETHUSDT', tf:'1h'}];
-function cfLabVariants(mine){
-  // «mine»: partir de tus reglas actuales de cada estrategia (para afinar sobre lo que ya funciona)
-  const V = [], base = k => { const S = mine ? JSON.parse(JSON.stringify(cfg.cf.s[k])) : cfTplStrat(k); return {S, C:mine ? Object.assign({}, cfg.cf) : Object.assign({}, cfg.cf, {tgt:'liq', rr:2, room:true})}; };
-  const add = (k, name, f) => { const v = base(k); if (f && f(v.S, v.C) === false) return; V.push({k, name, S:v.S, C:v.C}); };
-  const req = id => S => { if (S.c[id] && S.c[id].on && S.c[id].req) return false; S.c[id] = Object.assign({w:CF_W[id] || 5}, S.c[id], {on:true, req:true}); };
-  const off = id => S => { if (!S.c[id] || !S.c[id].on) return false; S.c[id].on = false; S.c[id].req = false; };
-  for (const k of ['cont', 'giro']){
-    add(k, mine ? 'Mis reglas' : 'Plantilla');
-    add(k, 'Objetivo 2 R fijos', (S, C) => { C.tgt = 'r'; C.rr = 2; });
-    add(k, 'Objetivo 1,5 R fijos', (S, C) => { C.tgt = 'r'; C.rr = 1.5; });
-    add(k, 'Objetivo 3 R fijos', (S, C) => { C.tgt = 'r'; C.rr = 3; });
-    add(k, 'Killzone obligatoria', req('kz'));
-    add(k, 'Vela de rechazo obligatoria', req('conf'));
-    add(k, 'Marco superior obligatorio', req('htf'));
-    add(k, 'OB obligatorio', req('ob'));
-    add(k, 'Sin FVG', off('fvg'));
-    add(k, 'RSI en extremo obligatorio', req('rsi'));
-    add(k, 'Descuento/premium obligatorio', req('pd'));
-    add(k, 'Delta de la vela obligatorio', req('cdelta'));
-    add(k, 'Absorción en las velas obligatoria', req('cabs'));
-    add(k, 'Divergencia del CVD obligatoria', req('cvdiv'));
-    add(k, 'Volumen alto obligatorio', req('vspike'));
-    add(k, 'Sin filtro de recorrido', (S, C) => { if (C.room === false) return false; C.room = false; });
-    add(k, 'Más exigente (+8 puntos)', S => { S.minPts += 8; });
-    add(k, 'Menos exigente (−8 puntos)', S => { S.minPts = Math.max(1, S.minPts - 8); });
-    add(k, 'Cerrar a las 30 velas', (S, C) => { C.maxBars = 30; });
-    add(k, 'Cerrar a las 120 velas', (S, C) => { C.maxBars = 120; });
-    add(k, 'Solo compras', (S, C) => { C.dir = 'buy'; });
-    add(k, 'Solo ventas', (S, C) => { C.dir = 'sell'; });
-  }
-  return V;
-}
-async function cfLab(){
-  if (CFLAB.busy) return; CFLAB.busy = true; const el = $('cfLab'), say = h => { if (el) el.innerHTML = h; };
-  try{
-    const mine = !!($('cfLabMine') && $('cfLabMine').checked), V = cfLabVariants(mine), out = V.map(v => ({k:v.k, name:v.name, ds:[]}));
-    for (const [di, D] of CF_LAB_DS.entries()){
-      say(`<p class="note">Descargando ${D.sym} ${D.tf}…</p>`);
-      const B = await cfHist(8, D.sym, D.tf, 'futures'); if (B.length < 500) throw new Error('no hay velas de ' + D.sym + ' ' + D.tf);
-      const base = cfBase(B, D.tf);
-      for (const [vi, v] of V.entries()){
-        say(`<p class="note">${D.sym} ${D.tf} · ${esc(CF_SN[v.k])} · ${esc(v.name)} (${vi + 1}/${V.length}, mercado ${di + 1}/${CF_LAB_DS.length})…</p>`);
-        const T = await cfSim(B, base, [v.k], {[v.k]:v.S}, v.C); const s = cfSum(T[v.k]);
-        out[vi].ds[di] = {n:s.done.length, m:s.done.length ? s.R/s.done.length : null, R:s.R, pf:s.pf};
-      }
-    }
-    CFLAB.res = {out, at:Date.now(), fee:cfg.cf.fee, mine}; cfLabRender();
-  } catch(e){ say('<p class="note">No se ha podido: ' + esc(e.message || String(e)) + '</p>'); }
-  finally { CFLAB.busy = false; }
-}
-function cfLabRender(){
-  const el = $('cfLab'), L = CFLAB.res; if (!el) return; if (!L){ el.innerHTML = ''; return; }
-  const f = d => !d || d.m == null ? '<td class="cfFew">—</td>' : `<td class="${d.n < 15 ? 'cfFew' : d.m > 0 ? 'up' : 'dn'}">${d.m >= 0 ? '+' : ''}${numES(d.m, 2)} <span class="cfFew">(${d.n})</span></td>`;
-  const rows = k => L.out.filter(o => o.k === k).map(o => {
-    const n = o.ds.reduce((a, d) => a + (d ? d.n : 0), 0), R = o.ds.reduce((a, d) => a + (d ? d.R : 0), 0);
-    const pos = o.ds.filter(d => d && d.n >= 15 && d.m > 0).length, robust = pos >= o.ds.length - 1 && R > 0 && n >= 100;
-    return `<tr${robust ? ' class="good"' : ''}><td>${esc(o.name)}${robust ? ' <b class="up">✓ robusta</b>' : ''} <span class="cfFew">${pos}/${o.ds.length}</span></td>${o.ds.map(f).join('')}<td><b class="${R >= 0 ? 'up' : 'dn'}">${n ? (R/n >= 0 ? '+' : '') + numES(R/n, 2) : '—'}</b> <span class="cfFew">(${n})</span></td></tr>`;
-  }).join('');
-  const head = `<tr><th>Variante</th>${CF_LAB_DS.map(d => `<th>${d.sym.replace('USDT', '')} ${d.tf}</th>`).join('')}<th>Total</th></tr>`;
-  el.innerHTML = `<p class="cfFew">R medio por operación, con comisiones del ${numES(L.fee, 2)} %, y entre paréntesis el número de operaciones. Cada variante parte de ${L.mine ? '<b>tus reglas actuales</b>' : 'la plantilla original'} y cambia una sola cosa. Unas 12.000 velas por mercado (en 15m, unos 4 meses; en 1h, más de un año). <b>✓ robusta</b> = positiva en al menos 4 de los 5 mercados (con 15 operaciones o más en cada uno), positiva en total y con 100 operaciones o más: esa sí merece la pena. El número «4/5» dice en cuántos mercados sale positiva. Si solo sale bien en uno, es casualidad.</p>
-    <h5>Continuación</h5><table class="cfT cfPC">${head}${rows('cont')}</table>
-    <h5>Giro</h5><table class="cfT cfPC">${head}${rows('giro')}</table>`;
-}
-// ---------- Validación: tus reglas en mercados que NO se usaron para ajustarlas ----------
-// Es la prueba honesta: si funciona en monedas nuevas y en las dos mitades del tiempo, no es casualidad.
-const CFVAL = {busy:false, res:null};
-const CF_VAL_DS = [{sym:'XRPUSDT', tf:'15m'}, {sym:'BNBUSDT', tf:'15m'}, {sym:'DOGEUSDT', tf:'15m'}, {sym:'AVAXUSDT', tf:'15m'}, {sym:'LINKUSDT', tf:'15m'}, {sym:'ADAUSDT', tf:'15m'}, {sym:'SOLUSDT', tf:'1h'}, {sym:'XRPUSDT', tf:'1h'}];
-async function cfVal(){
-  if (CFVAL.busy) return; CFVAL.busy = true; const el = $('cfVal'), say = h => { if (el) el.innerHTML = h; };
-  try{
-    const ks = cfActs(), rows = [];
-    for (const [di, D] of CF_VAL_DS.entries()){
-      say(`<p class="note">Probando ${D.sym} ${D.tf} (${di + 1}/${CF_VAL_DS.length})…</p>`);
-      let B = []; try{ B = await cfHist(8, D.sym, D.tf, 'futures'); }catch(e){}
-      if (B.length < 500){ rows.push({D, err:true}); continue; }
-      const T = await cfSim(B, cfBase(B, D.tf), ks, cfg.cf.s, cfg.cf), mid = B[Math.floor(B.length/2)].time;
-      for (const k of ks){ const L = T[k].filter(t => t.res != null); rows.push({D, k, L, a:L.filter(t => t.t < mid), b:L.filter(t => t.t >= mid)}); }
-    }
-    CFVAL.res = {rows, ks, sig:ks.map(cfSig).join(',')}; cfValRender();
-  } catch(e){ say('<p class="note">No se ha podido: ' + esc(e.message || String(e)) + '</p>'); }
-  finally { CFVAL.busy = false; }
-}
-// t de Student y probabilidad aproximada (normal) de que la media sea > 0 por suerte
-function cfStat(L){
-  const n = L.length; if (n < 2) return null; const m = L.reduce((a, t) => a + t.res, 0)/n, sd = Math.sqrt(L.reduce((a, t) => a + (t.res - m)**2, 0)/(n - 1)), tt = sd ? m/(sd/Math.sqrt(n)) : 0;
-  const z = Math.abs(tt), p1 = 0.5*Math.exp(-0.717*z - 0.416*z*z);   // cola de la normal, aproximación
-  return {n, m, t:tt, pLuck:tt > 0 ? p1 : 1 - p1};
-}
-function cfValRender(){
-  const el = $('cfVal'), V = CFVAL.res; if (!el) return; if (!V){ el.innerHTML = ''; return; }
-  const stale = V.sig !== cfActs().map(cfSig).join(',');
-  const avg = L => L.length ? L.reduce((a, t) => a + t.res, 0)/L.length : null, f = (v, n) => v == null ? '<td class="cfFew">—</td>' : `<td class="${n < 15 ? 'cfFew' : v > 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${numES(v, 2)} <span class="cfFew">(${n})</span></td>`;
-  let h = stale ? '<p class="cfWarn">Has cambiado las reglas desde esta validación: vuelve a pulsar «Validar».</p>' : '';
-  for (const k of V.ks){
-    const R = V.rows.filter(r => r.k === k), all = R.flatMap(r => r.L), st = cfStat(all), pos = R.filter(r => r.L.length >= 15 && avg(r.L) > 0).length, halves = [R.flatMap(r => r.a), R.flatMap(r => r.b)].map(avg);
-    h += `<h5>${esc(cfSigName(k))}</h5><table class="cfT cfPC"><tr><th>Mercado</th><th>Todo</th><th>1.ª mitad</th><th>2.ª mitad</th></tr>${R.map(r => `<tr><td>${r.D.sym.replace('USDT', '')} ${r.D.tf}</td>${f(avg(r.L), r.L.length)}${f(avg(r.a), r.a.length)}${f(avg(r.b), r.b.length)}</tr>`).join('')}
-      <tr><td><b>Total</b></td>${f(avg(all), all.length)}${f(halves[0], R.reduce((a, r) => a + r.a.length, 0))}${f(halves[1], R.reduce((a, r) => a + r.b.length, 0))}</tr></table>`;
-    if (st){
-      const verdict = st.n < 100 ? 'Todavía pocas operaciones para decir nada.' : st.m <= 0 ? '<b class="dn">No funciona en mercados nuevos.</b> Lo que veías en el laboratorio era ajuste al pasado.' : st.pLuck < 0.05 && pos >= R.length*0.6 && halves.every(v => v > 0) ? '<b class="up">Aguanta en mercados nuevos y en las dos mitades del tiempo, y es difícil que sea suerte.</b> Merece seguirla en directo con atención.' : '<b>Positiva, pero podría ser suerte.</b> No es suficiente para arriesgar dinero.';
-      h += `<p class="cfVer">Positiva en ${pos} de ${R.length} mercados · media ${st.m >= 0 ? '+' : ''}${numES(st.m, 3)} R en ${st.n} operaciones · probabilidad de que sea suerte ≈ ${numES(Math.min(99, st.pLuck*100), 1)} %. ${verdict}</p>`;
-    }
-  }
-  el.innerHTML = h + '<p class="note">Son monedas y temporalidades que no se usaron en el laboratorio: es la prueba de que las reglas no están ajustadas al pasado. «1.ª / 2.ª mitad» divide el tiempo en dos: si solo funciona en una, depende del tipo de mercado de ese momento. «Probabilidad de que sea suerte»: por debajo del 5 % ya es difícil que sea casualidad.</p>';
-}
-async function cfBacktest(){
-  if (CFBT.busy) return; CFBT.busy = true; const el = $('cfBt');
-  const say = h => { if (el) el.innerHTML = h; };
-  try{
-    say('<p class="note">Descargando velas…</p>');
-    let B = []; try{ B = await cfHist(4); }catch(e){}
-    if (B.length < bars.length - 1) B = bars.slice(0, -1);
-    if (B.length < 300){ say('<p class="note">Hacen falta al menos 300 velas para probar.</p>'); return; }
-    say(`<p class="note">Probando ${B.length} velas…</p>`); await new Promise(r => setTimeout(r, 30));
-    const base = cfBase(B), N = B.length, ks = cfActs(), C = cfg.cf;
-    const T = await cfSim(B, base, ks, C.s, C, p => say(`<p class="note">Probando… ${p} %</p>`));
-    CFBT.res = {T, from:B[0].time, to:B[N - 1].time, n:N, ks, sig:ks.map(cfSig).join(',')};
-    cfBtRender();
-  } catch(e){ say('<p class="note">No se ha podido hacer la prueba: ' + esc(e.message || String(e)) + '</p>'); }
-  finally { CFBT.busy = false; }
-}
-function cfBtRender(){
-  const el = $('cfBt'), Rs = CFBT.res; if (!el) return;
-  if (!Rs){ el.innerHTML = ''; return; }
-  const stale = Rs.sig !== cfActs().map(cfSig).join(',');
-  const df = new Intl.DateTimeFormat('es-ES', {day:'2-digit', month:'2-digit', year:'2-digit'});
-  const weeks = Math.max(1, (Rs.to - Rs.from)/604800);
-  const rows = Rs.ks.map(k => { const s = cfSum(Rs.T[k]), nd = s.done.length;
-    return `<tr><td><b>${esc(CF_SN[k])}</b></td><td>${nd} <span class="cfFew">(${numES(nd/weeks, 1)}/sem.)</span></td><td>${nd ? numES(s.w/nd*100, 0) + ' %' : '—'}</td><td class="${s.R >= 0 ? 'up' : 'dn'}"><b>${nd ? (s.R >= 0 ? '+' : '') + numES(s.R, 1) + ' R' : '—'}</b></td><td>${nd ? numES(s.R/nd, 2) : '—'}</td><td>${s.pf == null ? '—' : s.pf === Infinity ? '∞' : numES(s.pf, 2)}</td><td>${nd ? '−' + numES(s.dd, 1) + ' · ' + s.mst : '—'}</td></tr>`; }).join('');
-  const all = Rs.ks.flatMap(k => Rs.T[k]);
-  const verdict = Rs.ks.map(k => { const s = cfSum(Rs.T[k]), nd = s.done.length, m = nd ? s.R/nd : 0;
-    return `<b>${CF_SN[k]}</b>: ` + (nd < 30 ? `solo ${nd} operaciones, todavía no se puede sacar conclusión (baja un poco los puntos mínimos o prueba otra temporalidad).` : m >= 0.15 && s.pf >= 1.3 ? `tiene ventaja en este periodo (media ${numES(m, 2)} R, FB ${numES(s.pf, 2)}). Merece la pena seguirla en directo.` : m > 0 ? `positiva pero justa (media ${numES(m, 2)} R): con más deslizamiento real podría quedarse en nada.` : `pierde en este periodo (media ${numES(m, 2)} R). Así no: mira la tabla de condiciones para ver qué falla.`); }).join('<br>');
-  el.innerHTML = `${stale ? '<p class="cfWarn">Has cambiado las reglas desde esta prueba: vuelve a pulsar «Probar en el histórico».</p>' : ''}
-    <p class="cfFew">${Rs.n} velas de ${esc(cfg.tf)}, del ${df.format(new Date(Rs.from*1000))} al ${df.format(new Date(Rs.to*1000))}.</p>
-    <table class="cfT cfPC"><thead><tr><th>Estrategia</th><th>Operac.</th><th>Acierto</th><th>Neto</th><th>Media</th><th>FB</th><th>Caída · racha</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="cfVer">${verdict}</p>
-    <p class="note">Las condiciones de <b>order flow</b> y tus <b>niveles y zonas</b> no existen hacia atrás y aquí no suman, así que en directo saldrán algo más de señales. Lo que ves es lo que dan las condiciones de velas solas. Un buen resultado en el pasado no garantiza el futuro: úsalo para descartar lo que no funciona.</p>
-    ${cfCondTable(all.filter(t => t.res != null), 'Rendimiento de cada condición en la prueba')}
-    ${Rs.ks.map(k => cfWhenTable(Rs.T[k].filter(t => t.res != null), 'Cuándo funciona · ' + esc(CF_SN[k]))).join('')}`;
-}
-function cfCondTable(done, title){
-  const tab = CF_C.map(c => {
-    const withC = done.filter(t => t.met.includes(c.id)), without = done.filter(t => (t.on || []).includes(c.id) && !t.met.includes(c.id));
-    if (!withC.length && !without.length) return '';
-    const avg = A => A.length ? A.reduce((a, t) => a + t.res, 0)/A.length : null, a1 = avg(withC), a0 = avg(without);
-    const wr = withC.length ? withC.filter(t => t.res > 0).length/withC.length*100 : null, diff = a1 != null && a0 != null ? a1 - a0 : null;
-    const cls = withC.length < 10 || without.length < 5 || diff == null ? 'few' : diff >= 0.2 ? 'good' : diff <= -0.2 ? 'bad' : '';
-    const f = v => v == null ? '—' : (v >= 0 ? '+' : '') + numES(v, 2);
-    return `<tr class="${cls}"><td>${esc(c.name(cfg.cf.p))}</td><td>${withC.length}</td><td>${wr == null ? '—' : numES(wr, 0) + ' %'}</td><td>${f(a1)}</td><td>${f(a0)}</td><td><b>${f(diff)}</b></td></tr>`;
-  }).join('');
-  return `<details class="cfG"${tab ? '' : ' hidden'}><summary>${title}</summary>
-    <p class="note">Para ajustar la <b>Importancia</b> con datos y no a ojo. «Con ella» = R medio de las operaciones en que se cumplía; «Sin ella» = cuando estaba marcada pero no se cumplía. Si la diferencia es claramente positiva (verde), súbele la importancia; si es negativa (rojo), bájala o quítala. En gris, todavía pocas operaciones.</p>
-    <table class="cfT cfPC"><thead><tr><th>Condición</th><th>Veces</th><th>Acierto</th><th>Con ella</th><th>Sin ella</th><th>Diferencia</th></tr></thead><tbody>${tab}</tbody></table></details>`;
-}
-// ---------- Cuándo funciona: por sesión, killzone y día de la semana ----------
-// Sesiones en hora de Nueva York (como el resto de la app), sin solaparse, para que cada operación cuente una sola vez.
-const CF_WHEN_SESS = [
-  {name:'Asia', a:19*60, b:3*60}, {name:'Londres', a:3*60, b:8*60}, {name:'Londres + Nueva York', a:8*60, b:12*60},
-  {name:'Nueva York tarde', a:12*60, b:17*60}, {name:'Entre sesiones', a:17*60, b:19*60}
-];
-const CF_WHEN_DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-function cfWhenGroups(done){
-  const sess = CF_WHEN_SESS.map(w => ({name:w.name, L:[]})), kz = [{name:'Dentro de killzone', L:[]}, {name:'Fuera de killzone', L:[]}];
-  const days = [1, 2, 3, 4, 5, 6, 0].map(d => ({name:CF_WHEN_DAYS[d], d, L:[]}));
-  for (const t of done){
-    if (!(t.t > 0)) continue;
-    const m = nyMin(t.t), w = CF_WHEN_SESS.findIndex(x => inWin(m, x.a, x.b));
-    if (w >= 0) sess[w].L.push(t);
-    kz[SESS.some(x => x.kz && inWin(m, x.a, x.b)) ? 0 : 1].L.push(t);
-    days.find(x => x.d === new Date(t.t*1000).getDay()).L.push(t);     // día según la hora de tu PC
-  }
-  return {sess, kz, days};
-}
-function cfWhenTable(done, title){
-  const n = done.length; if (!n) return '';
-  const avgAll = done.reduce((a, t) => a + t.res, 0)/n, G = cfWhenGroups(done);
-  const f = v => (v >= 0 ? '+' : '') + numES(v, 2);
-  const line = g => {
-    const L = g.L, k = L.length; if (!k) return `<tr class="few"><td>${esc(g.name)}</td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
-    const R = L.reduce((a, t) => a + t.res, 0), m = R/k, w = L.filter(t => t.res > 0).length;
-    const win = L.filter(t => t.res > 0).reduce((a, t) => a + t.res, 0), loss = -L.filter(t => t.res < 0).reduce((a, t) => a + t.res, 0);
-    const pf = loss ? numES(win/loss, 2) : win ? '∞' : '—';
-    const cls = k < 10 ? 'few' : m - avgAll >= 0.2 ? 'good' : m - avgAll <= -0.2 ? 'bad' : '';
-    return `<tr class="${cls}"><td>${esc(g.name)}</td><td>${k}</td><td>${numES(w/k*100, 0)} %</td><td class="${R >= 0 ? 'up' : 'dn'}">${f(R)}</td><td><b>${f(m)}</b></td><td>${pf}</td></tr>`;
-  };
-  const block = (h, A) => `<tr class="cfWh"><th colspan="6">${h}</th></tr>` + A.map(line).join('');
-  return `<details class="cfG"><summary>${title}</summary>
-    <p class="note"><b>¿Para qué sirve?</b> Para saber cuándo te funciona el sistema y cuándo es mejor no operar. Reparte las operaciones por sesión (hora de Nueva York), por killzone y por día de la semana (según la hora de tu PC). En verde, los momentos con una media al menos 0,2 R mejor que tu media general (${f(avgAll)} R); en rojo, al menos 0,2 R peor. En gris, menos de 10 operaciones: todavía es casualidad. Antes de prohibirte una sesión, mira que se repita en la prueba en el histórico y en Validación.</p>
-    <table class="cfT cfPC cfWhen"><thead><tr><th>Cuándo</th><th>Operac.</th><th>Acierto</th><th>Neto</th><th>Media</th><th>FB</th></tr></thead><tbody>
-    ${block('Sesión', G.sess)}${block('Killzone', G.kz)}${block('Día de la semana', G.days)}</tbody></table></details>`;
-}
-// ---------- Indicador de confluencias (puntuación en un panel) y resumen en el gráfico ----------
-// Para usarlo como indicador: en cada vela, cuántos puntos de confluencia hay para comprar (verde, hacia arriba)
-// y para vender (rojo, hacia abajo). La raya amarilla es tu mínimo: la barra se enciende cuando lo pasa.
-const CFIND = {key:'', compra:[], venta:[]};
-function cfIndCalc(B, p){
-  if (!B || B.length < 60 || !cfg.cf || !cfg.cf.s) return {};
-  const k = p.est === 'act' || !cfg.cf.s[p.est] ? cfEditK() : p.est, S = cfg.cf.s[k], pct = p.modo === 'pct', n = B.length;
-  const closed = B.slice(0, -1), last = closed[closed.length - 1];
-  const key = [cfg.symbol, cfg.tf, closed.length, last.time, last.close, cfSig(k), pct].join('|');
-  if (CFIND.key !== key){
-    const base = cfBase(closed), c = new Array(n).fill(null), v = new Array(n).fill(null), fc = [], fv = [];
-    for (let i = 50; i < closed.length; i++){
-      const x = Object.assign({}, base, {i, c:closed[i].close, n:i + 1, bt:true});
-      const a = cfEval(x, 1, S), b = cfEval(x, -1, S), f = r => pct ? (r.tot ? r.pts/r.tot*100 : 0) : r.pts;
-      c[i] = f(a); v[i] = -f(b); fc[i] = a.fire; fv[i] = b.fire;
-    }
-    CFIND.key = key; CFIND.compra = c; CFIND.venta = v; CFIND.fc = fc; CFIND.fv = fv;
-  }
-  const compra = CFIND.compra.slice(0, n), venta = CFIND.venta.slice(0, n);
-  while (compra.length < n){ compra.push(null); venta.push(null); }
-  // la vela en curso, con lo que se está viendo ahora (incluido el order flow en directo)
-  const R = CF.st && CF.st[k];
-  const fc = CFIND.fc.slice(), fv = CFIND.fv.slice();
-  if (R && R[1] && R[-1]){ const f = r => pct ? (r.tot ? r.pts/r.tot*100 : 0) : r.pts; compra[n - 1] = f(R[1]); venta[n - 1] = -f(R[-1]); fc[n - 1] = R[1].fire; fv[n - 1] = R[-1].fire; }
-  window.__cfFire = {c:fc, v:fv};
-  const tot = Object.values(S.c).filter(s => s.on).reduce((a, s) => a + (+s.w || 0), 0), need = pct ? (tot ? (+S.minPts || 1)/tot*100 : 100) : (+S.minPts || 1);
-  window.__cfNeed = need;
-  return {compra, venta, min:new Array(n).fill(need), minv:new Array(n).fill(-need)};
-}
-const CF_SHORT = {get ema(){ return 'EMA ' + cfg.cf.p.ema; }, emax:'EMA rápida/lenta', htf:'Marco superior', struct:'Estructura', rsi:'RSI extremo', rsidiv:'Divergencia RSI', macd:'MACD', conf:'Vela de rechazo',
-  ob:'Order block', fvg:'FVG', sweep:'Barrido de liquidez', pd:'Descuento/Premium', lvl:'Mi nivel', zn:'Mi zona', cdelta:'Delta vela', cabs:'Absorción vela', cvdiv:'Divergencia CVD', vspike:'Volumen alto',
-  delta:'Delta 2 min', abs:'Absorción (Bookmap)', bsweep:'Barrido (Bookmap)', imb:'Libro', kz:'Killzone'};
-// ¿Hacia dónde va TU operación? 1) posición abierta en Bitunix de este par; 2) lo que elijas en el resumen (▲ / ▼);
-// 3) la última herramienta de posición larga o corta dibujada en el gráfico
-function cfMyTrade(){
-  try{
-    if (typeof bx !== 'undefined' && bx && Array.isArray(bx.pos)){
-      const p = bx.pos.find(q => String(q.symbol || '').toUpperCase() === cfg.symbol.toUpperCase());
-      if (p) return {d:bxSide(p), src:'posición abierta en Bitunix', e:bxNum(p.avgOpenPrice)};
-    }
-  }catch(e){}
-  const m = cfg.cf.my && cfg.cf.my.sym === cfg.symbol ? cfg.cf.my.d : 0;
-  if (m) return {d:m, src:'elegida por ti'};
-  const dr = (drawings || []).filter(x => x.type === 'long' || x.type === 'short').pop();
-  if (dr) return {d:dr.type === 'long' ? 1 : -1, src:'herramienta de posición del gráfico'};
-  return null;
-}
-function cfHud(){
-  let el = $('cfHud');
-  const on = cfg.cf.hud !== false && !RP;
-  if (!on){ if (el) el.hidden = true; return; }
-  if (!el){
-    el = document.createElement('div'); el.id = 'cfHud'; $('wrap').append(el);
-    el.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b){ if (e.target.closest('.cfHt')) openCf(true); return; }
-      if (b.dataset.x != null){ cfg.cf.hud = false; store.save(cfg); cfHud(); toast('Cartel de Confluencias oculto', 'Vuelve a ponerlo en el panel Estudios (tres círculos).', 'info', 3000); return; }
-      if (b.dataset.my != null){ const d = +b.dataset.my; cfg.cf.my = d ? {sym:cfg.symbol, d} : null; store.save(cfg); cfHud(); }
-    });
-  }
-  const k = cfEditK(), R = CF.st && CF.st[k], S = cfg.cf.s[k];
-  if (!R || !R[1]){ el.hidden = true; return; }
-  el.hidden = false;
-  const lab = (id, d) => id === 'pd' ? (d > 0 ? 'Descuento' : 'Premium') : (CF_SHORT[id] || id);
-  const need = +S.minPts || 1, my = cfMyTrade(), manual = cfg.cf.my && cfg.cf.my.sym === cfg.symbol ? cfg.cf.my.d : 0;
-  const btns = `<span class="cfHb"><button data-my="1" title="Mi operación es una compra"${manual === 1 ? ' aria-pressed="true"' : ''}>▲</button><button data-my="-1" title="Mi operación es una venta"${manual === -1 ? ' aria-pressed="true"' : ''}>▼</button>${manual ? '<button data-my="0" title="Quitar la dirección elegida">↺</button>' : ''}<button data-x title="Ocultar el resumen">×</button></span>`;
-  if (my){
-    // modo «mi operación»: lo que está a favor y lo que está en contra, bien a la vista
-    const d = my.d, f = R[d], c = R[-d], fav = f.met, con = c.met.filter(id => !fav.includes(id));   // lo que vale para los dos lados (killzone, volumen…) cuenta a favor, no en contra
-    const miss = CF_C.filter(x => S.c[x.id] && S.c[x.id].on && S.c[x.id].req && f.res[x.id] !== true).map(x => lab(x.id, d));
-    const cpts = con.reduce((a, id) => a + (+(S.c[id] || {}).w || 0), 0), tot = f.pts + cpts || 1, fw = f.pts/tot*100;
-    const verdict = f.fire ? ['ok', '✔ Bien apoyada'] : cpts > f.pts ? ['bad', '✖ El contexto va en contra'] : f.reqOk && f.pts >= need*0.6 ? ['mid', '◐ Apoyo justo'] : ['mid', '◐ Poco apoyo'];
-    el.className = 'my ' + verdict[0];
-    el.innerHTML = `<div class="cfHt"><span>Tu operación: <b class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ COMPRA' : '▼ VENTA'}</b></span>${btns}</div>
-      <div class="cfHsrc">${esc(my.src)} · reglas de ${esc(cfSigName(k))}</div>
-      <div class="cfHv">${verdict[1]}</div>
-      <div class="cfHvs"><span class="fav" style="width:${fw}%"></span><span class="con" style="width:${100 - fw}%"></span></div>
-      <div class="cfHnum"><span class="up">A favor ${fav.length} · ${f.pts} pts</span><span class="dn">En contra ${con.length} · ${cpts} pts</span></div>
-      <div class="cfHc fav">${fav.map(id => `<span>✓ ${esc(lab(id, d))}</span>`).join('') || '<em>nada a favor</em>'}</div>
-      <div class="cfHc con">${con.map(id => `<span>✗ ${esc(lab(id, -d))}</span>`).join('') || '<em>nada en contra</em>'}</div>
-      ${miss.length ? `<div class="cfHm">Falta (obligatoria): ${esc(miss.join(', '))}</div>` : ''}`;
-    return;
-  }
-  el.className = '';
-  const line = d => {
-    const r = R[d], met = r.met.map(id => lab(id, d)), miss = CF_C.filter(c => S.c[c.id] && S.c[c.id].on && S.c[c.id].req && r.res[c.id] !== true).map(c => lab(c.id, d));
-    const pctW = r.tot ? Math.min(100, r.pts/r.tot*100) : 0, cls = r.fire ? (d > 0 ? 'up' : 'dn') : r.reqOk && r.pts >= need*0.8 ? 'near' : '';
-    return `<div class="cfHl ${cls}"><b>${d > 0 ? '▲ Compra' : '▼ Venta'}</b> <span class="cfHn">${r.n} confluencias · ${r.pts}/${need} pts</span><span class="cfBar"><span style="width:${pctW}%"></span><i style="left:${r.tot ? Math.min(100, need/r.tot*100) : 0}%"></i></span>
-      <div class="cfHc">${met.map(t => `<span>${esc(t)}</span>`).join('') || '<em>ninguna</em>'}${miss.length ? `<em class="cfHm">falta: ${esc(miss.join(', '))}</em>` : ''}</div></div>`;
-  };
-  const first = R[1].pts >= R[-1].pts ? [1, -1] : [-1, 1];
-  el.innerHTML = `<div class="cfHt"><span>Confluencias · ${esc(cfSigName(k))}</span>${btns}</div><div class="cfHsrc">Pulsa ▲ o ▼ para ver tu operación: qué está a favor y qué en contra</div>${line(first[0])}${line(first[1])}`;
-}
-function cfTick(){
-  // solo con las velas de ESTE par y temporalidad (al cambiar de par, durante un momento las velas son del anterior)
-  if (!bars.length || RP || barsKey !== cfg.market + ':' + cfg.symbol + ':' + cfg.tf) return;
-  cfLoad();
-  // arreglo de una sola vez: operaciones que se cerraron con velas de otro par (fallo de la 1.56/1.57) vuelven a abrirse.
-  // Solo las anteriores al arreglo (sin la marca «v»), para no reabrir nunca una operación buena de más de un 20 %
-  let fx = false;
-  for (const t of CF.list){
-    if (t.v) continue; t.v = 1; fx = true;
-    if (t.res != null && ((t.mn && t.mn < t.e*0.8) || (t.mx && t.mx > t.e*1.2) || (t.out && Math.abs(t.out - t.e)/t.e > 0.2))){ t.res = null; t.gross = null; t.out = 0; t.tc = 0; t.mx = t.e; t.mn = t.e; }
-  }
-  if (fx) cfSave();
-  const n = bars.length, last = bars[n - 1], P = last.close, now = Date.now(); let ch = false;
-  // operaciones de prueba abiertas
-  for (const t of CF.list){
-    if (t.res != null) continue;
-    let hitS = false, hitT = false;
-    t.mx = Math.max(t.mx || t.e, P); t.mn = Math.min(t.mn || t.e, P);
-    for (let i = n - 1; i >= 0 && bars[i].time > (t.tb || t.t); i--){ t.mx = Math.max(t.mx, bars[i].high); t.mn = Math.min(t.mn, bars[i].low); }
-    hitS = t.d > 0 ? t.mn <= t.sl : t.mx >= t.sl; hitT = t.d > 0 ? t.mx >= t.tp : t.mn <= t.tp;
-    const age = bars.filter(b => b.time > (t.tb || t.t)).length;
-    if (hitS || hitT || age >= (+t.mb || +cfg.cf.maxBars || 60)){
-      t.gross = hitS ? -1 : hitT ? t.rr : (P - t.e)*t.d/Math.abs(t.e - t.sl); t.res = t.gross - (t.cost || 0); t.out = hitS ? t.sl : hitT ? t.tp : P; t.tc = now; ch = true;
-      fireAlert((hitS ? '❌ Stop' : hitT ? '✅ Objetivo' : '⏱ Cierre por tiempo') + ' · ' + (t.kn || 'confluencias') + ' ' + (t.d > 0 ? 'compra' : 'venta') + ' ' + cfg.symbol + ' ' + cfg.tf,
-        'Resultado ' + (t.res >= 0 ? '+' : '') + numES(t.res, 2) + ' R neto' + (t.cost ? ' (comisiones ' + numES(t.cost, 2) + ' R)' : '') + ' · operación de prueba', t.out, null, false, 'cf');
-    }
-  }
-  const x = cfCtx(); if (!x){ CF.st = {}; if (ch) cfSave(); return; }
-  const ks = cfActs(), R = {};
-  for (const k of ks) R[k] = {1:cfEval(x, 1, cfg.cf.s[k]), '-1':cfEval(x, -1, cfg.cf.s[k])};
-  CF.st = R;
-  const allowed = d => !(cfg.cf.dir === 'buy' && d < 0 || cfg.cf.dir === 'sell' && d > 0);
-  for (const k of ks) for (const d of [1, -1]){
-    const r = R[k][d];
-    if (!cfg.cf.on || !r.fire || !allowed(d)) continue;
-    // nunca compra y venta a la vez. Si la contraria se cumple en otra estrategia → ninguna;
-    // si solo en esta misma → solo la que gane por 5 puntos o más
-    const opp = ks.filter(q => R[q][-d].fire);
-    if (opp.length && allowed(-d) && !(opp.length === 1 && opp[0] === k && r.pts - R[k][-d].pts >= 5)){ r.clash = true; continue; }
-    if (CF.list.some(t => t.res == null && t.d === -d)){ r.oppOpen = true; continue; }
-    const bt = x.B[x.i].time, tfS = tfSeconds(cfg.tf);
-    if (CF.list.some(t => (t.k || 'pers') === k && t.d === d && (t.t === bt || t.res == null))) continue;   // una por vela y estrategia, sin repetir con otra abierta
-    // con «esperar al cierre», la señal solo vale al principio de la vela nueva (si llega tarde, el precio ya se ha ido)
-    if (cfg.cf.close && now/1000 - last.time > Math.min(900, Math.max(60, tfS*0.25))){ r.block = 'caducada: se cumplió tarde dentro de la vela'; continue; }
-    // tras un stop, unas velas de pausa en esa estrategia y dirección (nada de «venganza»)
-    const cool = (+cfg.cf.cool || 0)*tfS*1000;
-    if (cool && CF.list.some(t => (t.k || 'pers') === k && t.d === d && t.res != null && t.res < 0 && now - t.tc < cool)){ r.block = 'pausa tras un stop'; continue; }
-    const pl = cfPlan(x, d, r, P); if (pl.block){ r.block = pl.block; continue; }
-    const {sl, tp, rr, cost, risk} = pl, kn = cfSigName(k);
-    const t = {v:1, id:'c' + now.toString(36) + k, t:bt, tb:last.time, ms:now, d, e:P, sl, tp, rr, pts:r.pts, max:r.tot, w:1, met:r.met.slice(), on:Object.keys(r.res), res:null,
-      cost, mb:+cfg.cf.maxBars || 60, k, cfg:cfSig(k), cfn:kn, kn, why:pl.why, tgt:pl.tgt}; CF.list.push(t); ch = true;
-    const S = cfg.cf.s[k];
-    fireAlert((d > 0 ? '🟢 COMPRA' : '🔴 VENTA') + ' · ' + kn + ' · ' + cfg.symbol + ' ' + cfg.tf + ' (' + r.pts + ' puntos)',
-      `Entrada ${fmt(P)} · Stop ${fmt(sl)} (${numES(risk/P*100, 2)} %, ${pl.why}) · Objetivo ${fmt(tp)} (${numES(rr, 1)} R, ${pl.tgt}; comisiones ${numES(cost, 2)} R). Se cumplen: ${r.met.map(id => cfName(id) + ' (' + (S.c[id].w || CF_W[id]) + ')').join(' · ')}.`, P, null, false, 'cf');
-  }
-  if (ch){ cfSave(); scrMarkersSync(); CF.tick = 0; }
-  cfHud();
-  if ($('cf').classList.contains('open')) cfLive();
-}
-setInterval(cfTick, 2000);
-// flechas en el gráfico (las añade scrMarkersSync)
-function cfMarkers(){
-  if (!cfg.cf.on) return [];                                  // señales archivadas o apagadas: sin flechas viejas en el gráfico
-  if (barsKey !== cfg.market + ':' + cfg.symbol + ':' + cfg.tf) return [];
-  cfLoad(); const t0 = bars.length ? bars[0].time : 0;
-  return CF.list.filter(t => t.t >= t0).map(t => ({time:t.t, position:t.d > 0 ? 'belowBar' : 'aboveBar', shape:t.d > 0 ? 'arrowUp' : 'arrowDown',
-    color:t.d > 0 ? '#26a69a' : '#ef5350', text:(t.d > 0 ? 'Compra ' : 'Venta ') + (t.k ? CF_SS[t.k] + ' ' : '') + t.pts + (t.w ? ' pts' : '/' + t.max) + (t.res == null ? '' : ' ' + (t.res >= 0 ? '+' : '') + numES(t.res, 1) + 'R')}));
-}
-// ---------- Panel ----------
+// ---------- Panel Estrategias y estudios ----------
 function openCf(open){
   if (open) closeSides('cf');
   $('cf').classList.toggle('open', open); $('cfBtn').setAttribute('aria-expanded', open);
   if (open) cfRender();
 }
-const cfDot = r => r === true ? '<i class="cfY" title="Se cumple">●</i>' : r === false ? '<i class="cfN" title="No se cumple">●</i>' : '<i class="cfU" title="Sin datos ahora mismo">○</i>';
-function cfSem(k, d){
-  const R = CF.st[k], r = R && R[d], S = cfg.cf.s[k];
-  if (!r) return `<div class="cfSem"><b>${d > 0 ? 'Compra' : 'Venta'}</b><span>sin datos</span></div>`;
-  const need = +S.minPts || 1, cls = r.fire ? (d > 0 ? 'up' : 'dn') : r.reqOk && r.pts >= need*0.8 ? 'near' : '';
-  const off = cfg.cf.dir === 'buy' && d < 0 || cfg.cf.dir === 'sell' && d > 0;
-  return `<div class="cfSem ${off ? 'off' : cls}"><b>${d > 0 ? 'Compra' : 'Venta'}</b><span class="cfBar" title="La rayita blanca es tu mínimo"><span style="width:${r.tot ? Math.min(100, r.pts/r.tot*100) : 0}%"></span><i style="left:${r.tot ? Math.min(100, need/r.tot*100) : 0}%"></i></span><span><b>${r.pts}</b> de ${need} puntos que pides (${r.n} condiciones)${r.nReq ? ' · obligatorias ' + (r.reqOk ? '✓' : '✗') : ''}${off ? ' · desactivada' : r.block ? ' · <b>sin señal</b>: ' + esc(r.block) : r.clash ? ' · <b>bloqueada</b>: la contraria también se cumple' : r.oppOpen ? ' · <b>bloqueada</b>: hay una operación contraria abierta' : r.fire ? (cfg.cf.on ? ' · <b>¡SEÑAL!</b>' : ' · <b>se cumple</b> (activa «Vigilar» para que avise)') : ''}</span></div>`;
-}
-function cfLive(){
-  const el = $('cfSem'); if (!el) return;
-  const ks = cfActs();
-  el.innerHTML = ks.map(k => (ks.length > 1 ? `<div class="cfSemK">${esc(cfSigName(k))}</div>` : '') + cfSem(k, 1) + cfSem(k, -1)).join('');
-  const ek = cfEditK(), S = cfg.cf.s[ek], R = CF.st[ek];
-  for (const c of CF_C){
-    const s = $('cfSt_' + c.id); if (!s) continue;
-    const on = S.c[c.id] && S.c[c.id].on, b = R && R[1], v = R && R[-1];
-    s.innerHTML = on && b ? `<span title="Compra">C ${cfDot(b.res[c.id])}</span><span title="Venta">V ${cfDot(v && v.res[c.id])}</span>` : '';
-  }
-  if (Date.now() - CF.tick > 5000){ CF.tick = Date.now(); const st = $('cfStats'); if (st){ const dd = st.querySelector('details'), op = dd && dd.open; st.innerHTML = cfStatsHtml(); if (op && st.querySelector('details')) st.querySelector('details').open = true; } }
-}
-const cfSum = L => {
-  const done = L.filter(t => t.res != null).sort((a, b) => (a.tc || 0) - (b.tc || 0)), w = done.filter(t => t.res > 0).length, R = done.reduce((a, t) => a + t.res, 0), G = done.reduce((a, t) => a + (t.gross != null ? t.gross : t.res), 0);
-  const win = done.filter(t => t.res > 0).reduce((a, t) => a + t.res, 0), loss = -done.filter(t => t.res < 0).reduce((a, t) => a + t.res, 0);
-  let eq = 0, pk = 0, dd = 0, st = 0, mst = 0; for (const t of done){ eq += t.res; pk = Math.max(pk, eq); dd = Math.max(dd, pk - eq); st = t.res < 0 ? st + 1 : 0; mst = Math.max(mst, st); }
-  return {done, w, R, G, pf:loss ? win/loss : win ? Infinity : null, dd, mst, open:L.filter(t => t.res == null).length};
-};
-function cfStatsHtml(){
-  cfLoad(); const all = cfg.cf.view === 'all', ek = cfEditK();
-  // una línea por estrategia: con «Esta configuración», solo las operaciones con las reglas actuales de cada una
-  const groups = all ? [...new Set(CF.list.map(t => t.kn || t.cfn || 'Antiguas'))].map(name => [name, CF.list.filter(t => (t.kn || t.cfn || 'Antiguas') === name)])
-    : ['cont', 'giro', 'pers'].filter(k => cfActs().includes(k) || CF.list.some(t => t.cfg === cfSig(k))).map(k => [cfSigName(k), CF.list.filter(t => t.cfg === cfSig(k))]);
-  const shown = new Set(); groups.forEach(([, L]) => L.forEach(t => shown.add(t)));
-  const line = ([name, L]) => { const s = cfSum(L), nd = s.done.length;
-    return `<tr><td><b>${esc(name)}</b></td><td>${nd}${s.open ? ' <span class="cfFew">+' + s.open + ' abierta' + (s.open > 1 ? 's' : '') + '</span>' : ''}</td><td>${nd ? numES(s.w/nd*100, 0) + ' %' : '—'}</td><td class="${s.R >= 0 ? 'up' : 'dn'}"><b>${nd ? (s.R >= 0 ? '+' : '') + numES(s.R, 1) + ' R' : '—'}</b></td><td>${nd ? numES(s.R/nd, 2) + ' R' : '—'}</td><td title="Factor de beneficio: lo ganado entre lo perdido. Por encima de 1,3 es bueno">${s.pf == null ? '—' : s.pf === Infinity ? '∞' : numES(s.pf, 2)}</td><td title="Peor caída desde un máximo, en R · peor racha de pérdidas seguidas">${nd ? '−' + numES(s.dd, 1) + ' R · ' + s.mst : '—'}</td><td class="cfFew">${nd ? (s.G >= 0 ? '+' : '') + numES(s.G, 1) : '—'}</td></tr>`; };
-  const other = CF.list.length - shown.size, few = groups.some(([, L]) => L.filter(t => t.res != null).length < 30);
-  const tf = new Intl.DateTimeFormat('es-ES', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
-  const rows = CF.list.filter(t => shown.has(t)).slice(-8).reverse().map(t => `<tr><td>${tf.format(new Date(t.ms))}</td><td class="${t.d > 0 ? 'up' : 'dn'}">${t.d > 0 ? 'Compra' : 'Venta'} · ${esc(t.k ? CF_SS[t.k] : '—')} ${t.pts}${t.w ? ' pts' : '/' + t.max}</td><td>${fmt(t.e)}</td><td>${t.res == null ? 'abierta' : `<b class="${t.res >= 0 ? 'up' : 'dn'}">${t.res >= 0 ? '+' : ''}${numES(t.res, 2)} R</b>`}</td></tr>`).join('');
-  let h = `<table class="cfT cfPC"><thead><tr><th>Estrategia</th><th>Cerradas</th><th>Acierto</th><th>Neto</th><th>Media</th><th title="Factor de beneficio">FB</th><th title="Peor caída en R · peor racha de pérdidas">Caída · racha</th><th title="Sin restar comisiones">Bruto</th></tr></thead><tbody>${groups.map(line).join('')}</tbody></table>
-    <p class="cfFew">${few ? 'Aún pocas: hacen falta 30 o más por estrategia para fiarse. ' : ''}${!all && other ? `Hay ${other} operaciones con otras configuraciones (míralas en «Todas»).` : ''}</p>
-    ${rows ? `<table class="cfT">${rows}</table>` : '<p class="note">Todavía no hay señales en ' + esc(cfg.symbol) + ' ' + esc(cfg.tf) + '.</p>'}`;
-  // rendimiento por condición de la estrategia que estás editando (o de todas)
-  const done = (all ? CF.list : CF.list.filter(t => t.cfg === cfSig(ek))).filter(t => t.res != null);
-  h += cfCondTable(done, 'Rendimiento de cada condición · ' + (all ? 'todas' : esc(cfSigName(ek))));
-  h += cfWhenTable(done, 'Cuándo funciona · ' + (all ? 'todas' : esc(cfSigName(ek))));
-  return h;
-}
 function cfRender(){
-  const el = $('cfBody'); if (!el) return; cfLoad();
+  const el = $('cfBody'); if (!el) return;
   // conservar lo que tenías abierto y dónde estabas (al cambiar algo se vuelve a pintar el panel)
-  const keepOpen = new Set([...el.querySelectorAll('details.cfG')].map(d => (d.open ? '1' : '0') + (d.querySelector('summary') || {}).textContent)), keepTop = $('cf').scrollTop, keepMine = $('cfLabMine') && $('cfLabMine').checked;
-  requestAnimationFrame(() => { el.querySelectorAll('details.cfG').forEach(d => { const t = (d.querySelector('summary') || {}).textContent; if (keepOpen.has('1' + t)) d.open = true; else if (keepOpen.has('0' + t)) d.open = false; }); if ($('cfLabMine')) $('cfLabMine').checked = !!keepMine; $('cf').scrollTop = keepTop; }); const C = cfg.cf, p = C.p, ek = cfEditK(), S = C.s[ek], both = C.act === 'both';
-  $('cfTitle').textContent = 'Estrategias y estudios';
-  const groups = CF_GROUPS.map(([g, gname]) => {
-    const items = CF_C.filter(c => c.g === g).map(c => {
-      const s = S.c[c.id] || {}, h = typeof c.help === 'function' ? c.help(p) : c.help;
-      return `<div class="cfC${s.on ? ' on' : ''}" data-c="${c.id}">
-        <label class="cfUse"><input type="checkbox" data-k="on"${s.on ? ' checked' : ''}> <span>${esc(c.name(p))}</span></label>
-        <label class="cfReq" title="Obligatoria: sin ella no hay señal, aunque se cumplan todas las demás"><input type="checkbox" data-k="req"${s.req ? ' checked' : ''}${s.on ? '' : ' disabled'}> Obligatoria</label>
-        <label class="cfW" title="Importancia de 1 a 10: los puntos que suma cuando se cumple"><span>Importancia</span><input type="number" min="1" max="10" step="1" data-k="w" value="${s.w || CF_W[c.id]}" class="num"${s.on ? '' : ' disabled'}></label>
-        <span class="cfSt" id="cfSt_${c.id}"></span>
-        <p class="cfH">${h}</p></div>`;
-    }).join('');
-    return `<details class="cfG" open><summary>${gname}</summary>${items}</details>`;
-  }).join('');
-  const tot = Object.values(S.c).filter(s => s.on).reduce((a, s) => a + (+s.w || 0), 0);
+  const keepOpen = new Set([...el.querySelectorAll('details.cfG')].map(d => (d.open ? '1' : '0') + (d.querySelector('summary') || {}).textContent)), keepTop = $('cf').scrollTop;
+  requestAnimationFrame(() => { el.querySelectorAll('details.cfG').forEach(d => { const t = (d.querySelector('summary') || {}).textContent; if (keepOpen.has('1' + t)) d.open = true; else if (keepOpen.has('0' + t)) d.open = false; }); $('cf').scrollTop = keepTop; });
   el.innerHTML = `
-    <p class="cfWhy"><b>¿Para qué sirve?</b> Aquí está lo que ha pasado los estudios con datos reales (la tendencia de BTC y la cartera de funding en papel) y las herramientas para seguir investigando (el grabador de order flow y la descarga de datos). Para vigilar indicadores y que te avise cuando se junten, usa <b>Resumen y avisos</b> (el icono de la tabla).</p>
+    <p class="cfWhy"><b>¿Para qué sirve?</b> Aquí está lo que ha pasado los estudios con datos reales (la tendencia de BTC y las carteras en papel) y las herramientas para seguir investigando (el grabador de order flow y la descarga de datos). Para vigilar indicadores y que te avise cuando se junten, usa <b>Resumen y avisos</b> (el icono de la tabla).</p>
     ${trSectionHtml()}
     ${fcSectionHtml()}
     ${bdSectionHtml()}
     ${APP ? recSectionHtml() : ''}
     ${APP ? dataSectionHtml() : ''}
     ${APP ? '' : '<p class="cfFew">El <b>Grabador de order flow</b> y <b>Datos para estudios</b> están solo en la app del PC, porque guardan archivos en tu ordenador.</p>'}
-    <details class="cfG cfOld"${C.oldOpen ? ' open' : ''}><summary>Señales de Confluencias (archivadas)</summary>
-    <p class="cfFew">Archivadas en diciembre de 2026: en los estudios, estas señales de compra y venta (y el escáner de varios pares) no dieron ventaja con datos nuevos, así que sus avisos están apagados. Siguen aquí por si quieres repetir un estudio; si vuelves a activarlas, volverán a sonar.</p>
-    ${scanSectionHtml()}
-    <p class="cfWhy"><b>¿Para qué sirve?</b> Para que la app vigile tu gráfico y te avise solo cuando se juntan las cosas que tú exiges. Cada condición suma su <b>Importancia</b> (1 a 10) cuando se cumple; las <b>Obligatorias</b> tienen que cumplirse siempre. Cuando la suma llega a los puntos mínimos salta <b>COMPRA</b> o <b>VENTA</b>: aviso (sonido, notificación y Telegram), flecha en el gráfico y operación de prueba para medir si funciona.</p>
-    <div class="cfTpl"><span>Vigilar:</span>${[['both', 'Las dos'], ['cont', 'Continuación'], ['giro', 'Giro'], ['pers', 'Personal']].map(([k, n]) => `<button data-act="${k}" aria-pressed="${C.act === k}"${k !== 'both' && k !== 'pers' ? ` title="${esc(CF_TPL[k].desc)}"` : k === 'both' ? ' title="Continuación y Giro a la vez: cada una con sus reglas y sus resultados aparte. El mercado decide cuál salta."' : ' title="Tu propia combinación, libre"'}>${n}</button>`).join('')}</div>
-    <p class="cfH0"><b>Continuación</b>: retroceso a favor de la tendencia (la tendencia es obligatoria). <b>Giro</b>: caza de stops y agotamiento (el barrido de liquidez es obligatorio). Con <b>Las dos</b> se vigilan a la vez y cada una solo salta en su tipo de mercado, así que no tienes que elegir. <b>Personal</b>: tu combinación libre.</p>
-    <div class="cfInd"><b>Como indicador</b>
-      <label class="cfChk"><input type="checkbox" id="cfHudOn"${C.hud !== false ? ' checked' : ''}> Resumen en el gráfico: cuántas confluencias hay ahora para comprar y para vender, y cuáles</label>
-      <div class="cfRow"><button id="cfIndAdd">${cfg.inds.some(i => i.id === 'confl') ? 'Ya está el indicador en el gráfico' : '＋ Añadir el indicador de puntuación'}</button><span class="cfFew">barras verdes (compra) y rojas (venta) en cada vela; se encienden al pasar tu mínimo</span></div></div>
-    <label class="cfOn"><input type="checkbox" id="cfOn"${C.on ? ' checked' : ''}> <b>Avisar y apuntar operación de prueba</b> en ${esc(cfg.symbol)} ${esc(cfg.tf)} cuando se llega al mínimo</label>
-    <div id="cfSem"></div>
-    <div class="cfRow"><label>Señales <select id="cfDir"><option value="both"${C.dir === 'both' ? ' selected' : ''}>Compra y venta</option><option value="buy"${C.dir === 'buy' ? ' selected' : ''}>Solo compra</option><option value="sell"${C.dir === 'sell' ? ' selected' : ''}>Solo venta</option></select></label></div>
-    <h4>Prueba en el histórico <button id="cfBtGo">Probar en el histórico</button></h4>
-    <p class="cfH0"><b>¿Para qué sirve?</b> Para no esperar semanas: aplica tus reglas a los últimos meses de velas (unas 6.000) y te dice cuántas señales habría dado y con qué resultado, con comisiones. Así descartas en un minuto lo que no funciona.</p>
-    <div id="cfBt"></div>
-    <h4>Laboratorio <button id="cfLabGo">Probar variantes</button></h4>
-    <p class="cfH0"><b>¿Para qué sirve?</b> Para encontrar mejoras de verdad: prueba de golpe unas 20 variantes de las dos estrategias (otros objetivos, killzone obligatoria, más o menos exigente…) en BTC, ETH y SOL 15m y en BTC y ETH 1h. Una mejora solo vale si funciona en casi todos. Tarda unos minutos.</p>
-    <label class="cfRow cfChk"><input type="checkbox" id="cfLabMine"> Partir de mis reglas actuales (para afinar sobre lo que ya funciona) en vez de las plantillas</label>
-    <div id="cfLab"></div>
-    <h4>Validación <button id="cfValGo">Validar en mercados nuevos</button></h4>
-    <p class="cfH0"><b>¿Para qué sirve?</b> Para saber si tus reglas sirven de verdad o solo están ajustadas a los mercados con los que las has afinado: las prueba en 8 monedas y temporalidades que el laboratorio no usa (XRP, BNB, DOGE, AVAX, LINK, ADA, SOL 1h, XRP 1h), separando la primera y la segunda mitad del tiempo, y te dice la probabilidad de que el resultado sea suerte.</p>
-    <div id="cfVal"></div>
-    <h4>Resultados en directo <select id="cfView"><option value="cur"${C.view !== 'all' ? ' selected' : ''}>Esta configuración</option><option value="all"${C.view === 'all' ? ' selected' : ''}>Todas</option></select></h4>
-    <div id="cfStats">${cfStatsHtml()}</div>
-    <div class="lvbtns"><button id="cfClr">Borrar resultados</button></div>
-    <div class="cfEdit">
-      ${both ? `<div class="cfTabs" role="tablist"><span>Reglas de:</span>${['cont', 'giro'].map(k => `<button role="tab" data-edit="${k}" aria-selected="${ek === k}">${CF_SN[k]}</button>`).join('')}</div>` : `<div class="cfTabs"><span>Reglas de: <b>${esc(cfSigName(ek))}</b></span></div>`}
-      <div class="cfRow"><label title="La señal salta cuando la suma de importancias de lo que se cumple llega a este número (obligatorias incluidas)">Puntos mínimos <input type="number" id="cfMin" min="1" max="200" value="${S.minPts}" class="num"> <span class="cfTot">de ${tot} posibles</span></label>
-        ${ek !== 'pers' ? `<button id="cfReset" title="Vuelve a poner las condiciones, importancias y mínimo de la plantilla"${cfMatch(S, ek) ? ' disabled' : ''}>Restablecer plantilla</button>` : ''}</div>
-      ${ek !== 'pers' && !cfMatch(S, ek) ? '<p class="cfFew">Has retocado esta plantilla: sus resultados se cuentan aparte de los de la original.</p>' : ''}
-      ${groups}
-    </div>
-    <details class="cfG"><summary>Ajustes de las condiciones</summary>
-      <div class="cfRow"><label>EMA <input type="number" class="num" data-p="ema" value="${p.ema}"></label><label>EMA rápida <input type="number" class="num" data-p="emaF" value="${p.emaF}"></label><label>lenta <input type="number" class="num" data-p="emaS" value="${p.emaS}"></label></div>
-      <div class="cfRow"><label>RSI <input type="number" class="num" data-p="rsi" value="${p.rsi}"></label><label>≤ <input type="number" class="num" data-p="rsiLo" value="${p.rsiLo}"></label><label>≥ <input type="number" class="num" data-p="rsiHi" value="${p.rsiHi}"></label><label>velas <input type="number" class="num" data-p="rsiN" value="${p.rsiN}"></label></div>
-      <div class="cfRow"><label>Distancia a mis niveles <input type="number" step="0.05" class="num" data-p="lvl" value="${p.lvl}"> %</label></div>
-      <p class="note">Valen para todas las estrategias. Las condiciones de <b>Order flow</b> necesitan datos del Bookmap de esta moneda: ábrelo (Alt + B) o deja activado «Grabar en segundo plano». Sin datos salen con ○ y no suman.</p>
-    </details>
-    <details class="cfG"><summary>Operación de prueba</summary>
-      <div class="cfRow"><label title="Estructural: detrás de lo que invalida la idea (la mecha del barrido, el order block o el FVG; si no, el último swing)">Stop <select id="cfStop"><option value="swing"${C.stop === 'swing' ? ' selected' : ''}>Estructural</option><option value="atr"${C.stop === 'atr' ? ' selected' : ''}>1,5 × ATR</option></select></label>
-        <label>Objetivo <select id="cfTgt"><option value="liq"${C.tgt === 'liq' ? ' selected' : ''}>Liquidez contraria</option><option value="r"${C.tgt !== 'liq' ? ' selected' : ''}>R fijos</option></select></label>
-        <label title="${C.tgt === 'liq' ? 'Mínimo: si la liquidez contraria queda más cerca, se usa este número de R' : 'Objetivo fijo en R'}">${C.tgt === 'liq' ? 'mín.' : ''} <input type="number" id="cfRR" min="0.5" max="10" step="0.5" value="${C.rr}" class="num"> R</label></div>
-      <div class="cfRow"><label title="No abrir si el máximo (compra) o mínimo (venta) sin romper más cercano está a menos de 1 R: no hay sitio para ganar"><input type="checkbox" id="cfRoom"${C.room !== false ? ' checked' : ''}> Exigir recorrido (≥ 1 R hasta la liquidez contraria)</label></div>
-      <div class="cfRow"><label title="Si las comisiones superan esta parte del riesgo, el stop es demasiado corto y no se abre">Comisiones máx. <input type="number" id="cfMaxCost" min="0.05" max="1" step="0.05" value="${C.maxCost}" class="num"> R</label>
-        <label title="Velas de espera tras un stop en esa estrategia y dirección">Pausa tras stop <input type="number" id="cfCool" min="0" max="50" value="${C.cool}" class="num"> velas</label></div>
-      <div class="cfRow"><label>Cerrar a las <input type="number" id="cfMax" min="5" max="500" value="${C.maxBars}" class="num"> velas</label>
-        <label title="Esperar a que cierre la vela para mirar las condiciones de velas: menos señales falsas, pero entras más tarde"><input type="checkbox" id="cfClose"${C.close ? ' checked' : ''}> Esperar al cierre de vela</label></div>
-      <div class="cfRow"><label title="Lo que te cuesta cada operación entre comisión de entrada, de salida y deslizamiento. En futuros de Binance, con órdenes a mercado, unos 0,1 %">Comisiones + deslizamiento (ida y vuelta) <input type="number" id="cfFee" min="0" max="1" step="0.01" value="${C.fee}" class="num"> %</label></div>
-      <p class="note"><b>Comisiones</b>: se restan de cada resultado, en R. Con stops muy cortos pesan mucho: con un stop del 0,2 % y 0,1 % de comisiones pierdes 0,5 R en cada operación. <b>Stop estructural</b>: detrás de lo que invalida la idea (la mecha del barrido, el order block o el FVG que ha dado la señal; si no hay, el último swing). Si queda a menos de 0,5 ATR o a más de 4 ATR, usa 1,5 ATR. <b>Liquidez contraria</b>: el objetivo es el máximo (compra) o mínimo (venta) sin romper más cercano, que es donde el precio suele ir a buscar stops; si está a menos del mínimo de R, se usan los R fijos, y como mucho 5 R. Sin dinero: solo para medir.</p>
-    </details>
-    </details>
 `;
-  const save = () => { store.save(cfg); CF.cache = null; cfTick(); };
-  const old = el.querySelector('.cfOld'); if (old) old.addEventListener('toggle', () => { C.oldOpen = old.open; store.save(cfg); });
-  $('cfOn').onchange = e => { C.on = e.target.checked; save(); toast('Confluencias', C.on ? 'Vigilando ' + cfg.symbol + ' ' + cfg.tf + ' (' + cfActs().map(cfSigName).join(' y ') + '). Te aviso cuando se junten las condiciones.' : 'Vigilancia parada.', 'info', 2500); };
-  $('cfDir').onchange = e => { C.dir = e.target.value; save(); };
-  $('cfHudOn').onchange = e => { C.hud = e.target.checked; store.save(cfg); cfHud(); };
-  $('cfIndAdd').onclick = () => { if (!cfg.inds.some(i => i.id === 'confl')) addInd('confl'); cfRender(); };
-  $('cfMin').onchange = e => { S.minPts = Math.max(1, Math.round(+e.target.value) || 1); save(); cfRender(); };
-  $('cfStop').onchange = e => { C.stop = e.target.value; save(); };
-  $('cfRR').onchange = e => { C.rr = Math.max(0.5, +e.target.value || 2); save(); };
-  $('cfMax').onchange = e => { C.maxBars = Math.max(5, Math.round(+e.target.value) || 60); save(); };
-  $('cfClose').onchange = e => { C.close = e.target.checked; save(); };
-  $('cfBtGo').onclick = () => cfBacktest();
-  scanWire(); recWire(); dataWire(); trWire(); fcWire(); bdWire();
-  $('cfLabGo').onclick = () => cfLab(); cfLabRender();
-  $('cfValGo').onclick = () => cfVal(); cfValRender();
-  cfBtRender();
-  $('cfTgt').onchange = e => { C.tgt = e.target.value; save(); cfRender(); };
-  $('cfRoom').onchange = e => { C.room = e.target.checked; save(); };
-  $('cfMaxCost').onchange = e => { C.maxCost = Math.max(0.05, +e.target.value || 0.25); save(); };
-  $('cfCool').onchange = e => { C.cool = Math.max(0, Math.round(+e.target.value) || 0); save(); };
-  $('cfFee').onchange = e => { C.fee = Math.max(0, +e.target.value || 0); save(); };
-  $('cfView').onchange = e => { C.view = e.target.value; store.save(cfg); $('cfStats').innerHTML = cfStatsHtml(); };
-  el.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { C.act = b.dataset.act; save(); cfRender(); });
-  el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { C.edit = b.dataset.edit; store.save(cfg); cfRender(); });
-  const rs = $('cfReset'); if (rs) rs.onclick = () => { C.s[ek] = cfTplStrat(ek); save(); cfRender(); toast('Confluencias', 'Plantilla «' + CF_SN[ek] + '» restablecida.', 'info', 2000); };
-  const clr = $('cfClr'); clr.onclick = () => { if (!clr.dataset.sure){ clr.dataset.sure = 1; clr.textContent = '¿Seguro? Pulsa otra vez'; return; } CF.list = []; cfSave(); scrMarkersSync(); cfRender(); };
-  el.querySelectorAll('[data-p]').forEach(inp => inp.onchange = () => { const v = +inp.value; if (isFinite(v) && v > 0){ p[inp.dataset.p] = v; save(); cfRender(); } });
-  el.querySelectorAll('.cfC input[data-k]').forEach(inp => inp.onchange = () => {
-    const id = inp.closest('[data-c]').dataset.c, s = S.c[id] || (S.c[id] = {on:false, req:false, w:CF_W[id] || 5});
-    if (inp.dataset.k === 'w'){ s.w = Math.min(10, Math.max(1, Math.round(+inp.value) || 5)); save(); cfRender(); return; }
-    s[inp.dataset.k] = inp.checked; if (inp.dataset.k === 'on' && !inp.checked) s.req = false;
-    if (!(s.w >= 1)) s.w = CF_W[id] || 5;
-    if (inp.dataset.k === 'req' && inp.checked) s.on = true;
-    save(); cfRender();
-  });
-  cfLive();
+  recWire(); dataWire(); trWire(); fcWire(); bdWire();
 }
 $('cfBtn').addEventListener('click', () => openCf(!$('cf').classList.contains('open')));
 $('cfX').addEventListener('click', () => openCf(false));
-window.CFX = {get bt(){ return CFBT; }, val:cfVal, get valRes(){ return CFVAL.res; }, backtest:cfBacktest, lab:cfLab, get labRes(){ return CFLAB.res; }, diag:() => { const B = bars.slice(0, -1), base = cfBase(B), cnt = {}; for (let i = 220; i < B.length; i++){ const x = Object.assign({}, base, {i, c:B[i].close, n:i + 1, bt:true}); for (const c of CF_C) for (const d of [1, -1]){ let r = null; try{ r = c.ev(x, d); }catch(e){} if (r === true) cnt[c.id] = (cnt[c.id] || 0) + 1; } } return cnt; }, get st(){ return CF.st; }, get list(){ return CF.list; }, tick:cfTick, markers:() => cfMarkers(), cfg:() => cfg.cf};
 
 /* =====================================================================
    PUERTA PARA CLAUDE (solo en la app de escritorio)
    La app abre una conexión privada dentro de este PC para que Claude pueda leer el estado,
-   probar en el histórico, ajustar las Confluencias e instalar versiones (y, en «Reparación»,
+   probar cosas e instalar versiones (y, en «Reparación»,
    ejecutar código para arreglar fallos). Se abre y se cierra en Ajustes.
    ===================================================================== */
 const DOORX = {last:0, cnt:0, st:null};
-const DOOR_NAMES = {estado:'mirando el estado', errores:'mirando los errores', cfg:'leyendo los ajustes', 'cf-set':'cambiando reglas de Confluencias', backtest:'probando en el histórico',
-  'cf-lista':'leyendo las operaciones de prueba', abrir:'cambiando de par o temporalidad', eval:'ejecutando un diagnóstico'};
+const DOOR_NAMES = {estado:'mirando el estado', errores:'mirando los errores', cfg:'leyendo los ajustes', abrir:'cambiando de par o temporalidad', eval:'ejecutando un diagnóstico'};
 const doorClean = o => JSON.parse(JSON.stringify(o, (k, v) => /token|secret|apikey|api_key|chat|password/i.test(k) ? undefined : v));
 window.__puerta = async ({cmd, args = {}, nivel}) => {
   DOORX.cnt++;
@@ -15774,27 +15032,11 @@ window.__puerta = async ({cmd, args = {}, nivel}) => {
     case 'estado': {
       const L = bars[bars.length - 1];
       return {version:(window.graficosApp && graficosApp.version) || '', symbol:cfg.symbol, market:cfg.market, tf:cfg.tf, velas:bars.length, ultima:L ? {t:L.time, o:L.open, h:L.high, l:L.low, c:L.close} : null,
-        indicadores:(cfg.inds || []).map(i => i.id), confluencias:{on:cfg.cf.on, act:cfg.cf.act, sig:cfActs().map(k => cfSigName(k))}, bookmap:{abierto:BM.on, grabando:!!window.BM_REC},
+        indicadores:(cfg.inds || []).map(i => i.id), bookmap:{abierto:BM.on, grabando:!!window.BM_REC},
         errores:DOOR_ERR.length, panelesAbiertos:[...document.querySelectorAll('aside.pnl.open')].map(a => a.id)};
     }
     case 'errores': return DOOR_ERR.slice(-(+args.n || 50));
     case 'cfg': return doorClean(args.key ? cfg[args.key] : cfg);
-    case 'cf-set': {
-      const P = args.patch || {}, deep = (t, s) => { for (const [k, v] of Object.entries(s)){ if (v && typeof v === 'object' && !Array.isArray(v) && t[k] && typeof t[k] === 'object') deep(t[k], v); else t[k] = v; } };
-      deep(cfg.cf, P); store.save(cfg); CF.cache = null; cfTick(); if ($('cf').classList.contains('open')) cfRender();
-      return doorClean(cfg.cf);
-    }
-    case 'cf-lista': { cfLoad(); return CF.list.slice(-(+args.n || 200)); }
-    case 'backtest': {
-      await cfBacktest(); const R = CFBT.res; if (!R) throw new Error($('cfBt') ? $('cfBt').innerText : 'sin resultado');
-      const out = {velas:R.n, desde:R.from, hasta:R.to, tf:cfg.tf, symbol:cfg.symbol, estrategias:{}};
-      for (const k of R.ks){ const s = cfSum(R.T[k]), nd = s.done.length;
-        out.estrategias[CF_SN[k]] = {operaciones:nd, acierto:nd ? s.w/nd : null, netoR:s.R, mediaR:nd ? s.R/nd : null, brutoR:s.G, fb:s.pf, caidaR:s.dd, racha:s.mst,
-          condiciones:CF_C.map(c => { const D = s.done, w = D.filter(t => t.met.includes(c.id)), wo = D.filter(t => (t.on || []).includes(c.id) && !t.met.includes(c.id)), av = A => A.length ? A.reduce((a, t) => a + t.res, 0)/A.length : null;
-            return {id:c.id, veces:w.length, con:av(w), sin:av(wo)}; }).filter(c => c.veces || c.sin != null),
-          operacionesDetalle:args.detalle ? R.T[k] : undefined}; }
-      return out;
-    }
     case 'abrir': {
       if (args.market && args.market !== cfg.market){ $('market').value = args.market; $('market').dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 300)); }
       if (args.symbol){ $('symbol').value = String(args.symbol).toUpperCase(); applySymbol(); }
@@ -15808,124 +15050,19 @@ window.__puerta = async ({cmd, args = {}, nivel}) => {
       const r = await eval('(async () => {' + String(args.code || '') + '\n})()');   // eval directo: ve todo lo de la app
       try{ return JSON.parse(JSON.stringify(r === undefined ? null : r)); }catch(e){ return String(r); }
     }
-    default: throw new Error('orden desconocida: ' + cmd + '. Órdenes: estado, errores, cfg, cf-set, cf-lista, backtest, abrir, captura, recargar, instalar' + (nivel === 'rep' ? ', eval' : ''));
+    default: throw new Error('orden desconocida: ' + cmd + '. Órdenes: estado, errores, cfg, abrir, captura, recargar, instalar' + (nivel === 'rep' ? ', eval' : ''));
   }
 };
-// ---------- Enganche para las pruebas automáticas (npm test) ----------
-// Solo da acceso de lectura al motor; la app no lo usa.
-Graficos.cf = {eval:cfEval, conds:() => CF_C.map(c => ({id:c.id, g:c.g})), when:cfWhenGroups, whenTable:cfWhenTable, sim:cfSim, base:cfBase, plan:cfPlan, sum:cfSum, tplStrat:cfTplStrat, sig:cfSig, get cfg(){ return cfg.cf; }};
-
-// ---------- Escáner: tus estrategias de Señales en varios pares a la vez ----------
-// Usa las mismas reglas que el gráfico (cfEval + cfPlan), pero solo con velas cerradas, como la prueba en el histórico:
-// el order flow y tus niveles o zonas solo existen en el par que tienes abierto, así que aquí no suman.
+// ---------- Pares del Grabador de order flow ----------
 const SCAN_TFS = ['5m', '15m', '30m', '1h', '4h'];
 const SCAN_DEF = {on:false, syms:['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT', 'BNBUSDT'], tf:SCAN_TFS.includes(cfg.tf) ? cfg.tf : '15m'};
 cfg.cf.scan = Object.assign({}, SCAN_DEF, cfg.cf.scan || {});
-const SCAN_LOG = 'graficos.escaner.log';
-const SCAN = {busy:false, st:{}, last:{}, err:{}, log:[]};
-try{ SCAN.log = JSON.parse(localStorage.getItem(SCAN_LOG) || '[]'); }catch(e){ SCAN.log = []; }
 const scanSyms = () => [...new Set((cfg.cf.scan.syms || []).map(s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '')).filter(Boolean)
   .map(s => /(USDT|USDC)$/.test(s) ? s : s + 'USDT'))].slice(0, 12);
-const scanP = v => v == null || !isFinite(v) ? '—' : numES(v, v >= 1000 ? 1 : v >= 10 ? 2 : v >= 1 ? 3 : 5);
-// con varios gráficos, cada uno es la app entera: el escáner va solo en el primero para no avisar dos veces
+// con varios gráficos, cada uno es la app entera: el grabador va solo en el primero para no avisar dos veces
 const scanHere = () => PANE <= 0;
 
-async function scanTick(){
-  const C = cfg.cf.scan;
-  if (!C.on || SCAN.busy || !scanHere() || RP) return;
-  SCAN.busy = true;
-  try{
-    const tf = SCAN_TFS.includes(C.tf) ? C.tf : '15m', tfS = tfSeconds(tf), now = Date.now()/1000;
-    const cur = Math.floor(now/tfS)*tfS;                       // apertura de la vela en curso = cierre de la última
-    for (const sym of scanSyms()){
-      if (SCAN.last[sym + '|' + tf] === cur) continue;           // esta vela ya está mirada
-      let B = null; try{ B = await cfHist(1, sym, tf, 'futures'); }catch(e){}
-      if (!B || B.length < 250){ SCAN.err[sym] = 'sin datos (¿existe en Binance Futuros?)'; continue; }
-      if (B[B.length - 1].time !== cur - tfS){ SCAN.err[sym] = 'esperando a la vela nueva'; continue; }   // se reintenta en la próxima vuelta
-      SCAN.last[sym + '|' + tf] = cur; delete SCAN.err[sym];
-      scanEval(sym, tf, B, now - cur <= Math.min(900, Math.max(60, tfS*0.25)));
-    }
-  } finally {
-    SCAN.busy = false;
-    if ($('cf') && $('cf').classList.contains('open')) scanRender();
-  }
-}
-
-// Mira la última vela cerrada de un par. «fresh»: la vela acaba de cerrar (si no, se apunta pero no se avisa).
-function scanEval(sym, tf, B, fresh){
-  const C = cfg.cf, n = B.length, P = B[n - 1].close;
-  const x = Object.assign({}, cfBase(B, tf), {i:n - 1, c:P, n, bt:true});
-  const ks = cfActs(), R = {};
-  for (const k of ks) R[k] = {1:cfEval(x, 1, C.s[k]), '-1':cfEval(x, -1, C.s[k])};
-  const st = {t:B[n - 1].time, P, ms:Date.now(), k:{}};
-  for (const k of ks) st.k[k] = {1:R[k][1].pts, '-1':R[k][-1].pts, min:+C.s[k].minPts};
-  SCAN.st[sym] = st;
-  const out = [];
-  if (sym === cfg.symbol && tf === cfg.tf && C.on) return out;  // ese ya lo vigila el gráfico, con order flow
-  const allowed = d => !(C.dir === 'buy' && d < 0 || C.dir === 'sell' && d > 0);
-  for (const k of ks) for (const d of [1, -1]){
-    const r = R[k][d]; if (!r.fire || !allowed(d)) continue;
-    // las mismas reglas que en el gráfico: nunca compra y venta a la vez
-    const opp = ks.filter(q => R[q][-d].fire);
-    if (opp.length && allowed(-d) && !(opp.length === 1 && opp[0] === k && r.pts - R[k][-d].pts >= 5)) continue;
-    const pl = cfPlan(x, d, r, P, C); if (pl.block) continue;
-    const id = [sym, tf, k, d, B[n - 1].time].join('|');
-    if (SCAN.log.some(h => h.id === id)) continue;               // una sola vez por vela
-    const h = {id, sym, tf, k, kn:cfSigName(k), d, t:B[n - 1].time, ms:Date.now(), e:P, sl:pl.sl, tp:pl.tp, rr:pl.rr, risk:pl.risk, why:pl.why, tgt:pl.tgt, pts:r.pts, met:r.met.slice(), fresh};
-    SCAN.log.unshift(h); SCAN.log = SCAN.log.slice(0, 60);
-    try{ localStorage.setItem(SCAN_LOG, JSON.stringify(SCAN.log)); }catch(e){}
-    out.push(h);
-    if (!fresh) continue;
-    const S = C.s[k];
-    fireAlert('🔎 ' + (d > 0 ? '🟢 COMPRA' : '🔴 VENTA') + ' · ' + h.kn + ' · ' + sym + ' ' + tf + ' (' + r.pts + ' puntos)',
-      `Escáner · Entrada ≈ ${scanP(P)} · Stop ${scanP(pl.sl)} (${numES(pl.risk/P*100, 2)} %, ${pl.why}) · Objetivo ${scanP(pl.tp)} (${numES(pl.rr, 1)} R, ${pl.tgt}). ` +
-      `Se cumplen: ${r.met.map(id => cfName(id) + ' (' + (S.c[id].w || CF_W[id]) + ')').join(' · ')}. Solo velas: sin order flow ni tus niveles.`,
-      P, null, false, 'cf', {sym, fmt:scanP});
-  }
-  return out;
-}
-
-function scanSectionHtml(){
-  const C = cfg.cf.scan;
-  return `<h4>Escáner de varios pares <label class="cfChk"><input type="checkbox" id="scanOn"${C.on ? ' checked' : ''}> Activo</label></h4>
-    <p class="cfH0"><b>¿Para qué sirve?</b> Para no perderte señales en otras monedas mientras miras una. Vigila tus estrategias (las mismas reglas y puntos que arriba) en varios pares de Binance Futuros a la vez y, cuando cierra una vela y se cumplen, te avisa igual que el gráfico: aviso, sonido y Telegram. Solo mira velas, como la prueba en el histórico: el order flow y tus niveles no suman, así que exige un poco más. Funciona con la app abierta o en la bandeja; con el PC apagado no.</p>
-    <div class="cfRow"><label style="flex:1">Pares <input type="text" id="scanSyms" value="${esc(scanSyms().map(s => s.replace(/USDT$/, '')).join(', '))}" style="width:100%" spellcheck="false" title="Separados por comas, hasta 12. Sin USDT: se añade solo"></label>
-      <label>Velas <select id="scanTf">${SCAN_TFS.map(t => `<option${t === C.tf ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
-    <div id="scanBox"></div>`;
-}
-function scanRender(){
-  const box = $('scanBox'); if (!box) return;
-  const C = cfg.cf.scan, ks = cfActs(), syms = scanSyms();
-  if (!C.on){ box.innerHTML = '<p class="cfFew">Apagado. Actívalo para empezar a vigilar estos pares.</p>'; return; }
-  const cell = (st, d) => {
-    if (!st) return '<td>—</td>';
-    let best = null; for (const k of ks){ const v = st.k[k]; if (v && (!best || v[d]/v.min > best.p/best.min)) best = {p:v[d], min:v.min, k}; }
-    if (!best) return '<td>—</td>';
-    const hot = best.p >= best.min;
-    return `<td class="${hot ? (d > 0 ? 'up' : 'dn') : ''}" title="${esc(CF_SN[best.k])}: ${best.p} de ${best.min} puntos mínimos">${hot ? '<b>' : ''}${best.p}/${best.min}${hot ? '</b>' : ''}</td>`;
-  };
-  const rows = syms.map(s => {
-    const st = SCAN.st[s], err = SCAN.err[s], h = SCAN.log.find(x => x.sym === s);
-    return `<tr><td><b>${esc(s.replace(/USDT$/, ''))}</b></td><td>${st ? scanP(st.P) : '—'}</td>${cell(st, 1)}${cell(st, -1)}<td class="cfFew">${err && !st ? esc(err) : h ? (h.d > 0 ? 'Compra' : 'Venta') + ' ' + fmtHM.format(new Date(h.ms)) : '—'}</td></tr>`;
-  }).join('');
-  const hits = SCAN.log.slice(0, 8).map(h => `<tr><td>${fmtHM.format(new Date(h.ms))}</td><td><b>${esc(h.sym.replace(/USDT$/, ''))}</b> ${esc(h.tf)}</td><td class="${h.d > 0 ? 'up' : 'dn'}">${h.d > 0 ? 'Compra' : 'Venta'} · ${esc(CF_SS[h.k] || h.k)} ${h.pts}</td><td>${scanP(h.e)} → ${scanP(h.tp)}</td><td>${h.fresh ? '' : '<span class="cfFew" title="La vela ya estaba cerrada al encender el escáner: se apunta pero no se avisa">sin aviso</span>'}</td></tr>`).join('');
-  box.innerHTML = `<table class="cfT"><thead><tr><th>Par</th><th>Precio</th><th title="Puntos para comprar / mínimo (de la estrategia más cerca)">Compra</th><th title="Puntos para vender / mínimo">Venta</th><th>Última señal</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="cfFew">Se actualiza al cerrar cada vela de ${esc(C.tf)}.${syms.includes(cfg.symbol) && C.tf === cfg.tf && cfg.cf.on ? ` ${esc(cfg.symbol.replace(/USDT$/, ''))} lo avisa el gráfico (con order flow), no el escáner.` : ''}</p>
-    ${hits ? `<details class="cfG"><summary>Últimas señales del escáner</summary><table class="cfT">${hits}</table></details>` : ''}`;
-}
-function scanWire(){
-  const C = cfg.cf.scan; if (!$('scanOn')) return;
-  const go = () => { store.save(cfg); SCAN.last = {}; SCAN.st = {}; SCAN.err = {}; scanRender(); scanTick(); if (cfg.cf.rec && cfg.cf.rec.on) recStart(); };
-  $('scanOn').onchange = e => { C.on = e.target.checked; go(); toast('Escáner', C.on ? 'Vigilando ' + scanSyms().length + ' pares en ' + C.tf + '. Te aviso cuando cierre una vela con señal.' : 'Escáner parado.', 'info', 2500); };
-  $('scanSyms').onchange = e => { C.syms = e.target.value.split(/[,;\s]+/).filter(Boolean); e.target.value = scanSyms().map(s => s.replace(/USDT$/, '')).join(', '); C.syms = scanSyms(); go(); };
-  $('scanTf').onchange = e => { C.tf = e.target.value; go(); };
-  scanRender();
-}
-setTimeout(scanTick, 6000);
-setInterval(scanTick, 15000);
-Graficos.scan = {tick:scanTick, eval:scanEval, render:scanRender, get st(){ return SCAN.st; }, get log(){ return SCAN.log; }, get err(){ return SCAN.err; }};
-
-// ---------- Grabador de order flow (para probar las Señales con order flow dentro de unas semanas) ----------
+// ---------- Grabador de order flow (para estudiar el order flow con datos reales) ----------
 // Por cada par y minuto: velas de las operaciones, compras/ventas agresivas, operaciones grandes, liquidaciones y
 // el libro (20 niveles por lado). Se guarda en el disco de la app (IndexedDB) y cada día se vuelca a un archivo
 // en Documentos\Gráficos\Grabador (of-AAAA-MM-DD.jsonl, un minuto por línea, días en UTC).
@@ -16113,7 +15250,8 @@ async function recCount(){
 function recSectionHtml(){
   const R = cfg.cf.rec;
   return `<h4>Grabador de order flow <label class="cfChk"><input type="checkbox" id="recOn"${R.on ? ' checked' : ''}> Grabar</label></h4>
-    <p class="cfH0"><b>¿Para qué sirve?</b> Para poder comprobar dentro de unas semanas si el order flow (delta, absorción, libro, operaciones grandes, liquidaciones) mejora tus Señales. Eso no se puede probar hacia atrás porque Binance no guarda esos datos: hay que grabarlos. Graba minuto a minuto los mismos pares que el escáner, aunque el escáner esté apagado. Una vez por minuto también apunta los <b>muros del libro hasta ±2 %</b> (el techo y el suelo), para estudiar si el precio rebota o los rompe. Solo graba con el PC encendido y la app abierta o en la bandeja: los huecos se apuntan. Cada día se guarda un archivo en Documentos\\Gráficos\\Grabador. Ocupa unos 2 MB al día.</p>
+    <p class="cfH0"><b>¿Para qué sirve?</b> Para poder estudiar dentro de unas semanas si el order flow (delta, absorción, libro, operaciones grandes, liquidaciones) sirve de verdad para operar. Eso no se puede probar hacia atrás porque Binance no guarda esos datos: hay que grabarlos. Graba minuto a minuto los pares que pongas abajo en <b>Pares</b>. Una vez por minuto también apunta los <b>muros del libro hasta ±2 %</b> (el techo y el suelo), para estudiar si el precio rebota o los rompe. Solo graba con el PC encendido y la app abierta o en la bandeja: los huecos se apuntan. Cada día se guarda un archivo en Documentos\\Gráficos\\Grabador. Ocupa unos 2 MB al día.</p>
+    <div class="cfRow"><label style="flex:1">Pares <input type="text" id="recSyms" value="${esc(scanSyms().map(s => s.replace(/USDT$/, '')).join(', '))}" style="width:100%" spellcheck="false" title="Separados por comas, hasta 12. Por ejemplo: BTC, ETH, SOL"></label></div>
     <div id="recBox"></div>`;
 }
 async function recRender(){
@@ -16137,6 +15275,7 @@ function recWire(){
   if (!$('recOn')) return;
   $('recOn').onchange = e => { cfg.cf.rec.on = e.target.checked; store.save(cfg); recStart(); recRender();
     toast('Grabador de order flow', cfg.cf.rec.on ? 'Grabando ' + scanSyms().length + ' pares minuto a minuto.' : 'Grabación parada (lo grabado se conserva).', 'info', 3000); };
+  $('recSyms').onchange = e => { cfg.cf.scan.syms = e.target.value.split(/[,;\s]+/).filter(Boolean); cfg.cf.scan.syms = scanSyms(); e.target.value = scanSyms().map(s => s.replace(/USDT$/, '')).join(', '); store.save(cfg); if (cfg.cf.rec.on) recStart(); recRender(); };
   recRender();
 }
 setInterval(recTick, 15000);
@@ -16299,546 +15438,6 @@ chart.subscribeCrosshairMove(p => {
   patTip.style.top = Math.max(4, p.point.y - th - 10) + 'px';
 });
 $('chart').addEventListener('mouseleave', () => { patTip.hidden = true; });
-// ---------- Buscador de patrones: marcas unas velas y busca en el histórico las más parecidas y qué hizo el precio después ----------
-// La forma se compara con la correlación de las aperturas, máximos, mínimos y cierres de cada vela (da igual el precio y el tamaño:
-// cuenta el dibujo, como cuando lo miras a ojo). Cada caso sale una sola vez por fecha (si BTC y ETH tienen el parecido el mismo día,
-// solo cuenta el mejor), porque las monedas se mueven juntas y contarlas dos veces engañaría.
-const PS_H = [1, 3, 6, 12];                       // velas después que se miran
-const PS_PAGES = 5;                               // 5 × 1.500 = 7.500 velas por moneda
-const PS_MINL = 3, PS_MAXL = 60;
-const psSyms = () => [...new Set(DATA_SYMS.concat(BD_TOP))];
-const PS = {sel:null, res:null, busy:false, gen:0, msg:'', cache:new Map(), err:''};
-cfg.ps = Object.assign({where:'todas', k:30, min:0, last:8, ctx:10}, cfg.ps || {});
-if (cfg.ps.min > 60) cfg.ps.min = 0;                // la escala del parecido cambió en la 1.89.0
-const psPct = (v, d = 2) => v == null || !isFinite(v) ? '—' : (v >= 0 ? '+' : '−') + numES(Math.abs(v), d) + ' %';
-const psDate = t => fmtTime.format(new Date(t*1000));
-
-// elige las velas entre dos momentos del gráfico
-function psTake(ta, tb, quiet){
-  const n = bars.length; if (!n) return false;
-  let i0 = Math.round(t2l(Math.min(ta, tb))), i1 = Math.round(t2l(Math.max(ta, tb)));
-  i0 = Math.max(0, Math.min(n - 1, i0)); i1 = Math.max(0, Math.min(n - 1, i1));
-  const L = i1 - i0 + 1, Cn = psCtx();
-  if (L < PS_MINL){ if (!quiet) toast('Marca al menos 3 velas', 'Haz clic en la primera vela del patrón y luego en la última.', 'info', 5000); return false; }
-  if (L > PS_MAXL){ if (!quiet) toast('Como mucho 60 velas', `Has marcado ${L}. Un patrón largo casi nunca se repite: marca solo la parte que te interesa.`, 'info', 6000); return false; }
-  if (i0 < PS_WARM + Cn){ if (!quiet) toast('Faltan velas antes del patrón', `Necesito al menos ${PS_WARM + Cn} velas antes para medir la volatilidad${Cn ? ' y lo que venía de antes' : ''}. Mueve el gráfico a la izquierda o marca un patrón más reciente.`, 'info', 6000); return false; }
-  const tfS = tfSeconds(cfg.tf), B = bars.slice(i0, i1 + 1).map(b => ({time:b.time, open:b.open, high:b.high, low:b.low, close:b.close}));
-  const a = Math.max(0, i0 - PS_WARM - Cn - 25), P = psPrep(bars.slice(a, i1 + 1));
-  PS.sel = {sym:cfg.symbol, tf:cfg.tf, market:cfg.market, t0:B[0].time, t1:B[L - 1].time, L, Cn, B,
-    q:psVec(P, i0 - a, L, Cn), vol:P.hasVol, ctx:bars.slice(i0 - Cn, i0).map(b => ({o:b.open, h:b.high, l:b.low, c:b.close})),
-    live: i1 === n - 1 && serverNow()/1000 < bars[n - 1].time + tfS};
-  PS.res = null; drawLayer.update();
-  return true;
-}
-function psFromChart(ta, tb){ if (psTake(ta, tb)){ openPs(true); psRun(); } }
-function psLast(){
-  const n = bars.length, N = Math.max(PS_MINL, Math.min(30, +cfg.ps.last || 8)); if (n < N) return;
-  if (psTake(bars[n - N].time, bars[n - 1].time)){ openPs(true); psRun(); }
-}
-// vuelve a leer las velas marcadas (por si la última se ha movido o ya cerró)
-function psRefresh(){
-  const s = PS.sel; if (!s) return;
-  if (s.sym !== cfg.symbol || s.tf !== cfg.tf){ toast('Vuelve a ' + s.sym + ' ' + s.tf, 'El patrón marcado es de ese gráfico.', 'info', 5000); return; }
-  if (psTake(s.t0, s.t1)) psRun();
-}
-function psClear(){ PS.gen++; PS.sel = null; PS.res = null; PS.busy = false; PS.msg = ''; drawLayer.update(); psRender(); }
-
-// historial de una moneda (velas cerradas) desde Binance; guardado 30 min
-async function psHist(sym, tf, market){
-  const key = sym + '|' + tf + '|' + market, c = PS.cache.get(key);
-  if (c && Date.now() - c.at < 30*60000) return c.B;
-  let B = [];
-  try{ B = await cfHist(PS_PAGES, sym, tf, market); }catch(e){ B = []; }
-  PS.cache.set(key, {at:Date.now(), B});
-  return B;
-}
-// --- cómo se mide el parecido ---
-// Cada vela se describe en unidades de volatilidad (ATR de 14 velas de justo antes del patrón), así un patrón pequeño
-// no se confunde con uno enorme aunque dibujen lo mismo: dónde cierra respecto al final del patrón (el camino), el cuerpo,
-// la mecha de arriba, la de abajo y el volumen frente a su media. También cuenta, con menos peso, el camino de las velas de antes.
-const PS_WARM = 20;                                   // velas mínimas para medir la volatilidad
-const PS_W = {path:1, body:1, wick:0.7, vol:0.3, ctx:0.5};
-const psCtx = () => Math.max(0, Math.min(20, +cfg.ps.ctx || 0));
-function psPrep(S){
-  const n = S.length, O = new Float64Array(n), H = new Float64Array(n), Lo = new Float64Array(n), C = new Float64Array(n), V = new Float64Array(n), T = new Float64Array(n), A = new Float64Array(n), VM = new Float64Array(n), E20 = new Float64Array(n), E200 = new Float64Array(n);
-  let atr = 0, vs = 0, hasVol = false, e20 = 0, e200 = 0;
-  for (let i = 0; i < n; i++){
-    const b = S[i]; O[i] = b.open; H[i] = b.high; Lo[i] = b.low; C[i] = b.close; V[i] = +b.volume || 0; T[i] = b.time; if (V[i] > 0) hasVol = true;
-    const tr = i ? Math.max(H[i] - Lo[i], Math.abs(H[i] - C[i - 1]), Math.abs(Lo[i] - C[i - 1])) : H[i] - Lo[i];
-    atr = i < 14 ? (atr*i + tr)/(i + 1) : (atr*13 + tr)/14; A[i] = atr;
-    vs += V[i]; if (i >= 20) vs -= V[i - 20]; VM[i] = vs/Math.min(i + 1, 20);
-    e20 = i ? e20 + (C[i] - e20)*2/21 : C[i]; e200 = i ? e200 + (C[i] - e200)*2/201 : C[i]; E20[i] = e20; E200[i] = e200;
-  }
-  return {S, n, O, H, Lo, C, V, T, A, VM, E20, E200, hasVol};
-}
-const psClip = v => v > 8 ? 8 : v < -8 ? -8 : v;
-// rasgos del trozo que empieza en s (L velas) con Cn velas de antes
-function psVec(P, s, L, Cn){
-  const a = P.A[s - 1] || (P.H[s] - P.Lo[s]) || 1, ref = P.C[s + L - 1], vm = P.VM[s - 1] || 0, out = new Float64Array(5*L + Cn);
-  for (let k = 0; k < L; k++){
-    const i = s + k, o = P.O[i], c = P.C[i], top = Math.max(o, c), bot = Math.min(o, c), j = 5*k;
-    out[j] = psClip((c - ref)/a); out[j + 1] = psClip((c - o)/a); out[j + 2] = psClip((P.H[i] - top)/a); out[j + 3] = psClip((bot - P.Lo[i])/a);
-    out[j + 4] = vm > 0 && P.V[i] > 0 ? Math.max(-2, Math.min(2, Math.log(P.V[i]/vm))) : 0;
-  }
-  for (let k = 0; k < Cn; k++) out[5*L + k] = psClip((P.C[s - 1 - k] - ref)/a);
-  return out;
-}
-function psWeights(L, Cn, vol){
-  const w = new Float64Array(5*L + Cn);
-  for (let k = 0; k < L; k++){ w[5*k] = PS_W.path; w[5*k + 1] = PS_W.body; w[5*k + 2] = PS_W.wick; w[5*k + 3] = PS_W.wick; w[5*k + 4] = vol ? PS_W.vol : 0; }
-  for (let k = 0; k < Cn; k++) w[5*L + k] = PS_W.ctx;
-  return w;
-}
-// distancia (media ponderada de las diferencias al cuadrado, en ATR); para en cuanto pasa de lim
-function psDist(P, s, L, Cn, q, w, sw, lim){
-  const a = P.A[s - 1] || (P.H[s] - P.Lo[s]) || 1, ref = P.C[s + L - 1], vm = P.VM[s - 1] || 0, cut = lim*lim*sw;
-  let d = 0;
-  for (let k = L - 1; k >= 0; k--){                   // de la última vela hacia atrás: lo más reciente pesa en el corte
-    const i = s + k, o = P.O[i], c = P.C[i], top = o > c ? o : c, bot = o > c ? c : o, j = 5*k;
-    let x = psClip((c - ref)/a) - q[j]; d += w[j]*x*x;
-    x = psClip((c - o)/a) - q[j + 1]; d += w[j + 1]*x*x;
-    x = psClip((P.H[i] - top)/a) - q[j + 2]; d += w[j + 2]*x*x;
-    x = psClip((bot - P.Lo[i])/a) - q[j + 3]; d += w[j + 3]*x*x;
-    if (w[j + 4]){ x = (vm > 0 && P.V[i] > 0 ? Math.max(-2, Math.min(2, Math.log(P.V[i]/vm))) : 0) - q[j + 4]; d += w[j + 4]*x*x; }
-    if (d > cut) return Infinity;
-  }
-  for (let k = 0; k < Cn; k++){ const x = psClip((P.C[s - 1 - k] - ref)/a) - q[5*L + k]; d += w[5*L + k]*x*x; if (d > cut) return Infinity; }
-  return Math.sqrt(d/sw);
-}
-// distancia de un trozo cualquiera: con ella se calcula el «parecido» (100 % = idéntico, 0 % = como un trozo cualquiera)
-function psCalib(series, L, Cn, q, w, sw, tMax){
-  const ds = [], r = psRand(7); let guard = 0;
-  while (ds.length < 1500 && guard++ < 6000){
-    const P = series[Math.floor(r()*series.length)].P, lo = PS_WARM + Cn, hi = P.n - L; if (hi <= lo) continue;
-    const st = lo + Math.floor(r()*(hi - lo)); if (tMax != null && P.T[st + L - 1] > tMax) continue;
-    const d = psDist(P, st, L, Cn, q, w, sw, Infinity); if (isFinite(d)) ds.push(d);
-  }
-  return psQ(ds, .5) || 1;
-}
-function psRand(seed){ let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s/4294967296; }; }
-// busca en una serie los trozos parecidos; tMax: solo trozos cuyo «después» ya había pasado en ese momento (para la prueba de la verdad)
-function psScan(P, q, L, Cn, w, sw, D0, minSim, excl, tMax){
-  let out = [], lim = (1 - minSim)*D0;
-  const Hm = PS_H[PS_H.length - 1];
-  for (let s = PS_WARM + Cn; s + L <= P.n; s++){
-    const e = s + L - 1;
-    if (excl && P.T[e] >= excl[0] && P.T[s] <= excl[1]) continue;     // el propio patrón no cuenta
-    if (tMax != null && (e + Hm >= P.n || P.T[e + Hm] > tMax)) break;
-    const d = psDist(P, s, L, Cn, q, w, sw, lim); if (!isFinite(d)) continue;
-    out.push({s, e, c:1 - d/D0, d});
-    if (out.length >= 800){ out.sort((a, b) => a.d - b.d); out = out.slice(0, 300); lim = out[out.length - 1].d; }   // solo hacen falta los mejores
-  }
-  out.sort((a, b) => b.c - a.c);
-  return out.slice(0, 400);
-}
-// los mejores, uno por fecha (sin repetir el mismo momento en varias monedas)
-function psPick(cands, K, gap){
-  cands.sort((a, b) => b.c - a.c);
-  const picked = [];
-  for (const c of cands){ const t = c.P.T[c.e]; if (picked.some(p => Math.abs(p.t - t) < gap)) continue; picked.push({...c, t}); if (picked.length >= K) break; }
-  return picked;
-}
-// qué hizo el precio después de la vela e
-function psAfter(S, e){
-  const ref = S[e].close, Hm = PS_H[PS_H.length - 1], n = S.length, r = {};
-  for (const h of PS_H) r[h] = e + h < n ? (S[e + h].close/ref - 1)*100 : null;
-  const path = [0]; let up = null, dn = null;
-  for (let k = 1; k <= Hm && e + k < n; k++){
-    path.push((S[e + k].close/ref - 1)*100);
-    const hi = (S[e + k].high/ref - 1)*100, lo = (S[e + k].low/ref - 1)*100;
-    up = up == null ? hi : Math.max(up, hi); dn = dn == null ? lo : Math.min(dn, lo);
-  }
-  return {r, path, up, dn};
-}
-// una vela cualquiera de las mismas monedas: la referencia para saber si el patrón dice algo
-function psBaseAdd(acc, S, L){
-  for (const h of PS_H){
-    const a = acc[h] || (acc[h] = {n:0, s:0, ss:0, up:0});
-    for (let e = L - 1; e + h < S.length; e++){ const v = (S[e + h].close/S[e].close - 1)*100; a.n++; a.s += v; a.ss += v*v; if (v > 0) a.up++; }
-  }
-}
-const psQ = (arr, p) => { if (!arr.length) return null; const a = [...arr].sort((x, y) => x - y), i = (a.length - 1)*p, lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi] - a[lo])*(i - lo); };
-
-// baja (o coge de la memoria) las velas de las monedas donde se busca
-async function psLoad(sym, tf, market, gen, L){
-  const isCrypto = market !== 'yahoo', list = [{sym, cur:true}];
-  if (isCrypto && cfg.ps.where === 'todas') for (const s of psSyms()) if (s !== sym) list.push({sym:s});
-  const series = [];
-  for (let i = 0; i < list.length; i++){
-    const it = list[i];
-    PS.msg = `Bajando velas de ${it.sym.replace(/USDT$/, '')} (${i + 1} de ${list.length})…`; psRender();
-    let S = [];
-    if (it.cur){
-      if (isCrypto && /USDT$/.test(sym)) S = await psHist(sym, tf, market === 'spot' ? 'spot' : 'futures');
-      if (S.length < 300){                                         // no está en Binance (o es bolsa): lo que tiene cargado el gráfico
-        const ok = barsKey === market + ':' + sym + ':' + tf; S = ok ? bars.slice(0, -1) : [];
-        it.loaded = true;
-      }
-    } else S = await psHist(it.sym, tf, 'futures');
-    if (gen !== PS.gen) return null;
-    if (S.length < L + PS_WARM + 40) continue;
-    it.n = S.length; it.P = psPrep(S); series.push(it);
-  }
-  return series;
-}
-
-async function psRun(){
-  const sel = PS.sel; if (!sel) return;
-  const gen = ++PS.gen; PS.busy = true; PS.res = null; PS.err = '';
-  const tfS = tfSeconds(sel.tf), minSim = (+cfg.ps.min || 0)/100, K = +cfg.ps.k || 30, L = sel.L, Cn = sel.Cn;
-  const series = await psLoad(sel.sym, sel.tf, sel.market, gen, L); if (!series) return;
-  const vol = sel.vol && series.every(x => x.P.hasVol), w = psWeights(L, Cn, vol), sw = w.reduce((a, b) => a + b, 0), q = sel.q;
-  PS.msg = 'Comparando…'; psRender(); await sleepMs(0);
-  const D0 = psCalib(series, L, Cn, q, w, sw), cands = [], base = {};
-  for (const it of series){
-    psBaseAdd(base, it.P.S, L);
-    for (const c of psScan(it.P, q, L, Cn, w, sw, D0, minSim, it.cur ? [sel.t0, sel.t1] : null)) cands.push({...c, sym:it.sym, cur:!!it.cur, P:it.P});
-    await sleepMs(0); if (gen !== PS.gen) return;
-  }
-  const picked = psPick(cands, K, L*tfS).map(c => { const S = c.P.S;
-    return {sym:c.sym, cur:c.cur, c:c.c, t:c.t, t0:S[c.s].time, ...psAfter(S, c.e),
-      bars:S.slice(c.s - Cn, Math.min(S.length, c.e + PS_H[PS_H.length - 1] + 1)).map(b => ({o:b.open, h:b.high, l:b.low, c:b.close}))}; });
-  // estadística por horizonte
-  const st = {};
-  for (const h of PS_H){
-    const R = picked.map(p => p.r[h]).filter(v => v != null), b = base[h] || {n:0, s:0, ss:0, up:0};
-    const bm = b.n ? b.s/b.n : 0, bup = b.n ? b.up/b.n*100 : 50;
-    if (!R.length){ st[h] = {n:0, bm, bup}; continue; }
-    const m = R.reduce((s, v) => s + v, 0)/R.length, sd = Math.sqrt(R.reduce((s, v) => s + (v - m)**2, 0)/Math.max(1, R.length - 1));
-    const err = 1.96*sd/Math.sqrt(R.length), up = R.filter(v => v > 0).length;
-    st[h] = {n:R.length, m, med:psQ(R, .5), sd, err, up, upPct:up/R.length*100, bm, bup, best:Math.max(...R), worst:Math.min(...R),
-      verdict:R.length < 10 ? 'pocas' : m - bm > err ? 'sube' : m - bm < -err ? 'baja' : 'ruido'};
-  }
-  // camino típico (mediana y la mitad central de los casos) para el cono
-  const Hm = PS_H[PS_H.length - 1], fan = [];
-  for (let k = 0; k <= Hm; k++){ const v = picked.map(p => p.path[k]).filter(x => x != null); if (v.length < 3) break; fan.push({k, med:psQ(v, .5), lo:psQ(v, .25), hi:psQ(v, .75)}); }
-  const ups = picked.map(p => p.up).filter(v => v != null), dns = picked.map(p => p.dn).filter(v => v != null);
-  PS.res = {picked, st, fan, series:series.map(x => ({sym:x.sym, cur:x.cur, n:x.n, loaded:x.loaded})), cands:cands.length, minSim, K, vol, upMed:psQ(ups, .5), dnMed:psQ(dns, .5)};
-  PS.busy = false; PS.msg = ''; psRender(); drawLayer.update();
-}
-
-// --- Prueba de la verdad: ¿el buscador acierta de verdad? ---
-// Coge muchos momentos del pasado al azar y, en cada uno, hace la misma búsqueda usando SOLO lo que se sabía en ese momento
-// (casos cuyo «después» ya había pasado). Luego mira si lo que decían los parecidos acertó 12 velas después.
-const PS_TESTS = 200;
-async function psTruth(){
-  const tf = cfg.tf, sym = cfg.symbol, market = cfg.market, gen = ++PS.gen, tfS = tfSeconds(tf), Hm = PS_H[PS_H.length - 1];
-  const L = PS.sel && PS.sel.tf === tf ? PS.sel.L : Math.max(PS_MINL, +cfg.ps.last || 8), Cn = psCtx(), minSim = (+cfg.ps.min || 0)/100, K = +cfg.ps.k || 30;
-  PS.busy = true; PS.truthRun = true; psRender();
-  const series = await psLoad(sym, tf, market, gen, L); if (!series){ PS.truthRun = false; return; }
-  const vol = series.every(x => x.P.hasVol), w = psWeights(L, Cn, vol), sw = w.reduce((a, b) => a + b, 0), r = psRand(12345);
-  const rows = []; let tries = 0;
-  while (rows.length < PS_TESTS && tries++ < PS_TESTS*4){
-    const it = series[Math.floor(r()*series.length)], P = it.P, lo = Math.max(PS_WARM + Cn, Math.floor(P.n*0.35)), hi = P.n - Hm - 1 - L; if (hi <= lo) continue;
-    const s = lo + Math.floor(r()*(hi - lo)), e = s + L - 1, tNow = P.T[e], q = psVec(P, s, L, Cn);
-    // la escala del parecido, con lo que se sabía entonces
-    const D0 = psCalib(series, L, Cn, q, w, sw, tNow);
-    const cands = [];
-    for (const x of series) for (const c of psScan(x.P, q, L, Cn, w, sw, D0, minSim, null, tNow)) cands.push({...c, P:x.P});
-    const picked = psPick(cands, K, L*tfS);
-    if (picked.length >= 10){
-      const R = picked.map(p => (p.P.C[p.e + Hm]/p.P.C[p.e] - 1)*100), med = psQ(R, .5), agree = R.filter(v => Math.sign(v) === Math.sign(med)).length/R.length;
-      const actual = (P.C[e + Hm]/P.C[e] - 1)*100;
-      rows.push({dir:med >= 0 ? 1 : -1, agree, actual, sym:it.sym, t:tNow});
-    }
-    if (tries % 4 === 0){ PS.msg = `Prueba de la verdad: ${rows.length} de ${PS_TESTS} momentos probados…`; psRender(); await sleepMs(0); if (gen !== PS.gen){ PS.truthRun = false; return; } }
-  }
-  const sum = R => { if (!R.length) return {n:0}; const g = R.map(x => x.dir*x.actual), m = g.reduce((a, b) => a + b, 0)/g.length,
-    sd = Math.sqrt(g.reduce((a, b) => a + (b - m)**2, 0)/Math.max(1, g.length - 1)), hit = R.filter(x => x.dir*x.actual > 0).length/R.length*100;
-    return {n:R.length, m, err:1.96*sd/Math.sqrt(R.length), hit, hitErr:1.96*Math.sqrt(.25/R.length)*100, upAll:R.filter(x => x.actual > 0).length/R.length*100}; };
-  const all = sum(rows), strong = sum(rows.filter(x => x.agree >= 2/3));
-  cfg.ps.truth = {tf, L, Cn, where:cfg.ps.where, min:cfg.ps.min, k:K, at:Date.now(), tried:tries, all, strong, coins:series.length};
-  store.save(cfg); PS.busy = false; PS.truthRun = false; PS.msg = ''; psRender();
-}
-function psTruthHtml(){
-  const T = cfg.ps.truth;
-  let h = `<h4>¿Funciona de verdad? <span><button id="psTruthGo"${PS.busy ? ' disabled' : ''}>Hacer la prueba de la verdad</button></span></h4>
-    <p class="cfFew"><b>¿Para qué sirve?</b> Para saber si te puedes fiar del buscador. Coge ${PS_TESTS} momentos del pasado al azar y, en cada uno, busca los parecidos usando solo lo que se sabía entonces. Luego mira si acertó hacia dónde iba el precio ${PS_H[PS_H.length - 1]} velas después. Usa la temporalidad del gráfico, el largo de tu patrón y las opciones de arriba. Tarda menos de un minuto.</p>`;
-  if (!T) return h;
-  const a = T.all, s = T.strong, f = v => numES(v, 0) + ' %';
-  if (!a.n) return h + `<p class="psBig">No salieron casos suficientes. Baja el «Parecido mínimo» y prueba otra vez.</p>`;
-  const good = a.m - a.err > 0, sGood = s.n >= 30 && s.m - s.err > 0;
-  h += `<p class="psBig">${good ? '<b class="up">Tiene algo de ventaja</b>' : '<b>No da ventaja</b>'} en ${esc(T.tf)} con patrones de ${T.L} velas: en ${a.n} momentos acertó hacia dónde iba el precio el <b>${f(a.hit)}</b> de las veces (± ${numES(a.hitErr, 0)}; tirar una moneda acierta el 50 % y ir siempre en largo, el ${f(a.upAll)}). Haciendo caso a lo que decía, de media se ganaba <b class="${a.m >= 0 ? 'up' : 'dn'}">${psPct(a.m)}</b> ± ${numES(a.err, 2)} por operación, sin comisiones.${good ? ' Es poco: las comisiones (≈0,1 %) se comen parte, y conviene repetir la prueba en otra temporalidad antes de fiarse.' : ' Es lo mismo que el azar: no lo uses para decidir entradas.'}</p>`;
-  if (s.n) h += `<p class="cfFew">Solo cuando al menos 2 de cada 3 parecidos iban al mismo lado (${s.n} momentos): acierto ${f(s.hit)}, media ${psPct(s.m)} ± ${numES(s.err, 2)}.${sGood ? ' Ahí sí sale algo mejor.' : s.n < 30 ? ' Pocos casos para saberlo.' : ' Tampoco ahí hay ventaja.'}</p>`;
-  h += `<p class="cfFew">Prueba hecha el ${fmtTime.format(new Date(T.at))} · ${T.coins} ${T.coins === 1 ? 'moneda' : 'monedas'} · ${T.Cn} velas de antes · parecido mínimo ${T.min ? T.min + ' %' : 'ninguno'}.</p>`;
-  return h;
-}
-
-// --- Buscador automático: busca patrones de velas que de verdad funcionen, con una prueba honesta ---
-// Cada vela se resume en un «tipo» (tamaño y sentido del cuerpo según la volatilidad, y si tiene una mecha larga arriba o abajo)
-// y se mira de dónde venía el precio (cayendo, lateral o subiendo). Se prueban todos los patrones de 1, 2 y 3 velas.
-// 1) APRENDER: en el 60 % más antiguo del historial se mira qué hizo el precio después de cada patrón.
-// 2) FILTRO ESTRICTO: como se prueban cientos de patrones, alguno saldría «bueno» por suerte; solo pasan los que destacan
-//    tanto que la suerte no lo explica ni contando todos los intentos (corrección de Bonferroni).
-// 3) COMPROBAR: los que pasan se miran en el 40 % más reciente, que no se usó para nada. Solo cuenta si aguantan ahí.
-const PSA_BODY = ['vela grande bajista', 'vela bajista', 'vela pequeña', 'vela alcista', 'vela grande alcista'];
-const PSA_WICK = ['', ' con mecha larga abajo', ' con mecha larga arriba'];
-const PSA_CTX = ['tras caer', 'en lateral', 'tras subir'];
-const PSA_MINN = 60, PSA_FEE = 0.10, PSA_SPLIT = 0.6;
-function psaCode(P, i){
-  const a = P.A[i - 1] || 1, o = P.O[i], c = P.C[i], b = (c - o)/a, top = o > c ? o : c, bot = o > c ? c : o, up = (P.H[i] - top)/a, lo = (bot - P.Lo[i])/a;
-  const bk = b < -0.7 ? 0 : b < -0.25 ? 1 : b <= 0.25 ? 2 : b <= 0.7 ? 3 : 4;
-  const wk = lo > 0.5 && lo > up*1.5 ? 1 : up > 0.5 && up > lo*1.5 ? 2 : 0;
-  return bk*3 + wk;
-}
-// modo «Giros con EMAs»: lo estirado que está el precio respecto a la EMA 20 (en ATR) y de qué lado de la EMA 200 está
-const PSA_STR = ['muy estirado abajo', 'estirado abajo', 'estirado arriba', 'muy estirado arriba'];
-function psaCtxG(P, j){
-  const a = P.A[j] || 1, st = (P.C[j] - P.E20[j])/a, b = st < -2 ? 0 : st < -1 ? 1 : st > 2 ? 3 : st > 1 ? 2 : -1;
-  return b < 0 ? -1 : b*2 + (P.C[j] > P.E200[j] ? 1 : 0);
-}
-const psaDirG = ctx => ctx < 4 ? 1 : -1;            // estirado abajo → se espera que suba; arriba → que baje
-function psaCtx(P, s){ const a = P.A[s - 1] || 1, m = (P.C[s - 1] - P.C[s - 11])/a; return m < -1.5 ? 0 : m > 1.5 ? 2 : 1; }
-function psaName(key, giro){
-  const len = Math.floor(key/100000), ctx = Math.floor(key%100000/3375); let codes = key%3375; const cs = [];
-  for (let k = 0; k < len; k++){ cs.unshift(codes%15); codes = Math.floor(codes/15); }
-  const where = giro ? `Precio ${PSA_STR[ctx >> 1]} de la EMA 20 y ${ctx & 1 ? 'por encima' : 'por debajo'} de la EMA 200` : PSA_CTX[ctx].replace(/^./, x => x.toUpperCase());
-  if (!len) return where + ': solo eso, con cualquier vela';
-  return where + ': ' + cs.map(c => PSA_BODY[Math.floor(c/3)] + PSA_WICK[c%3]).join(' → ');
-}
-// normal: probabilidad de una cola y su inversa (para el filtro estricto)
-function psaPhi(z){ const t = 1/(1 + 0.2316419*Math.abs(z)), d = 0.3989423*Math.exp(-z*z/2), p = d*t*(0.3193815 + t*(-0.3565638 + t*(1.781478 + t*(-1.821256 + t*1.330274)))); return z > 0 ? 1 - p : p; }
-function psaZ(p){ let lo = 0, hi = 10; for (let k = 0; k < 60; k++){ const m = (lo + hi)/2; if (1 - psaPhi(m) > p) lo = m; else hi = m; } return (lo + hi)/2; }
-function psaStat(obs, base){
-  const R = [...obs.values()].map(x => x[0]/x[1] - base), n = R.length; if (n < 2) return {n};
-  const m = R.reduce((a, b) => a + b, 0)/n, sd = Math.sqrt(R.reduce((a, b) => a + (b - m)**2, 0)/(n - 1)) || 1e-9;
-  return {n, m, raw:m + base, t:m/(sd/Math.sqrt(n))};
-}
-async function psaRun(){
-  const tf = cfg.tf, gen = ++PS.gen, H = +cfg.ps.autoH || 6, giro = cfg.ps.autoMode === 'giro', i0 = giro ? 215 : PS_WARM + 12;
-  PS.busy = true; PS.msg = 'Buscador automático: bajando velas…'; psRender();
-  const series = await psLoad(cfg.symbol, tf, cfg.market, gen, 30); if (!series) return;
-  PS.msg = 'Buscador automático: probando todos los patrones…'; psRender(); await sleepMs(0);
-  let tMin = Infinity, tMax = -Infinity; for (const x of series){ tMin = Math.min(tMin, x.P.T[0]); tMax = Math.max(tMax, x.P.T[x.P.n - 1]); }
-  const tCut = tMin + PSA_SPLIT*(tMax - tMin), M = new Map(), bs = [{s:0, n:0}, {s:0, n:0}];
-  for (const x of series){
-    const P = x.P, last = new Map();
-    for (let i = i0; i + H < P.n; i++){
-      const r = (P.C[i + H]/P.C[i] - 1)*100, part = P.T[i + H] < tCut ? 0 : P.T[i] >= tCut ? 1 : -1; if (part < 0) continue;   // nada que cruce el corte
-      bs[part].s += r; bs[part].n++;
-      let codes = 0;
-      for (let len = giro ? 0 : 1; len <= 3; len++){
-        const s = i - len + 1; if (s < i0) break;
-        if (len) codes = codes + psaCode(P, s)*Math.pow(15, len - 1);
-        const cx = giro ? psaCtxG(P, s - 1) : psaCtx(P, s); if (cx < 0) continue;     // en giros, solo cuando el precio está estirado
-        const key = len*100000 + cx*3375 + codes, v = giro ? psaDirG(cx)*r : r;          // en giros, lo que cuenta es cuánto gira
-        const li = last.get(key); if (li != null && i - li < H) continue;            // sin solapar casos de la misma moneda
-        last.set(key, i);
-        let e = M.get(key); if (!e){ e = [new Map(), new Map()]; M.set(key, e); }
-        const g = e[part], o = g.get(P.T[i]); if (o){ o[0] += v; o[1]++; } else g.set(P.T[i], [v, 1]);   // misma fecha en varias monedas = un caso
-      }
-    }
-    await sleepMs(0); if (gen !== PS.gen) return;
-  }
-  const b0 = bs[0].n ? bs[0].s/bs[0].n : 0, b1 = bs[1].n ? bs[1].s/bs[1].n : 0;
-  const tested = [];
-  for (const [key, e] of M){ if (e[0].size < PSA_MINN) continue; const dg = giro ? psaDirG(Math.floor(key%100000/3375)) : 1;
-    const tr = psaStat(e[0], dg*b0); if (tr.n >= PSA_MINN) tested.push({key, tr, te:psaStat(e[1], dg*b1)}); }
-  const m = tested.length, zc = m ? psaZ((giro ? 0.05 : 0.025)/m) : 0;     // en giros solo vale un sentido (que gire): una cola
-  tested.sort((a, b) => Math.abs(b.tr.t) - Math.abs(a.tr.t));
-  if (giro) tested.sort((a, b) => b.tr.t - a.tr.t);
-  const judge = x => { const d = giro ? 1 : Math.sign(x.tr.t), te = x.te; x.dir = d;
-    x.passTr = d*x.tr.t >= zc;
-    x.ok = x.passTr && te.n >= 30 && d*te.t >= 1.645 && d*te.raw - PSA_FEE > 0;
-    x.net = te.n >= 2 ? d*te.raw - PSA_FEE : null; return x; };
-  tested.forEach(judge);
-  // ¿alguno está saliendo ahora en el gráfico? (última vela cerrada)
-  let now = new Set();
-  try{ if (bars.length > (giro ? 700 : 40) && barsKey === cfg.market + ':' + cfg.symbol + ':' + tf){ const P = psPrep(bars.slice(giro ? -700 : -80, -1)), i = P.n - 1; let codes = 0;
-    for (let len = giro ? 0 : 1; len <= 3; len++){ const s = i - len + 1; if (len) codes += psaCode(P, s)*Math.pow(15, len - 1); const cx = giro ? psaCtxG(P, s - 1) : psaCtx(P, s); if (cx >= 0) now.add(len*100000 + cx*3375 + codes); } } }catch(e){}
-  const c0 = new Map(giro ? tested.filter(x => x.key < 100000).map(x => [x.key, x.te.raw]) : []);
-  const pack = x => ({key:x.key, name:psaName(x.key, giro), len:Math.floor(x.key/100000), dir:x.dir, vsCtx:giro && x.key >= 100000 && c0.has(x.key%100000) && x.te.raw != null ? x.te.raw - c0.get(x.key%100000) : null, trN:x.tr.n, trM:x.tr.raw, trT:x.tr.t, teN:x.te.n || 0, teM:x.te.raw, teT:x.te.t, net:x.net, passTr:x.passTr, ok:x.ok, now:now.has(x.key)});
-  // en giros: lo que da «solo estar estirado» (sin mirar las velas), para ver si las velas añaden algo
-  const ctxOnly = giro ? tested.filter(x => Math.floor(x.key/100000) === 0).sort((a, b) => a.key - b.key).map(pack) : [];
-  cfg.ps[giro ? 'autoG' : 'auto'] = {giro, ctxOnly, tf, H, at:Date.now(), coins:series.length, m, zc, cut:tCut, from:tMin, to:tMax,
-    passTr:tested.filter(x => x.passTr).length, nGood:tested.filter(x => x.ok).length, good:tested.filter(x => x.ok).sort((a, b) => b.dir*b.te.t - a.dir*a.te.t).slice(0, 15).map(pack), top:tested.slice(0, 10).map(pack)};
-  store.save(cfg); PS.busy = false; PS.msg = ''; psRender();
-}
-function psaCmp(A, B, giro){
-  if (!A || !B) return '';
-  const G = giro ? A : B, N = giro ? B : A, same = G.tf === N.tf && G.H === N.H;
-  const txt = x => `${x.nGood || 0} de ${numES(x.m, 0)} aguantan (${x.passTr} pasaron el filtro al aprender)`;
-  return `<h5>Antes y después</h5><p class="cfFew">Sin EMAs (cualquier patrón): ${txt(N)} · en ${esc(N.tf)}, ${N.H} velas.<br>Giros con EMAs: ${txt(G)} · en ${esc(G.tf)}, ${G.H} velas.${same ? '' : '<br>⚠ No son la misma temporalidad o el mismo «Mirar»: para comparar, hazlos iguales.'} Los dos usan el mismo filtro estricto y la misma parte nueva para comprobar.</p>`;
-}
-function psaHtml(){
-  const giro = cfg.ps.autoMode === 'giro', A = cfg.ps[giro ? 'autoG' : 'auto'], B = cfg.ps[giro ? 'auto' : 'autoG'], f = v => v == null || !isFinite(v) ? '—' : psPct(v);
-  const sel = `<select id="psAutoH">${[3, 6, 12].map(n => `<option value="${n}"${+cfg.ps.autoH === n || (!cfg.ps.autoH && n === 6) ? ' selected' : ''}>${n} velas después</option>`).join('')}</select>`;
-  let h = `<h4>Buscador automático <span><button id="psAutoGo"${PS.busy ? ' disabled' : ''}>Buscar patrones buenos</button></span></h4>
-    <p class="cfFew"><b>¿Para qué sirve?</b> Para que la app busque sola si hay algún patrón de velas que funcione de verdad en esta temporalidad, sin engañarte. Prueba cientos de patrones de 1, 2 y 3 velas (según su tamaño, sus mechas y de dónde venía el precio). <b>Aprende</b> con el 60 % más antiguo del historial y <b>comprueba</b> con el 40 % más reciente, que no ha mirado. Como probar tantos hace que alguno salga bueno por suerte, solo deja pasar los que destacan muchísimo. Usa las monedas de «Dónde buscar».</p>
-    <div class="cfRow"><label>Qué buscar <select id="psAutoMode"><option value="todo"${giro ? '' : ' selected'}>Cualquier patrón</option><option value="giro"${giro ? ' selected' : ''}>Giros con EMAs</option></select></label><label>Mirar ${sel}</label></div>
-    ${giro ? `<p class="cfFew"><b>Giros con EMAs:</b> solo mira las velas cuando el precio está <b>estirado</b>, es decir, lejos de la EMA 20 (más de 1 o de 2 veces lo que suele moverse, ATR), y separa si está por encima o por debajo de la EMA 200. Un acierto es que el precio <b>gire</b>: que suba si estaba estirado abajo y que baje si estaba estirado arriba. También prueba «solo estar estirado» con cualquier vela, para saber si las velas añaden algo o el giro viene solo de estar lejos de la EMA.</p>` : ''}`;
-  if (!A) return h + (B ? psaCmp(A, B, giro) : '');
-  const d = t => fmtDay.format(new Date(t*1000)) + ' ' + new Date(t*1000).getFullYear();
-  h += A.good.length
-    ? `<p class="psBig"><b class="up">${A.nGood === 1 ? 'Aguanta 1 patrón' : 'Aguantan ' + A.nGood + ' patrones'}</b> en ${esc(A.tf)} (mirando ${A.H} velas después). Pasaron el filtro estricto al aprender y siguieron funcionando en la parte nueva, después de comisiones.${A.nGood > 15 ? ' Abajo salen los 15 más fuertes.' : ''} Aun así, úsalo con cuidado: el futuro puede cambiar.</p>`
-    : `<p class="psBig"><b>Ningún ${giro ? 'giro' : 'patrón'} aguanta</b> en ${esc(A.tf)} mirando ${A.H} velas después. Se probaron ${numES(A.m, 0)} patrones; ${A.passTr ? `${A.passTr} pasaron el filtro al aprender pero no aguantaron en la parte nueva` : 'ninguno pasó siquiera el filtro estricto al aprender'}. Es lo normal en monedas tan líquidas: no hay un patrón de velas fiable que se pueda usar solo.</p>`;
-  const row = x => `<tr class="${x.ok ? 'good' : ''}"><td>${esc(x.name)}${x.now ? ' <b class="psNow">AHORA</b>' : ''}</td><td class="${x.dir > 0 ? 'up' : 'dn'}">${A.giro ? 'gira' : x.dir > 0 ? 'sube' : 'baja'}</td><td>${f(x.trM)}<br><small>${x.trN} casos</small></td><td>${f(x.teM)}<br><small>${x.teN} casos${x.vsCtx != null ? `<br>${x.vsCtx > 0 ? '+' : '−'}${numES(Math.abs(x.vsCtx), 2)} % frente a solo estirado` : ''}</small></td><td>${x.ok ? '✅ aguanta' : x.passTr ? '❌ no aguanta' : '— no pasó el filtro'}</td></tr>`;
-  const head = `<tr><th>Patrón</th><th>Después</th><th>Al aprender</th><th>Al comprobar</th><th></th></tr>`;
-  if (A.good.length) h += `<table class="trTab psAuto">${head}${A.good.map(row).join('')}</table>`;
-  if (A.giro && A.ctxOnly && A.ctxOnly.length) h += `<p class="cfFew"><b>Solo estar estirado</b>, con cualquier vela (para comparar: si un patrón no supera esto, las velas no añaden nada). En giros, «sube» o «baja» es cuánto giró el precio a tu favor.</p><table class="trTab psAuto">${head}${A.ctxOnly.map(row).join('')}</table>`;
-  h += `<p class="cfFew">Los 10 que mejor salieron al aprender, y qué hicieron después en la parte nueva (así ves cómo se desinflan los que eran suerte). «Al aprender» y «Al comprobar» son lo que se movió el precio de media ${A.H} velas después.</p>
-    <table class="trTab psAuto">${head}${A.top.map(row).join('')}</table>${B ? psaCmp(A, B, giro) : ''}
-    <p class="cfFew">Aprender: ${d(A.from)} – ${d(A.cut)} · Comprobar: ${d(A.cut)} – ${d(A.to)} · ${A.coins} ${A.coins === 1 ? 'moneda' : 'monedas'} · filtro estricto: destacar ${numES(A.zc, 1)} veces su margen · comisiones ${numES(PSA_FEE, 2)} % · «AHORA» = sale en la última vela cerrada de tu gráfico · hecho el ${fmtTime.format(new Date(A.at))}.</p>`;
-  return h;
-}
-
-// --- en el gráfico: la zona marcada, los casos de esta moneda y el cono de lo que hicieron los parecidos ---
-function psDraw(ctx, W, H){
-  const s = PS.sel; if (!s || s.sym !== cfg.symbol || s.tf !== cfg.tf || !bars.length) return;
-  const sp = spacing(); if (!sp) return; const half = Math.max(2, sp.sp/2);
-  const xOf = t => l2x(t2l(t));
-  const band = (ta, tb, fill, stroke, txt) => {
-    const xa = xOf(ta) - half, xb = xOf(tb) + half; if (xa == null || xb == null || xb < 0 || xa > W) return;
-    ctx.fillStyle = fill; ctx.fillRect(xa, 0, xb - xa, H);
-    ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(Math.round(xa) + .5, .5, Math.round(xb - xa), H - 1); ctx.setLineDash([]);
-    if (txt) label(ctx, txt, (xa + xb)/2, H - 14, '#fff', stroke, 'center');
-  };
-  const r = PS.res;
-  if (r) r.picked.forEach((p, i) => { if (p.sym === s.sym && p.t >= bars[0].time) band(p.t0, p.t, 'rgba(240,185,11,.07)', 'rgba(240,185,11,.75)', `#${i + 1} · ${numES(p.c*100, 0)} %`); });
-  band(s.t0, s.t1, 'rgba(41,98,255,.10)', 'rgba(41,98,255,.9)', `Tu patrón · ${s.L} velas`);
-  if (r && r.fan.length > 1){                                      // cono: mediana y mitad central de los casos parecidos
-    const ref = s.B[s.L - 1].close, l1 = t2l(s.t1), X = k => l2x(l1 + k), Y = v => p2y(ref*(1 + v/100));
-    const pts = r.fan.map(f => ({x:X(f.k), m:Y(f.med), a:Y(f.hi), b:Y(f.lo)})); if (pts.some(p => p.x == null || p.m == null || p.a == null || p.b == null)) return;
-    ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(p.x, p.a) : ctx.moveTo(p.x, p.a)); for (let j = pts.length - 1; j >= 0; j--) ctx.lineTo(pts[j].x, pts[j].b); ctx.closePath();
-    ctx.fillStyle = 'rgba(41,98,255,.13)'; ctx.fill();
-    ctx.strokeStyle = '#2962FF'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(p.x, p.m) : ctx.moveTo(p.x, p.m)); ctx.stroke(); ctx.setLineDash([]);
-    const L = pts[pts.length - 1], f = r.fan[r.fan.length - 1];
-    label(ctx, `Parecidos: mediana ${psPct(f.med, 1)}`, L.x + 6, L.m, '#fff', 'rgba(41,98,255,.9)');
-  }
-}
-
-// --- panel ---
-function psMini(cv, B, nPat, opt = {}){
-  const c0 = opt.ctx || 0;
-  const dpr = devicePixelRatio || 1, w = cv.clientWidth || 150, h = cv.clientHeight || 54;
-  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
-  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-  if (!B.length) return;
-  let lo = Infinity, hi = -Infinity; for (const b of B){ lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); }
-  const total = opt.slots || B.length, step = w/total, bw = Math.max(1, step*0.65), y = v => 3 + (hi - v)/((hi - lo) || 1)*(h - 6);
-  ctx.fillStyle = 'rgba(41,98,255,.12)'; ctx.fillRect(c0*step, 0, nPat*step, h);
-  B.forEach((b, i) => {
-    const x = i*step + step/2, up = b.c >= b.o, col = up ? '#26a69a' : '#ef5350';
-    ctx.strokeStyle = i < c0 ? hexA(col, .35) : i < c0 + nPat ? col : hexA(col, .55); ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, y(b.h)); ctx.lineTo(Math.round(x) + .5, y(b.l)); ctx.stroke();
-    const yt = y(Math.max(b.o, b.c)), yb = y(Math.min(b.o, b.c)); ctx.fillRect(x - bw/2, yt, bw, Math.max(1, yb - yt));
-  });
-  if (c0 + nPat < total){ const xe = (c0 + nPat)*step + .5; ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(xe, 0); ctx.lineTo(xe, h); ctx.stroke(); ctx.setLineDash([]); }
-}
-function psFanDraw(cv, r){
-  const dpr = devicePixelRatio || 1, w = cv.clientWidth || 380, h = cv.clientHeight || 150;
-  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
-  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-  const Hm = PS_H[PS_H.length - 1], paths = r.picked.map(p => p.path).filter(p => p.length > 1);
-  if (!paths.length) return;
-  let lo = 0, hi = 0; for (const p of paths) for (const v of p){ lo = Math.min(lo, v); hi = Math.max(hi, v); }
-  const padL = 34, x = k => padL + k/Hm*(w - padL - 8), y = v => 8 + (hi - v)/((hi - lo) || 1)*(h - 26);
-  ctx.font = '10px Inter, system-ui, sans-serif'; ctx.fillStyle = '#787B86'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
-  for (const v of [hi, 0, lo]){ ctx.fillText(psPct(v, 1), padL - 4, y(v)); }
-  ctx.strokeStyle = 'rgba(120,123,134,.5)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padL, y(0)); ctx.lineTo(w - 8, y(0)); ctx.stroke(); ctx.setLineDash([]);
-  for (const p of paths){ const up = p[p.length - 1] >= 0; ctx.strokeStyle = up ? 'rgba(38,166,154,.28)' : 'rgba(239,83,80,.28)'; ctx.lineWidth = 1; ctx.beginPath(); p.forEach((v, k) => k ? ctx.lineTo(x(k), y(v)) : ctx.moveTo(x(k), y(v))); ctx.stroke(); }
-  if (r.fan.length > 1){
-    ctx.beginPath(); r.fan.forEach((f, j) => j ? ctx.lineTo(x(f.k), y(f.hi)) : ctx.moveTo(x(f.k), y(f.hi))); for (let j = r.fan.length - 1; j >= 0; j--) ctx.lineTo(x(r.fan[j].k), y(r.fan[j].lo)); ctx.closePath();
-    ctx.fillStyle = 'rgba(41,98,255,.18)'; ctx.fill();
-    ctx.strokeStyle = '#2962FF'; ctx.lineWidth = 2; ctx.beginPath(); r.fan.forEach((f, j) => j ? ctx.lineTo(x(f.k), y(f.med)) : ctx.moveTo(x(f.k), y(f.med))); ctx.stroke();
-  }
-  ctx.textAlign = 'center'; ctx.fillStyle = '#787B86'; for (const k of [0, ...PS_H]) ctx.fillText(k ? '+' + k : 'fin', x(k), h - 8);
-}
-function psConclusion(r, tf){
-  const Hm = PS_H[PS_H.length - 1], s = r.st[Hm] || r.st[PS_H[0]];
-  if (!r.picked.length) return `<p class="psBig">No hay casos con un parecido de ${cfg.ps.min} % o más. Baja el «Parecido mínimo» o marca menos velas.</p>`;
-  const sMed = psQ(r.picked.map(p => p.c), .5), warn = sMed < 0.4 ? `<p class="psWarn">⚠ Los casos se parecen poco (parecido típico ${numES(sMed*100, 0)} %). Con tantas velas es normal: un patrón largo casi nunca se repite. Prueba a marcar menos velas o menos velas de antes.</p>` : '';
-  if (!s || !s.n) return `<p class="psBig">Los casos son demasiado recientes: aún no se sabe qué pasó después.</p>`;
-  const what = {sube:'<b class="up">después suele subir más que una vela cualquiera</b> (fuera del margen de error).',
-    baja:'<b class="dn">después suele bajar más que una vela cualquiera</b> (fuera del margen de error).',
-    ruido:'<b>no se distingue del azar</b>: después hace lo mismo que una vela cualquiera.',
-    pocas:'<b>hay pocos casos</b>: todavía puede ser casualidad.'}[s.verdict];
-  return `<p class="psBig">En los <b>${s.n}</b> casos más parecidos, ${Hm} velas después (${durTxt(Hm*tfSeconds(tf))}) el precio subió <b>${s.up} veces de ${s.n}</b> (${numES(s.upPct, 0)} %), con una media de <b class="${s.m >= 0 ? 'up' : 'dn'}">${psPct(s.m)}</b>. Una vela cualquiera sube el ${numES(s.bup, 0)} % de las veces (media ${psPct(s.bm)}). Así que este patrón ${what}</p>` + warn;
-}
-function psRender(){
-  if (!$('ps') || !$('ps').classList.contains('open')) return;
-  const s = PS.sel, r = PS.res, C = cfg.ps;
-  const sel = (id, v, opts) => `<select id="${id}">${opts.map(([k, t]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
-  const nOthers = psSyms().length - (s && psSyms().includes(s.sym) ? 1 : 0);
-  let h = `<p class="cfH0"><b>¿Para qué sirve?</b> Para saber si un dibujo de velas que estás viendo ya pasó antes y qué hizo el precio después. Marcas las velas en el gráfico y la app busca en años de historial las más parecidas (en esta moneda y, si quieres, en otras ${nOthers} monedas grandes), te las enseña y te dice cuántas veces subió o bajó después. También te dice si eso es mejor que una vela cualquiera, para que no te fíes de un patrón que es solo ruido.</p>
-    <ol class="psHow"><li>Pulsa <b>Marcar velas</b> (o la herramienta <b>Buscar patrón</b> de la barra de dibujo, o <b>Alt + P</b>).</li><li>Haz clic en la primera vela del patrón y luego en la última.</li><li>Aquí verás los casos parecidos y qué pasó después. En el gráfico sale un cono azul con lo que hicieron.</li></ol>
-    <div class="cfRow"><button id="psMark">Marcar velas</button><span>o</span><button id="psLast">Usar las últimas</button>${sel('psLastN', C.last, [3, 4, 5, 6, 8, 10, 12, 15, 20].map(n => [n, n + ' velas']))}</div>
-    <div class="cfRow"><label>Dónde buscar ${sel('psWhere', C.where, [['esta', 'Solo en esta moneda'], ['todas', `Esta y ${nOthers} monedas grandes`]])}</label></div>
-    <div class="cfRow"><label>Casos ${sel('psK', C.k, [[20, '20'], [30, '30'], [50, '50']])}</label><label>Parecido mínimo ${sel('psMin', C.min, [[0, 'Ninguno (los más parecidos)'], [30, '30 %'], [40, '40 %'], [50, '50 %'], [60, '60 %']])}</label></div>
-    <div class="cfRow"><label>Velas de antes ${sel('psCtxN', C.ctx, [[0, 'No mirar'], [5, '5 velas'], [10, '10 velas'], [20, '20 velas']])}</label></div>
-    <p class="cfFew">El parecido compara vela a vela el cuerpo, las mechas, el tamaño (según lo que se suele mover esa moneda) y el volumen, y también el camino de las velas de antes (de dónde venía el precio). 100 % es idéntico; 0 % es tan distinto como un trozo cualquiera.</p>`;
-  if (s){
-    h += `<h4>Tu patrón <span><button id="psAgain"${PS.busy ? ' disabled' : ''} title="Vuelve a leer las velas marcadas y busca otra vez">Buscar otra vez</button> <button id="psClr">Quitar</button></span></h4>
-      <div class="psSel"><canvas id="psSelCv"></canvas><div><b>${esc(s.sym)} · ${esc(s.tf)}</b> · ${s.L} velas<br><small>${psDate(s.t0)} → ${psDate(s.t1)}</small>${s.live ? '<br><small class="psWarn">⚠ La última vela aún no ha cerrado: el patrón puede cambiar. Pulsa «Buscar otra vez» cuando cierre.</small>' : ''}</div></div>`;
-  } else h += `<p class="cfFew">Todavía no has marcado ningún patrón.</p>`;
-  if (PS.busy) h += `<p class="psMsg">⏳ ${esc(PS.msg || 'Buscando…')}</p>`;
-  if (r && s){
-    const tf = s.tf, cur = r.series.find(x => x.cur);
-    h += `<h4>Qué pasó después</h4>` + psConclusion(r, tf);
-    h += `<canvas id="psFan" class="psFan" aria-label="Lo que hizo el precio en cada caso parecido"></canvas>
-      <p class="cfFew">Cada línea fina es un caso (verde si acabó arriba, roja si abajo). La gruesa azul es la mediana y la zona azul, la mitad central de los casos. «fin» es el cierre de la última vela del patrón.</p>`;
-    h += `<table class="trTab psTab"><tr><th>Velas después</th><th>Subió</th><th>Media</th><th>Mediana</th><th>Cualquier vela</th></tr>` +
-      PS_H.map(k => { const x = r.st[k]; if (!x || !x.n) return `<tr><td>${k}</td><td colspan="4">—</td></tr>`;
-        return `<tr><td>${k} <small>(${durTxt(k*tfSeconds(tf))})</small></td><td>${x.up} de ${x.n} <small>(${numES(x.upPct, 0)} %)</small></td><td class="${x.m >= 0 ? 'up' : 'dn'}">${psPct(x.m)} <small>± ${numES(x.err, 2)}</small></td><td>${psPct(x.med)}</td><td><small>${numES(x.bup, 0)} % suben · ${psPct(x.bm)}</small></td></tr>`; }).join('') + `</table>`;
-    if (r.upMed != null) h += `<p class="cfFew">En las ${PS_H[PS_H.length - 1]} velas siguientes, lo normal (mediana) fue llegar a subir hasta ${psPct(r.upMed, 1)} y a bajar hasta ${psPct(r.dnMed, 1)} desde el cierre del patrón.</p>`;
-    h += `<h4>Los casos (${r.picked.length})</h4><p class="cfFew">Ordenados de más a menos parecido. ${cur && cur.loaded ? 'En esta moneda se busca solo en las velas que tiene cargado el gráfico. ' : ''}Clic en un caso para verlo en el gráfico.</p><div class="psList">` +
-      r.picked.map((p, i) => { const v = p.r[PS_H[PS_H.length - 1]];
-        return `<button class="psCase" data-psi="${i}" title="Ver en el gráfico"><canvas data-psc="${i}"></canvas><span><b>#${i + 1} ${esc(p.sym.replace(/USDT$/, ''))}</b> · parecido ${numES(p.c*100, 0)} %<br><small>${psDate(p.t)}</small><br>${PS_H.map(k => `<i class="${p.r[k] == null ? '' : p.r[k] >= 0 ? 'up' : 'dn'}">+${k}: ${psPct(p.r[k], 1)}</i>`).join(' ')}</span></button>`; }).join('') + `</div>`;
-    h += `<p class="cfFew">Buscado en ${r.series.length} ${r.series.length === 1 ? 'moneda' : 'monedas'} (${numES(r.series.reduce((a, x) => a + x.n, 0), 0)} velas de ${esc(tf)})${cfg.ps.min ? '; ' + numES(r.cands, 0) + ' trozos pasaron el ' + cfg.ps.min + ' % de parecido' : ''}. Si varias monedas tienen el parecido en la misma fecha, solo cuenta el mejor (se mueven juntas y contarlas varias veces engañaría). Úsalo como ayuda para leer el gráfico, no como señal de entrada.</p>`;
-  }
-  h += psTruthHtml() + psaHtml();
-  $('psBody').innerHTML = h;
-  if (s){ const cv = $('psSelCv'); if (cv) psMini(cv, (s.ctx || []).concat(s.B.map(b => ({o:b.open, h:b.high, l:b.low, c:b.close}))), s.L, {ctx:(s.ctx || []).length}); }
-  if (r && s){
-    const f = $('psFan'); if (f) psFanDraw(f, r);
-    const slots = s.Cn + s.L + PS_H[PS_H.length - 1];
-    $('psBody').querySelectorAll('canvas[data-psc]').forEach(cv => { const p = r.picked[+cv.dataset.psc]; psMini(cv, p.bars, s.L, {slots, ctx:s.Cn}); });
-  }
-}
-// ver un caso en el gráfico (en otra moneda, la abre)
-async function psGoto(p){
-  const tfS = tfSeconds(cfg.tf), go = async () => {
-    if (!bars.length) return;
-    if (p.t0 < bars[0].time){ const need = Math.ceil((bars[0].time - p.t0)/tfS) + 150; await loadHistoryTo(Math.min(30000, bars.length + need)); }
-    if (p.t0 < bars[0].time){ toast('No llega tan atrás', 'El gráfico no tiene velas de ' + psDate(p.t0) + ' en este mercado.', 'info', 6000); return; }
-    const a = t2l(p.t0), b = t2l(p.t), span = Math.max(60, (b - a)*6);
-    chart.timeScale().setVisibleLogicalRange({from:a - span*0.45, to:b + span*0.55}); drawLayer.update();
-  };
-  if (p.sym === cfg.symbol){ go(); return; }
-  if (cfg.market === 'yahoo'){ cfg.market = 'futures'; $('market').value = 'futures'; }
-  cfg.symbol = p.sym; $('symbol').value = p.sym; store.save(cfg); load();
-  toast('Abierto ' + p.sym.replace(/USDT$/, ''), 'Caso del ' + psDate(p.t) + '. Tu patrón sigue guardado: vuelve a ' + PS.sel.sym + ' para verlo.', 'info', 6000);
-  const key = cfg.market + ':' + p.sym + ':' + cfg.tf;
-  for (let k = 0; k < 40; k++){ await sleepMs(250); if (barsKey === key && bars.length){ go(); return; } }
-}
-function openPs(open){
-  if (open) closeSides('ps');
-  $('ps').classList.toggle('open', open); $('psBtn').setAttribute('aria-expanded', open);
-  if (open) psRender();
-}
-$('psBtn').addEventListener('click', () => openPs(!$('ps').classList.contains('open')));
-$('psX').addEventListener('click', () => openPs(false));
-$('psBody').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'psMark'){ setTool('pattern'); toast('Marca tu patrón', 'Clic en la primera vela y luego en la última.', 'info', 4000); }
-  else if (b.id === 'psLast') psLast();
-  else if (b.id === 'psAgain') psRefresh();
-  else if (b.id === 'psClr') psClear();
-  else if (b.id === 'psTruthGo') psTruth();
-  else if (b.id === 'psAutoGo') psaRun();
-  else if (b.dataset.psi != null && PS.res){ const p = PS.res.picked[+b.dataset.psi]; if (p) psGoto(p); }
-});
-$('psBody').addEventListener('change', e => {
-  const id = e.target.id, v = e.target.value;
-  if (id === 'psCtxN'){ cfg.ps.ctx = +v; store.save(cfg); if (PS.sel && !PS.busy && PS.sel.sym === cfg.symbol && PS.sel.tf === cfg.tf){ if (psTake(PS.sel.t0, PS.sel.t1)) psRun(); } else psRender(); return; }
-  if (id === 'psAutoH'){ cfg.ps.autoH = +v; store.save(cfg); return; }
-  if (id === 'psAutoMode'){ cfg.ps.autoMode = v; store.save(cfg); psRender(); return; }
-  if (id === 'psLastN') cfg.ps.last = +v; else if (id === 'psWhere') cfg.ps.where = v; else if (id === 'psK') cfg.ps.k = +v; else if (id === 'psMin') cfg.ps.min = +v; else return;
-  store.save(cfg);
-  if (id !== 'psLastN' && PS.sel && !PS.busy) psRun(); else psRender();
-});
-addEventListener('keydown', e => { if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'p' && !isTyping(e)){ e.preventDefault(); setTool('pattern'); } });
-Graficos.ps = {state:PS, take:psTake, run:psRun, truth:psTruth, auto:psaRun, code:psaCode, vec:psVec, prep:psPrep, dist:psDist, scan:psScan, last:psLast, open:openPs};
 Graficos.rec = {walls:() => recWalls(REC.gen), cur:() => REC.cur, syms:() => scanSyms()};
 Graficos.da = {scr:pt => scr(pt), coords:d => cdOpen(d), open:daOpen, select:id => { selId = id; syncDtb(); drawLayer.update(); }, closeTick:() => checkDrawCloseAlerts(), geom:drawAlertGeom, get closeKey(){ return drawCloseKey; }, set closeKey(v){ drawCloseKey = v; }};
 Graficos.wc = {cdl:wlCdl, quotes:wlQuotes, paint:sym => wlCdlPaint(sym)};
@@ -18094,13 +16693,6 @@ fitShow();
 })();
 $('drawBtn').addEventListener('click', () => { const on = !document.documentElement.classList.contains('ux-draw'); document.documentElement.classList.toggle('ux-draw', on); $('drawBtn').setAttribute('aria-pressed', on); });
 Graficos.full = {set:setFull, fit:fitChart, get on(){ return FULL.on; }};
-
-// Diciembre de 2026: se archivan las señales de Confluencias y el escáner (no dieron ventaja). Una sola vez: se apagan sus avisos,
-// su resumen sobre el gráfico y el indicador de puntuación. Si el usuario los vuelve a encender después, se respeta.
-if (!cfg.cf.arch1){
-  cfg.cf.on = false; cfg.cf.hud = false; if (cfg.cf.scan) cfg.cf.scan.on = false;
-  cfg.inds = cfg.inds.filter(i => i.id !== 'confl'); cfg.cf.arch1 = true; store.save(cfg);
-}
 
 // ---------- Ajustes > Puerta para Claude ----------
 async function doorUi(st){
