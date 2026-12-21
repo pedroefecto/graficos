@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.103.0">
+<meta name="graficos-version" content="1.104.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -572,6 +572,9 @@ body:has(#wl.open) #toasts{right:250px}
 #legend .ilegs{display:flex;flex-wrap:wrap;column-gap:12px}
 .ileg{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:5px;padding:1px 4px;min-height:24px}
 .ileg .in{color:var(--ink);cursor:pointer}
+#volCfg{position:fixed;z-index:70;width:290px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:13px}
+#volCfg[hidden]{display:none}#volCfg h4{margin:0 0 6px;font-size:14px}#volCfg .note{margin:0 0 8px;font-size:11.5px;color:var(--muted)}
+#volCfg .vcR{display:flex;align-items:center;gap:6px;margin:6px 0}#volCfg .num{width:52px}#volCfg .vcB{display:flex;justify-content:flex-end;margin-top:8px}#volCfg .vcB button{height:28px;padding:0 12px;cursor:pointer}
 .ileg.hid .in{color:var(--dim);text-decoration:line-through}
 .ileg .ib{display:none;gap:2px}
 .ileg.hov .ib,.ileg:focus-within .ib{display:inline-flex}
@@ -1793,9 +1796,13 @@ El botón de las dos velitas (a la derecha de las temporalidades) abre:
 
 **¿Para qué sirve?** Ver cuánto se negoció en cada vela: un movimiento con volumen alto es más fiable. El volumen va en **su propio panel**, justo debajo de las velas, con su escala: así no lo tapan el mapa de calor del libro, las zonas ni las velas.
 
-- **Ajustes → Gráfico → Volumen** lo enciende o lo apaga.
-- **Ajustes → Gráfico → Volumen en su propio panel**: apágalo para verlo como antes, en la parte baja del gráfico, debajo de las velas.
-- Si quieres además su media, añade el indicador **Volumen con media**.
+Se maneja igual que el RSI o una EMA, desde el propio gráfico: pasa el ratón por **«Volumen»** (arriba a la izquierda de su panel) y salen tres botones:
+
+- **👁** lo oculta o lo vuelve a enseñar.
+- **Ajustes** (la ruedita): **En su propio panel** (apágalo para verlo como antes, en la parte baja del gráfico) y **Línea de la media** de las velas que digas (20 al principio), para ver de un vistazo si el volumen de ahora es alto o bajo.
+- **✕** lo quita. Sale un aviso con **Deshacer**. Para volver a ponerlo: **Indicadores → Volumen (barras)**, o Ajustes → Gráfico → Volumen.
+
+También sale en **Indicadores → En el gráfico**, con los mismos botones.
 
 ### Moverte por el gráfico
 
@@ -4047,7 +4054,7 @@ const PRO_FIRST_RUN = !localStorage.getItem('graficos.cfg');
 let PRO_TF_REMOTE = false;
 const cfg = store.load();
 // 1.100.0: el indicador «Confluencias (puntuación)» ya no existe
-if (Array.isArray(cfg.inds)) cfg.inds = cfg.inds.filter(i => i && i.id !== 'confl');
+if (Array.isArray(cfg.inds)) cfg.inds = cfg.inds.filter(i => i && i.id !== 'confl' && i.id !== 'volbars');
 // Ajustes SMC de versiones anteriores → equivalentes nuevos (sin cambiar lo que ya se veía)
 if (cfg.smc && cfg.smc.sens === undefined){
   const o = cfg.smc, L = +o.len || 5;
@@ -4897,6 +4904,8 @@ const IND_DEFS = [
    inputs:[inLen('len', 'Periodo', 20)], plots:[{k:'cmf', name:'CMF', color:'#43a047'}], levels:[{v:0, dim:true}], fmt:{type:'price', precision:3, minMove:0.001},
    calc:(B, p) => { const mfv = B.map(b => b.high === b.low ? 0 : ((b.close - b.low) - (b.high - b.close))/(b.high - b.low)*b.volume);
      const a = TA.sum(mfv, p.len), v = TA.sum(B.map(b => b.volume), p.len); return {cmf: a.map((x, i) => x == null || !v[i] ? null : x/v[i])}; }},
+  // «Volumen (barras)» no es un indicador más: enciende el volumen del gráfico (cfg.vol). Ver addInd.
+  {id:'volbars', name:'Volumen (barras)', cat:'volu', pane:'new', short:() => 'Volumen', inputs:[], plots:[], calc:() => ({})},
   {id:'volma', name:'Volumen con media', cat:'volu', pane:'new', short:p => `Vol ${p.len}`,
    inputs:[inLen('len', 'Periodo media', 20)],
    plots:[{k:'v', name:'Volumen', color:'#26a69a', type:'hist', colorFn:(v, prev, i, B) => B[i].close >= B[i].open ? 'rgba(38,166,154,.6)' : 'rgba(239,83,80,.6)'},
@@ -4941,6 +4950,7 @@ const IND_DEFS = [
 // Palabras clave (también en inglés, como en TradingView) para el buscador
 // Para qué sirve cada indicador (se ve en la biblioteca y en sus ajustes)
 const IND_ABOUT = {
+  volbars:'Las barras de volumen de siempre: cuánto se negoció en cada vela. Van en su propio panel debajo de las velas; con su rueda de ajustes puedes ponerle una media o llevarlo a la parte baja del gráfico.',
   direccion:'Te dice hacia dónde va el mercado y cuándo entrar mejor. Dirección: la tendencia de una temporalidad superior a la del gráfico (en 1m–5m mira la de 1h, en 15m–30m la de 4h, en 1h–4h la diaria y en diario la semanal), con las mismas 7 reglas del panel «Tendencia BTC» (impulso de 20, 60 y 120 velas, rupturas de 20 y 55 velas y cruces de EMA 20/100 y 50/200) y solo con velas ya cerradas. Sale en un cartel abajo: alcista, bajista o sin tendencia, cuántas reglas la apoyan y desde cuándo. Entrada: espera a que el precio retroceda en contra de esa tendencia en la temporalidad del gráfico (RSI 14 por encima de 60 si la tendencia es bajista, o por debajo de 40 si es alcista) y marca una flecha con una «E» (entrada) al cerrar la vela. En el estudio (2023–2026, confirmado con datos de sept. 2025 en adelante) entrar en el retroceso acertó la dirección un 53–56 % de las veces, frente a un 48–50 % entrando en cualquier vela, en todas las temporalidades. Pero el recorrido medio que queda es muy distinto: en 5m–15m es tan pequeño (≈0,01–0,04 %) que no cubre la comisión; con gráfico de 1h y dirección diaria sí deja algo (≈+0,2 % a 24 h). Si quieres la combinación que mejor salió, elige «Siempre dirección diaria y entrada en 1h». Úsalo para elegir el lado y el momento, con stop siempre, no como señal automática.',
   zonas:'Dibuja en el gráfico los precios que el mercado suele mirar y cuántos motivos coinciden en cada uno: precios con más volumen en las últimas 24 h, operaciones grandes de la última hora (si tienes el order flow en marcha), máximos y mínimos de 1h de los últimos 3 días, máximos o mínimos iguales (liquidez), máximo y mínimo de ayer y de la semana, números redondos y tus propias líneas del panel Niveles y zonas del Bookmap. Gris = 1 factor, azul = 2, naranja gruesa = 3 o más; dorada = una tuya. Importante: en el estudio con todas las operaciones de BTC de 4 meses, ninguna de estas zonas rebotó ni rompió más que un precio al azar, ni con varias confluencias ni con volumen alto al tocarla. Así que es un mapa para leer el gráfico y decidir tú, no una señal. Se actualiza cada 5 minutos.',
   patrones:'Marca en el gráfico los patrones de velas que mejor han salido en un estudio con 20 monedas de Binance Futuros (2023–2026, en 1h, 4h y diario): nube oscura y hombre colgado (bajistas), pauta penetrante (alcista) y harami alcista y bajista. Ni estos llegan a ser fiables de verdad (ninguno se distingue del azar con seguridad): son los menos malos. Se quitaron martillo, martillo invertido, estrella fugaz, las dos envolventes, las estrellas de la mañana y de la tarde, 3 soldados, 3 cuervos, doji e inside bar porque salían igual o peor que una vela cualquiera, y algunos incluso al revés de lo que anuncian. NR7 (gris) no indica dirección: avisa de calma, porque después de un NR7 la vela siguiente suele moverse menos de lo normal; no esperes una ruptura justo ahí. Los que se están formando salen transparentes con «…». Al pasar el ratón ves qué hizo el precio después de ese patrón en esta moneda y temporalidad. Úsalo como ayuda para leer el gráfico, no como señal de entrada.',
@@ -5128,6 +5138,7 @@ function rebuildIndSeries(){
   for (let i = chart.panes().length - 1; i > 0; i--){ try{ chart.removePane(i); }catch(e){} }
   let pane = 0;
   if (volPaneWanted()){ volToPane(true); if (VOLP.on) pane = 1; }
+  if (VOLMA.s){ try{ chart.removeSeries(VOLMA.s); }catch(e){} VOLMA.s = null; }
   for (const inst of cfg.inds){
     const def = IND[inst.id]; if (!def) continue;
     const pi = def.pane === 'overlay' ? 0 : ++pane;
@@ -5149,6 +5160,7 @@ function rebuildIndSeries(){
     indRt.set(inst.uid, rt);
   }
   sizePanes(pane);
+  try{ volMaSync(); }catch(e){}
   buildPaneLegends();
   if (typeof scrMountAll === 'function' && cfg.scripts && cfg.scripts.length) scrMountAll();
 }
@@ -5236,9 +5248,20 @@ function indLegendHtml(inst, idx){
        + `<span class="ib"><button data-act="eye" title="${inst.hidden ? 'Mostrar' : 'Ocultar'}" aria-label="${inst.hidden ? 'Mostrar' : 'Ocultar'}">${eyeSvg}</button>`
        + `<button data-act="cfg" title="Ajustes" aria-label="Ajustes">${gearSvg}</button><button data-act="del" title="Quitar" aria-label="Quitar">${xSvg}</button></span></span>`;
 }
+// 1.104.0: el volumen tiene su fila en la leyenda, con 👁, ajustes y ✕, como el RSI
+function volLegendHtml(idx){
+  if (!cfg.vol) return '';
+  const b = idx != null && bars[idx] ? bars[idx] : bars[bars.length - 1], hid = !!cfg.volHide;
+  const v = b && b.volume != null && !hid ? `<span style="color:${b.close >= b.open ? 'var(--up)' : 'var(--down)'}">${fmtVol(b.volume)}</span>` : '';
+  const ma = cfg.volMa && !hid && VOLMA.vals ? VOLMA.vals[idx != null && bars[idx] ? idx : bars.length - 1] : null;
+  return `<span class="ileg${hid ? ' hid' : ''}" data-vol="1"><span class="in" data-act="cfg">Volumen${cfg.volMa ? ' · media ' + (+cfg.volMaLen || 20) : ''}</span> ${v}${ma != null ? ` <span style="color:#2962ff">${fmtVol(ma)}</span>` : ''}`
+    + `<span class="ib"><button data-act="eye" title="${hid ? 'Mostrar' : 'Ocultar'}" aria-label="${hid ? 'Mostrar el volumen' : 'Ocultar el volumen'}">${eyeSvg}</button>`
+    + `<button data-act="cfg" title="Ajustes del volumen" aria-label="Ajustes del volumen">${gearSvg}</button><button data-act="del" title="Quitar el volumen" aria-label="Quitar el volumen">${xSvg}</button></span></span>`;
+}
 let paneLegendEls = [];
 function buildPaneLegends(){
   paneLegendEls.forEach(e => e.remove()); paneLegendEls = [];
+  if (VOLP.on){ const el = document.createElement('div'); el.className = 'plegend'; el.dataset.pane = 1; el.dataset.vol = 1; $('wrap').append(el); paneLegendEls.push(el); }
   for (const inst of cfg.inds){
     const rt = indRt.get(inst.uid); if (!rt || rt.pane === 0) continue;
     const el = document.createElement('div'); el.className = 'plegend'; el.dataset.pane = rt.pane; el.dataset.uid = inst.uid;
@@ -5258,8 +5281,8 @@ function placePaneLegends(){
 function updateIndLegends(idx){
   const over = cfg.inds.filter(i => IND[i.id] && IND[i.id].pane === 'overlay').map(i => indLegendHtml(i, idx)).join('');
   const box = $('legend').querySelector('.ilegs');
-  if (box) patchHTML(box, over + (typeof scrLegendsOver === 'function' ? scrLegendsOver(idx) : ''));
-  for (const el of paneLegendEls){ if (el.dataset.sid) continue; const inst = cfg.inds.find(i => i.uid === el.dataset.uid); patchHTML(el, inst ? indLegendHtml(inst, idx) : ''); }
+  if (box) patchHTML(box, over + (typeof scrLegendsOver === 'function' ? scrLegendsOver(idx) : '') + (VOLP.on ? '' : volLegendHtml(idx)));
+  for (const el of paneLegendEls){ if (el.dataset.vol){ patchHTML(el, volLegendHtml(idx)); continue; } if (el.dataset.sid) continue; const inst = cfg.inds.find(i => i.uid === el.dataset.uid); patchHTML(el, inst ? indLegendHtml(inst, idx) : ''); }
   if (typeof scrLegends === 'function') scrLegends(idx);
   if (typeof markSelLegend === 'function' && selInd) markSelLegend();
   placePaneLegends();
@@ -5294,6 +5317,7 @@ function onLegendClick(e){
   if (typeof scrLegendClick === 'function' && scrLegendClick(e)) return;
   const b = e.target.closest('[data-act]'), row = e.target.closest('.ileg'); if (!b || !row) return;
   e.stopPropagation();
+  if (row.dataset.vol){ volAct(b.dataset.act, b); return; }
   const inst = cfg.inds.find(i => i.uid === row.dataset.uid); if (!inst) return;
   if (b.dataset.act === 'cfg') openIndSettings(inst.uid);
   if (b.dataset.act === 'eye') setIndHidden(inst, !inst.hidden);
@@ -5302,6 +5326,42 @@ function onLegendClick(e){
 $('legend').addEventListener('click', onLegendClick);
 $('wrap').addEventListener('click', e => { if (e.target.closest('.plegend')) onLegendClick(e); });
 
+// --- volumen: ocultar, quitar, ajustes y media ---
+const VOLMA = {s:null, vals:null};
+function volMaSync(){
+  const want = !!(cfg.vol && cfg.volMa && !cfg.volHide);
+  if (!want){ if (VOLMA.s){ try{ chart.removeSeries(VOLMA.s); }catch(e){} VOLMA.s = null; } VOLMA.vals = null; return; }
+  const pane = VOLP.on ? 1 : 0;
+  if (VOLMA.s && VOLMA.pane !== pane){ try{ chart.removeSeries(VOLMA.s); }catch(e){} VOLMA.s = null; }
+  if (!VOLMA.s){ VOLMA.s = chart.addSeries(LW.LineSeries, {color:'#2962ff', lineWidth:1, priceScaleId:VOLP.on ? 'right' : 'vol', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, priceFormat:{type:'volume'}}, pane); VOLMA.pane = pane; }
+  const n = Math.max(2, Math.min(200, +cfg.volMaLen || 20)); VOLMA.vals = TA.sma(bars.map(b => b.volume || 0), n);
+  VOLMA.s.setData(bars.map((b, i) => VOLMA.vals[i] != null ? {time:b.time, value:VOLMA.vals[i]} : {time:b.time}));
+}
+function volSet(ch){ Object.assign(cfg, ch); store.save(cfg); if ($('volOn')) $('volOn').checked = !!cfg.vol; if ($('volPaneOn')) $('volPaneOn').checked = !!cfg.volPane; if (bars.length) renderAll(); else rebuildIndSeries(); updateLegend(null); }
+function volAct(act, btn){
+  if (act === 'eye') volSet({volHide:!cfg.volHide});
+  if (act === 'del'){ volSet({vol:false}); toastUndo('Volumen quitado', 'Para volver a ponerlo: Indicadores → «Volumen», o Ajustes → Gráfico → Volumen.', () => volSet({vol:true}), 8000); }
+  if (act === 'cfg') volCfgOpen(btn);
+}
+function volCfgOpen(anchor){
+  let m = $('volCfg');
+  if (!m){ m = document.createElement('div'); m.id = 'volCfg'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Ajustes del volumen'); document.body.append(m);
+    document.addEventListener('pointerdown', e => { if (!m.hidden && !m.contains(e.target) && !e.target.closest('[data-vol]')) m.hidden = true; }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape') m.hidden = true; });
+    m.addEventListener('change', e => { const t = e.target;
+      if (t.id === 'vcPane') volSet({volPane:t.checked}); if (t.id === 'vcMa') volSet({volMa:t.checked});
+      if (t.id === 'vcLen'){ const v = Math.max(2, Math.min(200, Math.round(+t.value) || 20)); t.value = v; volSet({volMaLen:v}); } });
+    m.addEventListener('click', e => { if (e.target.id === 'vcOk') m.hidden = true; }); }
+  m.innerHTML = `<h4>Volumen</h4><p class="note">¿Para qué sirve? Cuánto se negoció en cada vela: un movimiento con volumen alto es más fiable. Con la media ves de un vistazo si el volumen de ahora es alto o bajo.</p>
+    <label class="vcR"><input type="checkbox" id="vcPane"${cfg.volPane ? ' checked' : ''}> En su propio panel (debajo de las velas)</label>
+    <label class="vcR"><input type="checkbox" id="vcMa"${cfg.volMa ? ' checked' : ''}> Línea de la media de <input type="number" id="vcLen" min="2" max="200" value="${+cfg.volMaLen || 20}" class="num"> velas</label>
+    <div class="vcB"><button id="vcOk" class="pri">Listo</button></div>`;
+  m.hidden = false;
+  const r = (anchor || $('legend')).getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left)) + 'px';
+  m.style.top = Math.max(8, Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6)) + 'px';
+}
+
 // --- acciones ---
 let lastAdd = {id:null, t:0};
 const IND_MA = new Set(['sma', 'ema', 'wma', 'hma', 'vwma']);
@@ -5309,6 +5369,7 @@ const MA_LENS = [20, 50, 100, 200, 9, 10, 21, 30, 34, 55, 89, 144];
 // ¿Quedaría idéntico a otro indicador del gráfico?
 const indDup = (inst, p) => cfg.inds.some(i => i !== inst && i.id === inst.id && JSON.stringify(indInputs(IND[i.id], i)) === JSON.stringify(indInputs(IND[inst.id], {p})));
 function addInd(id){
+  if (id === 'volbars'){ volSet({vol:true, volHide:false}); return {uid:'__vol', id:'volbars', p:{}}; }
   if (BUY_INDS.has(id)) setTimeout(() => buyEnsure(), 50);
   if (id === 'liqs') setTimeout(() => { if (window.LQX) LQX.ensure(); }, 50);
   const def = IND[id]; if (!def) return;
@@ -5399,7 +5460,10 @@ function renderIndLibrary(){
     $('indList').innerHTML = list.length ? list.map(row).join('') : '<div class="empty">Ningún indicador coincide.</div>';
     const favs = (cfg.indFavs || []).map(id => IND[id]).filter(Boolean);
     $('indFav').innerHTML = favs.length ? favs.map(row).join('') : '<div class="empty">Pulsa la estrella de un indicador para tenerlo aquí.</div>';
-    $('indOn').innerHTML = cfg.inds.length ? cfg.inds.map(i => { const d = IND[i.id]; if (!d) return '';
+    const volRow = cfg.vol ? `<div class="ion${cfg.volHide ? ' hid' : ''}" data-uid="__vol"><span>Volumen</span>`
+        + `<button data-act="eye" title="${cfg.volHide ? 'Mostrar' : 'Ocultar'}" aria-label="${cfg.volHide ? 'Mostrar' : 'Ocultar'}">${eyeSvg}</button>`
+        + `<button data-act="cfg" title="Ajustes" aria-label="Ajustes">${gearSvg}</button><button data-act="del" title="Quitar" aria-label="Quitar">${xSvg}</button></div>` : '';
+    $('indOn').innerHTML = (cfg.inds.length || cfg.vol) ? volRow + cfg.inds.map(i => { const d = IND[i.id]; if (!d) return '';
       return `<div class="ion${i.hidden ? ' hid' : ''}" data-uid="${i.uid}"><span>${esc(d.short(indInputs(d, i)))}</span>`
         + `<button data-act="eye" title="${i.hidden ? 'Mostrar' : 'Ocultar'}" aria-label="${i.hidden ? 'Mostrar' : 'Ocultar'}">${eyeSvg}</button>`
         + `<button data-act="cfg" title="Ajustes" aria-label="Ajustes">${gearSvg}</button><button data-act="del" title="Quitar" aria-label="Quitar">${xSvg}</button></div>`; }).join('')
@@ -5448,6 +5512,7 @@ function renderIndLibrary(){
   };
   $('indOn').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'), r = e.target.closest('[data-uid]'); if (!b || !r) return;
+    if (r.dataset.uid === '__vol'){ volAct(b.dataset.act, b); draw(); return; }
     const inst = cfg.inds.find(i => i.uid === r.dataset.uid); if (!inst) return;
     if (b.dataset.act === 'cfg') openIndSettings(inst.uid);
     if (b.dataset.act === 'eye'){ setIndHidden(inst, !inst.hidden); draw(); }
@@ -7939,7 +8004,11 @@ let feed = null, loadId = 0, loadingMore = false, noMoreHistory = false, loadRet
 let pricePrec = 2;
 
 let volUpC = 'rgba(38,166,154,.45)', volDnC = 'rgba(239,83,80,.45)';
-const volColor = b => b.close >= b.open ? volUpC : volDnC;
+const VOLC = {k:'', up:'', dn:''};
+// en su propio panel el volumen no tapa nada, así que va con colores más vivos
+const volColor = b => { if (!(typeof VOLP !== 'undefined' && VOLP.on)) return b.close >= b.open ? volUpC : volDnC;
+  if (VOLC.k !== volUpC + volDnC){ VOLC.k = volUpC + volDnC; VOLC.up = volUpC.replace(/[\d.]+\)$/, '.75)'); VOLC.dn = volDnC.replace(/[\d.]+\)$/, '.75)'); }
+  return b.close >= b.open ? VOLC.up : VOLC.dn; };
 
 function precisionFor(bs){
   // decimales a partir de los precios recibidos
@@ -7988,8 +8057,10 @@ function renderAll(){
   candles.setData((cfg.ctype === 'ha' ? haAll(bars) : bars).map(candlePt));
   if (auxSeries) auxSeries.setData(bars.map(auxPoint));
   if (volPaneWanted() !== VOLP.on){ rebuildIndSeries(); }
+  try{ volume.applyOptions({visible:!cfg.volHide}); }catch(e){}
   volume.setData(cfg.vol ? bars.map(b => ({time:b.time, value:b.volume, color:volColor(b)})) : []);
   renderInds();
+  try{ volMaSync(); }catch(e){}
   recomputeOverlays();
   updateHeader(); updateLegend(null);
   if (cfg.scripts && cfg.scripts.length) scrRunAll();
@@ -8274,7 +8345,7 @@ function updateLegend(param){
         + `<span><b>m</b><span class="${cls}">${fmt(b.low)}</span></span>`
         + `<span><b>C</b><span class="${cls}">${fmt(b.close)}</span></span>`
         + `<span class="${cls}">${pct>=0?'+':''}${pct.toFixed(2)}%</span>`
-        + (cfg.vol && b.volume != null ? `<span><b>Vol</b>${fmtVol(b.volume)}</span>` : '')
+
         + `</div>`;
   // la leyenda no se rehace entera en cada tick: así no se pierde el ratón ni el clic en sus botones
   let head = $('legend').querySelector('.lhead');
