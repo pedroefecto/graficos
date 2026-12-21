@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
+<meta name="graficos-version" content="1.99.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -958,6 +959,11 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
 #bm{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #toasts{top:calc(56px + env(safe-area-inset-top,0px))}
 #cmdDlg{padding-top:max(12vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#symDlg{padding-top:max(7vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#kbDlg{padding-top:max(7vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#vigGuide{padding-top:max(5vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#pineDlg{padding-top:max(5vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#scfgDlg{padding-top:max(10vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#daDlg{padding-top:max(10vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#mkDlg{padding-top:max(3vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(3vh,calc(env(safe-area-inset-bottom,0px) + 8px))}#wcDlg{padding-top:max(12px,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#welDlg{padding-top:max(12px,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#lqmDlg{padding-top:max(8vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#indDlg{padding-top:max(8vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#guiaDlg{padding-top:max(3vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(3vh,calc(env(safe-area-inset-bottom,0px) + 8px))}
+#updBar{position:fixed;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:95;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 20px);padding:8px 8px 8px 14px;border-radius:12px;background:#1e2530;border:1px solid var(--accent,#f0b90b);box-shadow:0 10px 30px rgba(0,0,0,.5);color:var(--ink);font-size:14px}
+#updBar[hidden]{display:none}
+#updBar span{flex:1;min-width:0;line-height:1.3}
+#updBar .upd-go{height:36px;padding:0 14px;border-radius:8px;border:0;background:var(--accent,#f0b90b);color:#111;font-weight:600;cursor:pointer;flex:none}
+#updBar .upd-x{height:36px;width:36px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--dim);cursor:pointer;flex:none}
 </style>
 </head>
 <body>
@@ -1633,6 +1639,7 @@ Se abre con **F1**, con el botón **Guía** (el libro, abajo en la barra derecha
 **¿Para qué sirve?** Para mirar tus gráficos desde el móvil, con la misma app abierta en Safari.
 
 - **Ponerla como app en la pantalla de inicio:** en Safari toca **Compartir** (el cuadrado con la flecha) → **Añadir a pantalla de inicio** → **Añadir**. **¿Para qué sirve?** Para abrir Gráficos con un toque, como una app más: con su icono de velas, a pantalla completa (sin la barra de Safari) y sin destello blanco al abrir. La barra de arriba, el Bookmap, los menús y las ventanas dejan sitio a la isla de la cámara y a la barra de abajo del iPhone, también en horizontal. Si ya la tenías añadida, bórrala de la pantalla de inicio y vuelve a añadirla para que coja el icono nuevo.
+- **Aviso de versión nueva:** cuando publico una mejora, la web lo nota sola (al abrirla, al volver a ella y cada 15 minutos) y abajo sale **«Versión nueva» → Actualizar**. **¿Para qué sirve?** Para que el iPhone no se quede con una versión vieja guardada. Tocas **Actualizar** y se abre la nueva al momento, sin cerrar nada. Con la ✕ lo dejas para luego. La versión que tienes sale abajo del todo en Ajustes. En el PC no hace falta: la app se actualiza sola.
 - Al tocar un cuadro de texto (par, precio de una alerta, buscadores) la pantalla **ya no se acerca sola**: escribes y sigues viendo todo igual.
 - Al abrir Indicadores, el Manual, el editor de scripts o los ajustes de un indicador, **el teclado no sale solo**: sale cuando tocas el cuadro donde quieres escribir. Así ves el panel entero desde el principio.
 - El buscador de pares y la paleta de búsqueda sí abren el teclado, porque ahí lo normal es escribir.
@@ -4106,6 +4113,41 @@ if (!APP && WEB_ONLY_PC){
 }
 if (APP) document.documentElement.classList.add('app');
 { const v = document.getElementById('aboutVer'); if (v && APP && APP.version) v.textContent = 'v' + APP.version + ' '; }
+/* Web (iPhone): avisa cuando hay una versión nueva publicada. La versión va en <meta name="graficos-version">,
+   que solo existe en la web. Se mira al abrir, al volver a la app y cada 15 min; si cambió, sale un aviso con «Actualizar». */
+const WEB_VER = !APP && window.top === window ? (document.querySelector('meta[name="graficos-version"]') || {}).content || '' : '';
+if (WEB_VER){
+  { const v = document.getElementById('aboutVer'); if (v) v.textContent = 'v' + WEB_VER + ' '; }
+  const verNum = x => String(x).split('.').map(n => +n || 0).reduce((a, n) => a * 1000 + n, 0);
+  let lastCheck = 0, shown = '';
+  const showUpd = nv => {
+    if (shown === nv) return; shown = nv;
+    let bar = document.getElementById('updBar');
+    if (!bar){
+      bar = document.createElement('div'); bar.id = 'updBar'; bar.setAttribute('role', 'status');
+      bar.innerHTML = '<span></span><button type="button" class="upd-go">Actualizar</button><button type="button" class="upd-x" aria-label="Ahora no">✕</button>';
+      bar.querySelector('.upd-go').onclick = () => { bar.querySelector('.upd-go').textContent = 'Actualizando…'; location.reload(); };
+      bar.querySelector('.upd-x').onclick = () => { bar.hidden = true; };
+      document.body.appendChild(bar);
+    }
+    bar.querySelector('span').textContent = `Versión nueva: ${nv}`;
+    bar.hidden = false;
+  };
+  const checkUpd = async force => {
+    if (!navigator.onLine || (!force && Date.now() - lastCheck < 60000)) return;
+    lastCheck = Date.now();
+    try{
+      // cache:'reload' baja la página de nuevo y deja guardada la nueva, así «Actualizar» abre ya la versión nueva
+      const r = await fetch(location.pathname, { cache: 'reload' });
+      if (!r.ok) return;
+      const m = (await r.text()).match(/<meta name="graficos-version" content="([^"]+)"/);
+      if (m && verNum(m[1]) > verNum(WEB_VER)) showUpd(m[1]);
+    }catch(e){}
+  };
+  window.addEventListener('load', () => setTimeout(() => checkUpd(true), 4000));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpd(); });
+  setInterval(() => { if (document.visibilityState === 'visible') checkUpd(true); }, 15 * 60000);
+}
 const layoutGet = () => { try{ return JSON.parse(localStorage.getItem('graficos.layout') || 'null'); }catch(e){ return null; } };
 const layoutSet = L => { try{ localStorage.setItem('graficos.layout', JSON.stringify(L)); }catch(e){} };
 const paneGet = i => { try{ return JSON.parse(localStorage.getItem('graficos.pane.' + i) || 'null'); }catch(e){ return null; } };
