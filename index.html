@@ -7,9 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gráficos">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
-<style>@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
+<style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -950,8 +952,12 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
 .mkt>div{padding:7px 10px}.mkt span{font-size:12px}.mkt b{font-size:14px}
 #wl.cdl .wrow{grid-template-columns:64px minmax(0,1fr);height:52px}#wl.cdl .whead.whC{grid-template-columns:64px minmax(0,1fr)}
 /* los menús de Captura y Tipo de gráfico se abren fijos bajo la barra (antes quedaban cortados fuera de la pantalla) */
-#snapMenu,#ctMenu{position:fixed;top:46px;right:6px;max-height:calc(100vh - 60px);overflow-y:auto}#snapMenu button,#ctMenu button{min-height:40px;font-size:14px}
+#snapMenu,#ctMenu{position:fixed;top:calc(46px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));max-height:calc(100vh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto}#snapMenu button,#ctMenu button{min-height:40px;font-size:14px}
 }
+/* iPhone como app (pantalla de inicio): lo que va «fijo» a pantalla completa respeta la isla de la cámara y la barra de abajo. En el PC estos márgenes valen 0. */
+#bm{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#toasts{top:calc(56px + env(safe-area-inset-top,0px))}
+#cmdDlg{padding-top:max(12vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#symDlg{padding-top:max(7vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#kbDlg{padding-top:max(7vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#vigGuide{padding-top:max(5vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#pineDlg{padding-top:max(5vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#scfgDlg{padding-top:max(10vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#daDlg{padding-top:max(10vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#mkDlg{padding-top:max(3vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(3vh,calc(env(safe-area-inset-bottom,0px) + 8px))}#wcDlg{padding-top:max(12px,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#welDlg{padding-top:max(12px,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#lqmDlg{padding-top:max(8vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#indDlg{padding-top:max(8vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px))}#guiaDlg{padding-top:max(3vh,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(3vh,calc(env(safe-area-inset-bottom,0px) + 8px))}
 </style>
 </head>
 <body>
@@ -1626,6 +1632,7 @@ Se abre con **F1**, con el botón **Guía** (el libro, abajo en la barra derecha
 
 **¿Para qué sirve?** Para mirar tus gráficos desde el móvil, con la misma app abierta en Safari.
 
+- **Ponerla como app en la pantalla de inicio:** en Safari toca **Compartir** (el cuadrado con la flecha) → **Añadir a pantalla de inicio** → **Añadir**. **¿Para qué sirve?** Para abrir Gráficos con un toque, como una app más: con su icono de velas, a pantalla completa (sin la barra de Safari) y sin destello blanco al abrir. La barra de arriba, el Bookmap, los menús y las ventanas dejan sitio a la isla de la cámara y a la barra de abajo del iPhone, también en horizontal. Si ya la tenías añadida, bórrala de la pantalla de inicio y vuelve a añadirla para que coja el icono nuevo.
 - Al tocar un cuadro de texto (par, precio de una alerta, buscadores) la pantalla **ya no se acerca sola**: escribes y sigues viendo todo igual.
 - Al abrir Indicadores, el Manual, el editor de scripts o los ajustes de un indicador, **el teclado no sale solo**: sale cuando tocas el cuadro donde quieres escribir. Así ves el panel entero desde el principio.
 - El buscador de pares y la paleta de búsqueda sí abren el teclado, porque ahí lo normal es escribir.
