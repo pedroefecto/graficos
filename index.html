@@ -1583,7 +1583,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
 <script type="text/plain" id="guiaMd">
 # Manual de usuario de Gráficos
 
-Dec 10, 2026 · @pedro · versión de la app 1.94.0
+Dec 10, 2026 · @pedro · versión de la app 1.95.0
 
 ## 1. Primeros pasos
 
@@ -1634,6 +1634,7 @@ Se abre con **F1**, con el botón **Guía** (el libro, abajo en la barra derecha
 - **Barra de arriba:** en el móvil se ve siempre lo importante, en este orden: ☰, el par, la **temporalidad** (toca «15m» y elige otra en la lista) y el **precio** con su cambio en 24 h. El resto (dibujar, pantalla completa, captura, mercado, tipo de gráfico, actualizar) está a la derecha: desliza la barra con el dedo para verlo.
 - Los menús de **Captura** y **Tipo de gráfico** se abren justo debajo de la barra.
 - **Paneles desde abajo:** en el móvil cada panel (Seguimiento, Alertas, Ajustes, Resumen y avisos…) sube desde abajo, ocupa todo el ancho y deja ver el gráfico arriba. El título con **Cerrar** se queda fijo arriba aunque bajes por el panel. Seguimiento tiene filas más grandes y una × en cada par para quitarlo.
+- **Menos etiquetas SMC:** en el móvil solo se pintan las más recientes: las 4 últimas rupturas (BOS/CHoCH), los 2 últimos barridos y hasta 2 OB y 2 FVG por lado. Así las etiquetas no tapan las velas. Tus ajustes no cambian, y en el PC se sigue viendo todo como lo tengas.
 - **Resumen plegado:** en el móvil la tabla «Resumen» sale plegada (solo su título, abajo a la izquierda) para no tapar las velas ni el RSI. Pulsa ▸ para verla y ▾ para plegarla. Lo que elijas en el móvil se recuerda aparte del PC.
 
 ## 2. Moverse por la app
@@ -5768,9 +5769,12 @@ function pushPrevItems(items){
   if (cfg.smc.prevD && tfSeconds(cfg.tf) < 86400) add(prevData.d, 'PDH', 'PDL', '#90a4ae');
   if (cfg.smc.prevW && tfSeconds(cfg.tf) < 604800) add(prevData.w, 'PWH', 'PWL', '#ffca28');
 }
+matchMedia('(max-width:600px)').addEventListener('change', () => { try{ recomputeOverlays(); }catch(e){} });
 function recomputeOverlays(){
   const B = bars.length && !bars[bars.length-1].closed ? bars.slice(0, -1) : bars;
-  const o = cfg.smc, max = Math.max(1, +o.obMax || +o.max || 5), items = [];
+  /* En el móvil (pantalla estrecha) se pintan solo las zonas y rupturas más recientes, para que las etiquetas no tapen las velas */
+  const MOB = matchMedia('(max-width:600px)').matches, lim = (n, m) => MOB ? Math.min(n, m) : n;
+  const o = cfg.smc, max = lim(Math.max(1, +o.obMax || +o.max || 5), 2), items = [];
   const wantLiq = o.liqEq || o.liqSweep || alertCfg.sweep;
   const r = (o.struct || o.ob || o.fvg || o.internal || o.pd || o.strongWeak || wantLiq || smcAlertsOn()) ? (smcLast = smcEngine(B, smcOpts())) : null;
   const liq = r && wantLiq ? (liqLast = liquidityEngine(B, r.swings, +o.liqTol || 0.1)) : null;
@@ -5784,7 +5788,7 @@ function recomputeOverlays(){
       for (const z of done) items.push({kind:'seg', i1:z.i1, i2:z.end, price:z.price, color:COL.oldL, dash:[2,3], label:`${dir === 1 ? 'BSL' : 'SSL'} ${z.how}`, labelAt:'end', below: dir === -1});
       for (const z of act) items.push({kind:'seg', i1:z.i1, i2:null, price:z.price, color:col, dash:[6,3], width:1.5, label:name, labelAt:'end', below: dir === -1});
     }
-    if (o.liqSweep) for (const w of liq.sweeps.slice(-6)){
+    if (o.liqSweep) for (const w of liq.sweeps.slice(-lim(6, 2))){
       const col = w.dir === 1 ? COL.bsl : COL.ssl;
       items.push({kind:'seg', i1:w.i1, i2:w.i, price:w.price, color:col, dash:[1,3], label:'Barrido', labelAt:'end', below: w.dir === -1});
     }
@@ -5800,13 +5804,13 @@ function recomputeOverlays(){
     if (o.fvg){
       const atr = +o.fvgMin > 0 ? TA.atr(B, 14) : null;
       const big = z => !atr || atr[z.created] == null || (z.top - z.bot) >= +o.fvgMin * atr[z.created];
-      for (const dir of [1, -1]) for (const z of pick(r.fvgs.filter(big), dir, Math.max(1, +o.fvgMax || 5), fvgKeepOld)){
+      for (const dir of [1, -1]) for (const z of pick(r.fvgs.filter(big), dir, lim(Math.max(1, +o.fvgMax || 5), 2), fvgKeepOld)){
         const act = z.end === null, col = dir === 1 ? o.fvgUp : o.fvgDn;
         items.push({kind:'rect', i1:z.i1, i2:z.end, top:z.top, bot:z.bot, fill: act ? hexA(col, .14) : COL.old,
           label: act ? 'FVG' : '', labelColor: col});
       }
     }
-    if (o.ob) for (const dir of [1, -1]) for (const z of pick(r.obs, dir, Math.max(1, +o.obMax || 5), obKeepOld)){
+    if (o.ob) for (const dir of [1, -1]) for (const z of pick(r.obs, dir, lim(Math.max(1, +o.obMax || 5), 2), obKeepOld)){
       const act = z.end === null, col = dir === 1 ? o.obUp : o.obDn;
       items.push({kind:'rect', i1:z.i1, i2:z.end, top:z.top, bot:z.bot,
         fill: act ? hexA(col, .16) : COL.old, stroke: act ? hexA(col, .55) : COL.oldL,
@@ -5816,13 +5820,13 @@ function recomputeOverlays(){
     if (o.internal){
       const ri = smcEngine(B, {...smcOpts(), len: Math.max(2, Math.round((+o.len || 5) / 2))});
       const major = new Set(r.breaks.map(b => b.i2 + ':' + b.dir));
-      for (const b of ri.breaks.filter(b => !major.has(b.i2 + ':' + b.dir)).slice(-10)){
+      for (const b of ri.breaks.filter(b => !major.has(b.i2 + ':' + b.dir)).slice(-lim(10, 3))){
         const c = hexA(b.dir === 1 ? o.colUp : o.colDn, .6);
         items.push({kind:'seg', i1:b.i1, i2:b.i2, price:b.price, color:c, dash:[2,3], width:1,
           label: o.structLbl ? (b.type === 'CHoCH' ? 'i·CHoCH' : 'i·BOS') : '', below: b.dir === -1});
       }
     }
-    if (o.struct) for (const b of r.breaks.slice(-Math.max(12, (+o.obMax || 5) * 3))){
+    if (o.struct) for (const b of r.breaks.slice(-lim(Math.max(12, (+o.obMax || 5) * 3), 4))){
       const c = b.dir === 1 ? o.colUp : o.colDn;
       items.push({kind:'seg', i1:b.i1, i2:b.i2, price:b.price, color:c, dash: b.type === 'BOS' ? [4,3] : [], width: b.type === 'CHoCH' ? 1.5 : 1,
         label: o.structLbl ? b.type : '', below: b.dir === -1});
