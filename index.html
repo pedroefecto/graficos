@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.105.0">
+<meta name="graficos-version" content="1.106.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1671,7 +1671,7 @@ Se abre con **F1**, con **Más → Guía de uso** (los tres puntos, abajo en la 
 - Los menús de **Captura** y **Tipo de gráfico** se abren justo debajo de la barra.
 - **Paneles desde abajo:** en el móvil cada panel (Seguimiento, Alertas, Ajustes, Resumen y avisos…) sube desde abajo, ocupa todo el ancho y deja ver el gráfico arriba. El título con **Cerrar** se queda fijo arriba aunque bajes por el panel. Seguimiento tiene filas más grandes y una × en cada par para quitarlo.
 - **Menos etiquetas SMC:** en el móvil solo se pintan las más recientes: las 4 últimas rupturas (BOS/CHoCH), los 2 últimos barridos y hasta 2 OB y 2 FVG por lado. Así las etiquetas no tapan las velas. Tus ajustes no cambian, y en el PC se sigue viendo todo como lo tengas.
-- **Bitunix en el iPhone:** Bitunix no deja leer su historial de velas desde una página web, así que la web lo pide a través de **tu intermediario gratis de Cloudflare** (`graficos-bitunix.pedroefecto.workers.dev`). **¿Para qué sirve?** Para ver en el móvil exactamente las mismas velas que usa Bitunix para tus órdenes. El intermediario solo reenvía velas y precios públicos: no usa claves, no ve tu cuenta y no puede operar. El plan gratis de Cloudflare da 100.000 peticiones al día, que sobran. Si algún día falla, la web avisa y basta con recargar. La vela en directo llega de Bitunix sin pasar por el intermediario.
+- **Bitunix en el iPhone:** Bitunix no deja leer su historial de velas desde una página web, así que la web lo pide a través de **tu intermediario gratis de Cloudflare** (`graficos-bitunix.pedroefecto.workers.dev`). **¿Para qué sirve?** Para ver en el móvil exactamente las mismas velas que usa Bitunix para tus órdenes. El intermediario solo reenvía velas y precios públicos: no usa claves, no ve tu cuenta y no puede operar. El plan gratis de Cloudflare da 100.000 peticiones al día, que sobran. Si algún día falla, la web avisa y basta con recargar. La vela en directo llega de Bitunix sin pasar por el intermediario. El historial (unas 1.000 velas) se pide en 5 trozos a la vez, así que el gráfico sale en lo que tarda una sola petición.
 - **Lo que solo funciona en el PC:** en la web, **Bolsa y forex** sale como «(solo en el PC)» y no se puede elegir, porque Yahoo no deja leer datos desde una página web. Si lo tenías elegido, la web te enseña Binance Futuros y te lo avisa. Tampoco salen en la web la **cuenta Bitunix**, el **Grabador de order flow** ni **Datos para estudios**, porque guardan o leen cosas de tu ordenador.
 - **Alertas en el móvil:** Safari no deja que una web avise con la página cerrada. Para recibir avisos en el iPhone, usa el aviso por **Telegram**, que lo manda la app del PC (ver Alertas).
 - **Resumen plegado:** en el móvil la tabla «Resumen» sale plegada (solo su título, abajo a la izquierda) para no tapar las velas ni el RSI. Pulsa ▸ para verla y ▾ para plegarla. Lo que elijas en el móvil se recuerda aparte del PC.
@@ -4418,16 +4418,20 @@ class BitunixFeed {
   // Velas cerradas anteriores a endTime (ms, exclusivo), en orden ascendente
   async history(endTime){
     if (!BITUNIX.restTf.has(this.tf)) throw new Error(`Bitunix no ofrece histórico en ${this.tf}`);
-    let end = endTime || null, out = [];
-    for (let page = 0; page < (endTime ? 3 : 5); page++){
-      const params = {symbol:this.symbol, interval:this.tf, limit:200, type:'LAST_PRICE'};
-      if (end) params.endTime = end;
-      const data = await bitunixGet('/api/v1/futures/market/kline', params);
-      if (!Array.isArray(data) || !data.length) break;
-      const cs = data.map(k => ({time:Math.floor(+k.time/1000), open:+k.open, high:+k.high, low:+k.low, close:+k.close, volume:+k.baseVol, closed:true}));
-      out = cs.concat(out);
-      end = Math.min(...cs.map(c => c.time))*1000;
-      if (data.length < 200) break;
+    // Las páginas (200 velas cada una) se piden todas A LA VEZ, no una tras otra: así carga en el tiempo de una sola
+    // petición (antes 5 seguidas, que en el móvil a través del intermediario tardaban varios segundos).
+    // Cada página se solapa unas velas con la anterior para no dejar huecos; las repetidas se quitan abajo.
+    const tfMs = this.tfS*1000, pages = endTime ? 3 : 5, top = endTime || Math.floor(Date.now()/tfMs)*tfMs + tfMs;
+    const ask = k => { const params = {symbol:this.symbol, interval:this.tf, limit:200, type:'LAST_PRICE'};
+      if (endTime || k) params.endTime = top - k*190*tfMs;
+      return bitunixGet('/api/v1/futures/market/kline', params); };
+    const res = await Promise.allSettled([...Array(pages)].map((_, k) => ask(k)));
+    if (res[0].status === 'rejected') throw res[0].reason;
+    let out = [];
+    for (const r of res){
+      if (r.status !== 'fulfilled' || !Array.isArray(r.value) || !r.value.length) break;
+      out = out.concat(r.value.map(k => ({time:Math.floor(+k.time/1000), open:+k.open, high:+k.high, low:+k.low, close:+k.close, volume:+k.baseVol, closed:true})));
+      if (r.value.length < 200) break;          // ya no hay más historial
     }
     const m = new Map(); for (const c of out) m.set(c.time, c);
     const arr = [...m.values()].sort((a, b) => a.time - b.time);
@@ -11786,8 +11790,11 @@ function ofReset(){
 function ofEnsure(){
   const key = cfg.market + ':' + cfg.symbol;
   if (!ofWanted()){ if (OF.key) ofReset(); ofUI(); return; }
-  if (OF.key === key || !bars.length) return;
-  ofReset(); OF.key = key; OF.base = ofBaseFor(bars[bars.length - 1].close);
+  // «ligero»: solo lo pide el Resumen (Operación grande mira como mucho los últimos 5 min), así que basta bajar unos
+  // minutos de historial y no la hora entera (en BTC son decenas de peticiones y varios MB, lento en el móvil).
+  const lite = !(cfg.ctype === 'fp' || cfg.of.big || window.BM_ON || window.BM_REC);
+  if (OF.key === key && (lite || !OF.lite) || !bars.length) return;
+  ofReset(); OF.key = key; OF.lite = lite; OF.base = ofBaseFor(bars[bars.length - 1].close);
   ofConnect(OF.gen); ofBackfill(OF.gen); ofUI();
 }
 function ofAdd(id, T, p, q, sellerAggr){
@@ -11832,8 +11839,9 @@ async function ofFetch(params){
 // Historial: desde hace «back» minutos hasta la primera operación en directo
 async function ofBackfill(gen){
   OF.loading = true; OF.err = ''; ofUI();
-  const now = Date.now(), from = Math.floor((now - cfg.of.back*60000)/60000)*60000;
-  OF.fromMs = from; OF.total = cfg.of.back; OF.done = 0;
+  const back = OF.lite ? Math.min(6, cfg.of.back) : cfg.of.back;
+  const now = Date.now(), from = Math.floor((now - back*60000)/60000)*60000;
+  OF.fromMs = from; OF.total = back; OF.done = 0;
   try{
     let trades = await ofFetch({startTime:from, endTime:Math.min(now, from + 3600000 - 1)});
     let guard = 0;
