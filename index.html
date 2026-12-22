@@ -13241,7 +13241,7 @@ function cmdItems(){
   add('Paneles', 'Alertas', click('alBtn')); add('Paneles', 'Niveles de precio', click('lvBtn')); add('Paneles', 'Estrategias y estudios (Tendencia BTC, funding, grabador, datos)', click('cfBtn')); add('Paneles', 'Lista de seguimiento', click('wlBtn'));
   add('Paneles', 'Cuenta Bitunix', click('bxBtn')); add('Paneles', 'Ajustes', click('cfgBtn')); add('Paneles', 'Atajos de teclado', click('kbBtn'), {key:'?'}); add('Paneles', 'Copia de seguridad', click('bkBtn'));
   // Gráfico
-  add('Gráfico', 'Modo Bookmap (libro y operaciones en directo)', () => bmOpen(true), {key:'Alt + B', hint:'Mapa del libro en directo. Aquí se ven los muros, icebergs, spoofs y barridos', kw:BM_KW});
+  add('Gráfico', 'Modo Bookmap (libro y operaciones en directo)', () => bmOpen(true), {key:'Alt + B', hint:'Icebergs, spoofs, barridos y muros', kw:BM_KW});
   add('Gráfico', 'Avisos del Bookmap (iceberg, spoof, barrido y muro)', () => { if (!BM.on) bmOpen(true); if (BM.on) bmAlPanel(true); }, {hint:'Elige de cuáles te avisa con sonido, notificación y Telegram', kw:BM_KW});
   add('Gráfico', 'Restablecer visualización del gráfico', () => resetChartView(), {key:'Alt + R'});
   add('Gráfico', 'Captura del gráfico', click('snapBtn'), {key:'Alt + S'});
