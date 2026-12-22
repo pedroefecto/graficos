@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.106.0">
+<meta name="graficos-version" content="1.107.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1672,6 +1672,7 @@ Se abre con **F1**, con **Más → Guía de uso** (los tres puntos, abajo en la 
 - **Paneles desde abajo:** en el móvil cada panel (Seguimiento, Alertas, Ajustes, Resumen y avisos…) sube desde abajo, ocupa todo el ancho y deja ver el gráfico arriba. El título con **Cerrar** se queda fijo arriba aunque bajes por el panel. Seguimiento tiene filas más grandes y una × en cada par para quitarlo.
 - **Menos etiquetas SMC:** en el móvil solo se pintan las más recientes: las 4 últimas rupturas (BOS/CHoCH), los 2 últimos barridos y hasta 2 OB y 2 FVG por lado. Así las etiquetas no tapan las velas. Tus ajustes no cambian, y en el PC se sigue viendo todo como lo tengas.
 - **Bitunix en el iPhone:** Bitunix no deja leer su historial de velas desde una página web, así que la web lo pide a través de **tu intermediario gratis de Cloudflare** (`graficos-bitunix.pedroefecto.workers.dev`). **¿Para qué sirve?** Para ver en el móvil exactamente las mismas velas que usa Bitunix para tus órdenes. El intermediario solo reenvía velas y precios públicos: no usa claves, no ve tu cuenta y no puede operar. El plan gratis de Cloudflare da 100.000 peticiones al día, que sobran. Si algún día falla, la web avisa y basta con recargar. La vela en directo llega de Bitunix sin pasar por el intermediario. El historial (unas 1.000 velas) se pide en 5 trozos a la vez, así que el gráfico sale en lo que tarda una sola petición.
+- **Bookmap en el iPhone:** en la web el Bookmap **no graba en segundo plano** (en el PC sí). **¿Para qué sirve?** Para que la web abra rápido y gaste pocos datos: grabar obligaba a bajar una hora de operaciones y el libro cada vez que la abrías, y Safari para la grabación en cuanto sales. Al abrir el Bookmap empieza a llenarse desde ese momento. Si lo quieres igual, enciende **«Grabar siempre»** en los ajustes del Bookmap.
 - **Lo que solo funciona en el PC:** en la web, **Bolsa y forex** sale como «(solo en el PC)» y no se puede elegir, porque Yahoo no deja leer datos desde una página web. Si lo tenías elegido, la web te enseña Binance Futuros y te lo avisa. Tampoco salen en la web la **cuenta Bitunix**, el **Grabador de order flow** ni **Datos para estudios**, porque guardan o leen cosas de tu ordenador.
 - **Alertas en el móvil:** Safari no deja que una web avise con la página cerrada. Para recibir avisos en el iPhone, usa el aviso por **Telegram**, que lo manda la app del PC (ver Alertas).
 - **Resumen plegado:** en el móvil la tabla «Resumen» sale plegada (solo su título, abajo a la izquierda) para no tapar las velas ni el RSI. Pulsa ▸ para verla y ▾ para plegarla. Lo que elijas en el móvil se recuerda aparte del PC.
@@ -13637,7 +13638,9 @@ const BM_DAY = 24*3600*1000, BM_D5 = 5000, BM_D30 = 30000;
 const BM_C2_MS = 2000;   // capa gruesa: todo el libro (de 0 al doble del precio), una foto cada 2 s
 const bm$ = id => BM.el ? BM.el.querySelector('#' + id) : null;
 // ¿se graba el libro aunque la pantalla esté cerrada? (solo el primer gráfico, para no grabar varias veces)
-const bmRecWanted = () => cfg.bm.bg !== false && PANE <= 0 && !window.__CONTAINER && hmSupported() && !RP;
+// en la web (iPhone) no graba en segundo plano salvo que lo actives: Safari la para al salir y al abrir bajaba muchos datos
+const bmBgOn = () => APP ? cfg.bm.bg !== false : cfg.bm.bgWeb === true;   // en la web va aparte y empieza apagado
+const bmRecWanted = () => bmBgOn() && PANE <= 0 && !window.__CONTAINER && hmSupported() && !RP;
 const BM_KEEP_MS = 60*60*1000, BM_MAX_COLS = 7500;
 const BM_LAY = {cob:34, lad:124, tape:214, imb:34, cvd:76, time:22, margin:56};
 // Estrellas según lo que lleva puesto un muro: ★ 5 min o más, ★★ 10 min o más, ★★★ 30 min o más
@@ -14056,7 +14059,7 @@ function bmBuild(){
   bm$('bmAlClose').addEventListener('click', () => bmAlPanel(false));
   for (const cb of BM.el.querySelectorAll('#bmAl [data-al]')) cb.addEventListener('change', () => { cfg.bm.al[cb.dataset.al] = cb.checked; store.save(cfg); });
   bm$('bmMarks').addEventListener('change', e => { cfg.bm.marks = e.target.checked; S(); });
-  bm$('bmBg').addEventListener('change', e => { cfg.bm.bg = e.target.checked; store.save(cfg); bmRecSync(); });
+  bm$('bmBg').addEventListener('change', e => { cfg.bm[APP ? 'bg' : 'bgWeb'] = e.target.checked; store.save(cfg); bmRecSync(); });
   bm$('bmPop').addEventListener('click', () => BM.win ? bmDockClose() : bmPopout());
   bm$('bmFollow').addEventListener('click', () => bmFollow());
   bm$('bmHelpBtn').addEventListener('click', () => bmHelp(!BM.help));
@@ -14208,7 +14211,7 @@ function bmUIsync(){
   bm$('bmDet').checked = cfg.bm.det !== false; bm$('bmMulti').checked = cfg.bm.multi !== false; bm$('bmVp').checked = cfg.bm.vp !== false; bm$('bmAutoC').setAttribute('aria-pressed', !!cfg.bm.autoC);
   for (const cb of BM.el.querySelectorAll('#bmAl [data-al]')) cb.checked = !!cfg.bm.al[cb.dataset.al];
   for (const cb of BM.el.querySelectorAll('#bmSet [data-mk]')){ cb.checked = cfg.bm.mk[cb.dataset.mk] !== false; cb.disabled = cfg.bm.det === false; }
-  bm$('bmLab').value = cfg.bm.lab || 'big'; bm$('bmMarks').checked = cfg.bm.marks !== false; bm$('bmBg').checked = cfg.bm.bg !== false;
+  bm$('bmLab').value = cfg.bm.lab || 'big'; bm$('bmMarks').checked = cfg.bm.marks !== false; bm$('bmBg').checked = bmBgOn();
   bm$('bmPop').textContent = BM.win ? '⧉ Volver a la app' : '⧉ Ventana';
 }
 function bmRestartSampler(){ clearInterval(BM.sampT); BM.sampT = BM.on || window.BM_REC ? setInterval(bmSample, cfg.bm.slice) : 0; }
