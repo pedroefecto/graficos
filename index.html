@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.107.0">
+<meta name="graficos-version" content="1.108.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1684,10 +1684,12 @@ Lo más rápido para encontrar cualquier cosa es **Ctrl + K**: escribes lo que q
 ### Paleta de comandos (Ctrl + K)
 
 1. Pulsa **Ctrl + K** (o la lupa, arriba en la barra derecha).
-2. Escribe: «RSI», «ocultar FVG», «alertas», «order flow», «ETH», «tema claro»…
+2. Escribe: «RSI», «ocultar FVG», «alertas», «order flow», «iceberg», «ETH», «tema claro»…
 3. Muévete con ↑ ↓ y pulsa **Intro**. **Esc** cierra.
 
 Encuentra paneles, capas para encender o apagar (con su explicación), indicadores para añadir, secciones de Ajustes, espacios de trabajo, temas, pares de tu lista y tus scripts.
+
+Los **icebergs**, **spoofs**, **barridos** y **muros** no son indicadores sueltos: son marcas del Bookmap. Si escribes cualquiera de esas palabras te salen **Modo Bookmap** (para verlos) y **Avisos del Bookmap** (para elegir de cuáles te avisa).
 
 ### Barra derecha
 
@@ -13227,6 +13229,8 @@ const uxRgba = (hex, a) => { const h = hex.replace('#', ''), n = parseInt(h.leng
 }
 // ---------- Paleta de comandos (Ctrl + K) ----------
 const CMD = {items:[], sel:0, list:[]};
+// palabras con las que también se encuentra el Bookmap (kw: no se ven, solo sirven para buscar)
+const BM_KW = 'iceberg icebergs ice orden escondida oculta spoof spoofs spoofing farol barrido barridos sweep muro muros pared libro de ordenes order flow';
 function cmdItems(){
   const L = [], add = (cat, name, run, extra = {}) => L.push({cat, name, run, ...extra});
   const click = id => () => { const b = $(id); if (b) b.click(); };
@@ -13237,7 +13241,8 @@ function cmdItems(){
   add('Paneles', 'Alertas', click('alBtn')); add('Paneles', 'Niveles de precio', click('lvBtn')); add('Paneles', 'Estrategias y estudios (Tendencia BTC, funding, grabador, datos)', click('cfBtn')); add('Paneles', 'Lista de seguimiento', click('wlBtn'));
   add('Paneles', 'Cuenta Bitunix', click('bxBtn')); add('Paneles', 'Ajustes', click('cfgBtn')); add('Paneles', 'Atajos de teclado', click('kbBtn'), {key:'?'}); add('Paneles', 'Copia de seguridad', click('bkBtn'));
   // Gráfico
-  add('Gráfico', 'Modo Bookmap (libro y operaciones en directo)', () => bmOpen(true), {key:'Alt + B', hint:'Mapa de calor del libro con el tiempo en segundos, precio en directo y burbujas al instante'});
+  add('Gráfico', 'Modo Bookmap (libro y operaciones en directo)', () => bmOpen(true), {key:'Alt + B', hint:'Mapa del libro en directo. Aquí se ven los muros, icebergs, spoofs y barridos', kw:BM_KW});
+  add('Gráfico', 'Avisos del Bookmap (iceberg, spoof, barrido y muro)', () => { if (!BM.on) bmOpen(true); if (BM.on) bmAlPanel(true); }, {hint:'Elige de cuáles te avisa con sonido, notificación y Telegram', kw:BM_KW});
   add('Gráfico', 'Restablecer visualización del gráfico', () => resetChartView(), {key:'Alt + R'});
   add('Gráfico', 'Captura del gráfico', click('snapBtn'), {key:'Alt + S'});
   add('Gráfico', 'Repetición de mercado', click('rpBtn')); add('Gráfico', 'Diseño de varios gráficos', click('layBtn'));
@@ -13292,7 +13297,7 @@ function cmdOpen(){
 function cmdClose(){ $('cmdDlg').classList.remove('open'); }
 function cmdRender(){
   const words = uxNorm($('cmdQ').value).split(/\s+/).filter(Boolean);
-  let list = CMD.items.filter(it => { const h = uxNorm(it.cat + ' ' + it.name + ' ' + (it.hint || '')); return words.every(w => h.includes(w)); });
+  let list = CMD.items.filter(it => { const h = uxNorm(it.cat + ' ' + it.name + ' ' + (it.hint || '') + ' ' + (it.kw || '')); return words.every(w => h.includes(w)); });
   if (words.length) list.sort((a, b) => (uxNorm(b.name).startsWith(words[0]) - uxNorm(a.name).startsWith(words[0])));
   else list = list.filter(it => ['Paneles', 'Gráfico', 'Espacio de trabajo', 'Mostrar u ocultar'].includes(it.cat));
   CMD.list = list.slice(0, 60); CMD.sel = Math.min(CMD.sel, Math.max(0, CMD.list.length - 1));
