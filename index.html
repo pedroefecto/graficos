@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.115.0">
+<meta name="graficos-version" content="1.116.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -611,7 +611,7 @@ body:has(#wl.open) #toasts{right:250px}
 .ileg .ib{display:none;gap:2px}
 .ileg.hov .ib,.ileg:focus-within .ib{display:inline-flex}
 .ileg.hov{background:rgba(22,26,32,.92)}
-.ileg .ib button{width:24px;height:24px;padding:0;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:var(--dim);cursor:pointer}
+.ileg .ib button{flex:none;width:24px;height:24px;padding:0;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:var(--dim);cursor:pointer}
 .ileg .ib button:hover{color:var(--ink);background:rgba(255,255,255,.08)}
 .ileg .ib button[data-act="del"]:hover,.ileg .ib button[data-act="sdel"]:hover{color:var(--down);background:rgba(242,54,69,.14)}
 .ileg svg,.ion svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
@@ -710,7 +710,7 @@ kbd{display:inline-block;min-width:20px;padding:2px 6px;border:1px solid #3a414c
 #itb{position:absolute;z-index:7;display:flex;align-items:center;gap:2px;padding:3px 4px 3px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.45);font-size:12.5px;white-space:nowrap}
 #itb[hidden]{display:none}
 #itbName{color:var(--ink);font-weight:600;margin-right:6px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
-#itb button{width:28px;height:28px;display:grid;place-items:center;border:0;background:none;color:var(--dim);border-radius:6px;cursor:pointer}
+#itb button[hidden]{display:none!important}#itb button{width:28px;height:28px;display:grid;place-items:center;border:0;background:none;color:var(--dim);border-radius:6px;cursor:pointer}
 #itb button:hover{background:rgba(255,255,255,.08);color:var(--ink)}#itb button.del:hover{color:var(--down);background:rgba(242,54,69,.12)}
 #itb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .ileg.sel{background:rgba(41,98,255,.2);box-shadow:0 0 0 1px rgba(41,98,255,.6)}.ileg.sel .ib{display:inline-flex}
@@ -805,6 +805,13 @@ kbd{display:inline-block;min-width:20px;padding:2px 6px;border:1px solid #3a414c
 #indDlgBody>*{flex-shrink:0}            /* que nada se aplaste: la ventana se desplaza */
 #indDlgBody .iabout{margin:0;padding:8px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--dim);font-size:12px;line-height:1.5}
 #indDlgBody .iabout b{color:var(--ink)}
+.iaD summary{cursor:pointer;font-size:13px;color:var(--accent)}.iaD[open] summary{margin-bottom:8px}
+.iabout h5{margin:8px 0 2px;font-size:12px;font-weight:600;color:var(--ink)}.iabout h5:first-child{margin-top:0}.iabout p{margin:0}.iabout ul{margin:0;padding-left:16px}.iabout li{margin:2px 0}.iabout .iojo{margin-top:8px;padding-left:8px;border-left:2px solid #f0b90b}
+#indInfo{position:fixed;z-index:71;width:min(370px,calc(100vw - 16px));max-height:min(560px,calc(100vh - 16px));overflow:auto;padding:12px 14px;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:13px;line-height:1.5;color:var(--ink);outline:none}
+#indInfo[hidden]{display:none}#indInfo h5{margin:10px 0 2px;font-size:12.5px;font-weight:600;color:var(--ink)}#indInfo .iabout{color:var(--dim)}#indInfo .iojo b{color:var(--ink)}
+#indInfo .iiH{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}#indInfo h4{margin:0;font-size:14.5px}
+#indInfo .iiX{flex:none;width:28px;height:28px;padding:0;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--dim);cursor:pointer}#indInfo .iiX:hover{color:var(--ink);background:rgba(128,128,128,.18)}#indInfo .iiX svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+#indInfo .iiC{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--dim)}#indInfo .iiC span{display:inline-flex;align-items:center;gap:6px}#indInfo .iiC i{width:10px;height:10px;border-radius:3px}
 #indDlgBody h3{font-size:12px;color:var(--dim);font-weight:600;margin:6px 0 0}
 #indQ{width:100%;height:38px;font-size:14px}
 .icats{display:flex;flex-wrap:wrap;gap:6px}
@@ -983,6 +990,7 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #rbar{width:40px;gap:2px;padding:4px 0;overflow-y:auto;scrollbar-width:none}#rbar::-webkit-scrollbar{display:none}#rbar button{width:34px;height:34px;flex:none}
 #cfHud{display:none!important}
 #legend{left:6px;right:64px;font-size:10.5px;line-height:1.45}
+.ileg{flex-wrap:wrap;row-gap:0;max-width:100%;box-sizing:border-box}
 #vgBox{left:4px;bottom:28px;font-size:10px;padding:4px 5px;max-width:calc(100% - 8px)}#vgBox td,#vgBox th{padding:1px 3px}#vgBox td.vgN{max-width:96px}
 #dirBadge{left:auto;right:6px;bottom:auto;top:44px;transform:none;max-width:62%;font-size:10px;padding:4px 7px;text-align:left}
 }
@@ -1120,6 +1128,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     <button id="focusChip" hidden title="Salir del modo concentración (Alt + Z)">◉ Modo concentración · <u>Salir</u> <kbd>Alt Z</kbd></button>
     <div id="itb" hidden role="toolbar" aria-label="Indicador seleccionado"><span id="itbName"></span>
       <button data-ia="alert" title="Crear alerta: el precio cruza esta línea"><svg viewBox="0 0 20 20"><path d="M10 3a4.5 4.5 0 0 0-4.5 4.5v3L4 13h12l-1.5-2.5v-3A4.5 4.5 0 0 0 10 3z"/><path d="M8.5 15.5a1.5 1.5 0 0 0 3 0"/></svg></button>
+      <button data-ia="info" data-act="info" title="¿Qué es y para qué sirve?"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.2"/><path d="M10 9.2v4.3M10 6.4v.1"/></svg></button>
       <button data-ia="cfg" title="Ajustes"><svg viewBox="0 0 20 20"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg></button>
       <button data-ia="eye" title="Ocultar"><svg viewBox="0 0 20 20"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.2"/></svg></button>
       <button data-ia="del" class="del" title="Quitar del gráfico (Supr)"><svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button></div>
@@ -1982,15 +1991,24 @@ Son líneas horizontales con texto y color que se guardan por par. Sirven para m
 
 ## 5. Indicadores
 
-Hay 33 indicadores; cada uno tiene su botón **ⓘ** en la biblioteca con lo que mide y cómo se usa.
+Hay 37 indicadores, y todos tienen su botón **ⓘ** con la explicación.
+
+### El botón ⓘ: qué es cada indicador
+
+**¿Para qué sirve?** Para entender un indicador sin salir del gráfico. Abre una ficha con **qué es**, **para qué sirve**, **cómo se lee**, un **Ojo** con lo que suele engañar y qué es cada color y cada número.
+
+- **En el gráfico:** pasa el ratón por la línea del indicador en la leyenda y pulsa **ⓘ**, entre el ojo y los ajustes. En el iPhone toca los números de esa línea para que salgan los botones; si tocas el nombre se abren sus ajustes, que tienen arriba la misma explicación. También sale en la barrita que aparece al hacer clic en su línea.
+- **En la biblioteca:** el botón **ⓘ** está al lado de cada nombre, para leerlo antes de añadirlo.
+- Se cierra con la ×, con **Esc** o con un clic fuera.
+- Los scripts Pine no lo llevan: los escribes tú y la app no sabe qué hacen.
 
 ### Añadir, ajustar y quitar
 
 1. Pulsa **Indicadores** en la barra derecha.
 2. Busca por nombre o filtra por categoría (Medias y tendencia, Bandas y canales, Osciladores, Volatilidad, Volumen). La estrella lo guarda en Favoritos.
 3. Clic en el nombre para añadirlo.
-4. Para cambiarlo: clic en su nombre en la leyenda (o la rueda en «En el gráfico»). Arriba sale su «¿Para qué sirve?», luego sus parámetros y colores.
-5. Al pasar el ratón por su línea de la leyenda salen los botones: ocultar (ojo), ajustes y quitar (×). También puedes hacer clic en la línea del indicador y pulsar **Supr**.
+4. Para cambiarlo: clic en su nombre en la leyenda (o la rueda en «En el gráfico»). Arriba tienes **¿Qué es y para qué sirve?** (clic para abrirlo) y debajo sus parámetros y colores.
+5. Al pasar el ratón por su línea de la leyenda salen los botones: ocultar (ojo), información (ⓘ), ajustes y quitar (×). También puedes hacer clic en la línea del indicador y pulsar **Supr**.
 
 Como máximo puedes tener 30 a la vez, y no se repite uno idéntico.
 
@@ -5123,46 +5141,159 @@ const IND_DEFS = [
    calc:B => { if (typeof lqPerBar !== 'function') return {s:B.map(() => null), l:B.map(() => null)}; const r = lqPerBar(B); return {s:r.S, l:r.L}; }}
 ];
 // Palabras clave (también en inglés, como en TradingView) para el buscador
-// Para qué sirve cada indicador (se ve en la biblioteca y en sus ajustes)
-const IND_ABOUT = {
-  volbars:'Las barras de volumen de siempre: cuánto se negoció en cada vela. Van en su propio panel debajo de las velas; con su rueda de ajustes puedes ponerle una media o llevarlo a la parte baja del gráfico.',
-  direccion:'Te dice hacia dónde va el mercado y cuándo entrar mejor. Dirección: la tendencia de una temporalidad superior a la del gráfico (en 1m–5m mira la de 1h, en 15m–30m la de 4h, en 1h–4h la diaria y en diario la semanal), con las mismas 7 reglas del panel «Tendencia BTC» (impulso de 20, 60 y 120 velas, rupturas de 20 y 55 velas y cruces de EMA 20/100 y 50/200) y solo con velas ya cerradas. Sale en un cartel abajo: alcista, bajista o sin tendencia, cuántas reglas la apoyan y desde cuándo. Entrada: espera a que el precio retroceda en contra de esa tendencia en la temporalidad del gráfico (RSI 14 por encima de 60 si la tendencia es bajista, o por debajo de 40 si es alcista) y marca una flecha con una «E» (entrada) al cerrar la vela. En el estudio (2023–2026, confirmado con datos de sept. 2025 en adelante) entrar en el retroceso acertó la dirección un 53–56 % de las veces, frente a un 48–50 % entrando en cualquier vela, en todas las temporalidades. Pero el recorrido medio que queda es muy distinto: en 5m–15m es tan pequeño (≈0,01–0,04 %) que no cubre la comisión; con gráfico de 1h y dirección diaria sí deja algo (≈+0,2 % a 24 h). Si quieres la combinación que mejor salió, elige «Siempre dirección diaria y entrada en 1h». Úsalo para elegir el lado y el momento, con stop siempre, no como señal automática.',
-  zonas:'Dibuja en el gráfico los precios que el mercado suele mirar y cuántos motivos coinciden en cada uno: precios con más volumen en las últimas 24 h, operaciones grandes de la última hora (si tienes el order flow en marcha), máximos y mínimos de 1h de los últimos 3 días, máximos o mínimos iguales (liquidez), máximo y mínimo de ayer y de la semana, números redondos y tus propias líneas del panel Niveles y zonas del Bookmap. Gris = 1 factor, azul = 2, naranja gruesa = 3 o más; dorada = una tuya. Importante: en el estudio con todas las operaciones de BTC de 4 meses, ninguna de estas zonas rebotó ni rompió más que un precio al azar, ni con varias confluencias ni con volumen alto al tocarla. Así que es un mapa para leer el gráfico y decidir tú, no una señal. Se actualiza cada 5 minutos.',
-  patrones:'Marca en el gráfico los patrones de velas que mejor han salido en un estudio con 20 monedas de Binance Futuros (2023–2026, en 1h, 4h y diario): nube oscura y hombre colgado (bajistas), pauta penetrante (alcista) y harami alcista y bajista. Ni estos llegan a ser fiables de verdad (ninguno se distingue del azar con seguridad): son los menos malos. Se quitaron martillo, martillo invertido, estrella fugaz, las dos envolventes, las estrellas de la mañana y de la tarde, 3 soldados, 3 cuervos, doji e inside bar porque salían igual o peor que una vela cualquiera, y algunos incluso al revés de lo que anuncian. NR7 (gris) no indica dirección: avisa de calma, porque después de un NR7 la vela siguiente suele moverse menos de lo normal; no esperes una ruptura justo ahí. Los que se están formando salen transparentes con «…». Al pasar el ratón ves qué hizo el precio después de ese patrón en esta moneda y temporalidad. Úsalo como ayuda para leer el gráfico, no como señal de entrada.',
-  sma:'Media del precio de las últimas N velas, todas con el mismo peso. Sirve para ver la tendencia de fondo: precio por encima = tendencia alcista, por debajo = bajista. Las de 50 y 200 son las más vigiladas y suelen hacer de soporte o resistencia.',
-  ema:'Media que da más peso a las velas recientes, así que reacciona antes que la SMA. Sirve para seguir la tendencia y buscar entradas en retrocesos: en tendencia alcista el precio suele rebotar en la EMA 20 o 50. El cruce de una EMA rápida sobre una lenta indica cambio de tendencia.',
-  wma:'Media ponderada: cada vela pesa más cuanto más reciente es. Es un punto intermedio entre la SMA y la EMA; sirve para lo mismo, seguir la tendencia con algo menos de retraso.',
-  hma:'Media de Hull: muy suave y con muy poco retraso. Sirve para ver giros de tendencia pronto: cuando cambia de color o de pendiente, el impulso ha cambiado. Da más señales falsas en rangos.',
-  vwma:'Media que pesa cada vela por su volumen. Si se separa de la SMA del mismo periodo, el volumen está empujando hacia ese lado. Sirve para ver si la tendencia tiene volumen detrás.',
-  vwap:'Precio medio del día ponderado por volumen, el precio \"justo\" de la sesión. Lo usan mucho los institucionales: por encima del VWAP dominan los compradores, por debajo los vendedores. Suele hacer de imán y de soporte o resistencia intradía.',
-  supertrend:'Línea que sigue al precio a una distancia basada en el ATR y cambia de lado cuando la tendencia gira. Sirve como filtro de tendencia y como stop dinámico: verde = largos, rojo = cortos.',
-  psar:'Puntos que van por debajo del precio en tendencia alcista y por encima en bajista, cada vez más cerca. Sirve como stop que se va moviendo y para detectar el final de un movimiento cuando los puntos cambian de lado.',
-  ichimoku:'Sistema completo de tendencia: la nube marca soportes y resistencias futuros, y las líneas Tenkan y Kijun las señales. Precio por encima de la nube = alcista, por debajo = bajista, dentro = indecisión.',
-  pivots:'Niveles calculados con el máximo, mínimo y cierre del día anterior (P, R1–R3, S1–S3). Muchos traders los miran, así que el precio suele reaccionar en ellos. Sirven para poner objetivos y stops intradía.',
-  bb:'Media de 20 con dos bandas a 2 desviaciones típicas. Las bandas se abren con la volatilidad y se cierran en calma. Sirve para ver extremos (tocar la banda en un rango suele girar) y para anticipar explosiones tras un estrechamiento (squeeze).',
-  kc:'Canal alrededor de una EMA con anchura basada en el ATR. Es más estable que Bollinger. Sirve para ver tendencia (cierres fuera del canal = fuerza) y, combinado con Bollinger, para detectar squeezes.',
-  donchian:'Canal con el máximo y el mínimo de las últimas N velas. Sirve para ver rupturas: romper el máximo del canal es la señal clásica de seguimiento de tendencia (Turtle). La línea media marca el equilibrio del rango.',
-  rsi:'Mide la fuerza de las subidas frente a las bajadas, de 0 a 100. Por encima de 70 = sobrecompra, por debajo de 30 = sobreventa. Lo más útil son las divergencias: precio con máximo más alto y RSI con máximo más bajo avisa de agotamiento.',
-  stoch:'Indica dónde está el cierre dentro del rango de las últimas N velas, de 0 a 100. Por encima de 80 = sobrecompra, por debajo de 20 = sobreventa. Los cruces de %K y %D en esas zonas sirven como señal de giro.',
-  stochrsi:'Estocástico aplicado al RSI: mucho más rápido y sensible. Sirve para afinar el momento de entrada en retrocesos dentro de una tendencia. En tendencias fuertes se queda mucho tiempo en los extremos.',
-  macd:'Diferencia entre la EMA 12 y la EMA 26 (línea MACD), su media de 9 (señal) y la diferencia entre ambas (histograma). Sirve para ver el impulso: cruces de líneas = cambio de impulso; histograma que se encoge = la tendencia pierde fuerza. También muestra divergencias.',
-  cci:'Mide cuánto se aleja el precio de su media. Por encima de +100 = fuerza alcista fuerte o sobrecompra, por debajo de −100 = lo contrario. Sirve para ver extremos y el comienzo de tendencias nuevas.',
-  willr:'Parecido al estocástico pero invertido, de 0 a −100. Por encima de −20 = sobrecompra, por debajo de −80 = sobreventa. Es muy rápido; sirve para ver agotamiento a corto plazo.',
-  mom:'Diferencia entre el precio actual y el de hace N velas. Por encima de 0 = el precio sube, por debajo = baja. Sirve para medir la velocidad del movimiento y ver cuándo frena.',
-  roc:'Cambio porcentual del precio respecto a hace N velas. Como el Momentum pero en %, así que se puede comparar entre monedas. Sirve para ver aceleración, frenazo y divergencias.',
-  adx:'El ADX mide la fuerza de la tendencia (no su dirección): por encima de 25 hay tendencia, por debajo de 20 hay rango. +DI y −DI dicen quién manda. Sirve para decidir si usar estrategias de tendencia o de rango.',
-  ao:'Diferencia entre la media de 5 y la de 34 del punto medio de las velas. Por encima de 0 = impulso alcista, por debajo = bajista; el color indica si acelera o frena. Sirve para ver cambios de impulso y divergencias.',
-  atr:'Rango medio de las velas (volatilidad), en la moneda del precio. No indica dirección. Sirve sobre todo para poner stops a una distancia sensata (por ejemplo 1,5 × ATR) y para calcular el tamaño de la posición.',
-  bbw:'Distancia entre las bandas de Bollinger en %. Cuando llega a mínimos, el mercado está comprimido y suele venir un movimiento fuerte (squeeze). Sirve para anticipar rupturas.',
-  obv:'Suma el volumen de las velas alcistas y resta el de las bajistas. Sirve para ver si el volumen acompaña: si el OBV sube mientras el precio va lateral, hay acumulación; si el precio sube y el OBV no, la subida es débil.',
-  mfi:'Un RSI que tiene en cuenta el volumen, de 0 a 100. Por encima de 80 = sobrecompra, por debajo de 20 = sobreventa. Sirve para ver extremos y divergencias con más peso que el RSI cuando hay mucho volumen.',
-  cmf:'Mide si el dinero entra o sale según dónde cierran las velas dentro de su rango, ponderado por volumen. Por encima de 0 = presión compradora, por debajo = vendedora. Sirve para confirmar tendencias y ver acumulación o distribución.',
-  volma:'Volumen de cada vela con su media. Sirve para ver qué velas tienen volumen fuera de lo normal: una ruptura con volumen por encima de la media es más fiable, y un movimiento sin volumen suele fallar.',
-  delta:'Compras a mercado menos ventas a mercado en cada vela. Verde = ganaron los compradores agresivos, rojo = los vendedores. Sirve para ver si una subida o bajada tiene fuerza detrás: una vela verde con delta rojo indica que están vendiendo contra la subida (absorción). En Bitunix se usa la proporción de Binance futuros.',
-  cvd:'Suma del delta vela a vela (CVD). Sube cuando dominan las compras agresivas y baja cuando dominan las ventas. Sirve para ver divergencias: si el precio hace un máximo más alto y el CVD no, la subida no tiene compradores detrás y puede girar. Puedes reiniciarlo cada día o cada semana. En Bitunix se usa la proporción de Binance futuros.',
-  liqs:'Dinero liquidado en cada vela en Binance, Bybit y OKX, en dólares: hacia arriba (cian) los cortos liquidados y hacia abajo (magenta) los largos. Sirve para ver los barridos de liquidez: un pico grande de largos liquidados en una bajada suele marcar el final del movimiento (capitulación) y un buen sitio para buscar rebote. Binance no da el historial, así que solo cuenta desde que la app lo graba (se guardan 7 días por par; con el vigilante en el servidor, también lo que pasa con la app cerrada).',
-  buysell:'Compras agresivas hacia arriba (verde) y ventas agresivas hacia abajo (rojo) en cada vela. Sirve para ver de un vistazo cuánto entra por cada lado y detectar picos de compras o ventas, por ejemplo en un barrido de liquidez. En Bitunix se usa la proporción de Binance futuros.'
+// Ficha de cada indicador: qué es, para qué sirve, cómo leerlo y con qué tener cuidado.
+// Es el único sitio donde se escribe: la usan el botón «i» de la leyenda, la biblioteca, los ajustes, «Objetos» y Ctrl + K.
+const IND_INFO = {
+  volbars:{es:'Las barras de volumen de siempre: cuánto se negoció en cada vela.',
+    para:'Para saber si un movimiento va en serio. Si el precio se mueve con mucho volumen, hay mucha gente detrás; si se mueve con poco, es más fácil que se deshaga.',
+    leer:['Barra verde: la vela cerró subiendo. Barra roja: cerró bajando.', 'Compara cada barra con las de al lado: lo que importa es si es más alta de lo normal.', 'Con su botón de ajustes le pones una línea de media o lo llevas a la parte baja del gráfico.']},
+  direccion:{es:'Un cartel que dice hacia dónde va el mercado en una temporalidad mayor, y una flecha «E» (entrada) cuando el precio retrocede.',
+    para:'Para elegir el lado (largo o corto) y esperar un momento mejor para entrar, en vez de perseguir el precio.',
+    leer:['Cartel: alcista, bajista o sin tendencia, cuántas de las 7 reglas lo apoyan y desde cuándo. Son las mismas 7 reglas del panel «Tendencia BTC» (impulso de 20, 60 y 120 velas, rupturas de 20 y 55 y cruces de EMA 20/100 y 50/200) y solo usa velas cerradas.', 'Qué temporalidad mira: en 1m–5m la de 1h, en 15m–30m la de 4h, en 1h–4h la diaria y en diario la semanal.', 'Flecha «E»: sale al cerrar la vela cuando el RSI 14 pasa de 60 en tendencia bajista, o baja de 40 en tendencia alcista.', 'La combinación que mejor salió en el estudio es «Siempre dirección diaria y entrada en 1h» (≈ +0,2 % a 24 h).'],
+    ojo:'En el estudio (2023–2026) entrar en el retroceso acertó un 53–56 % de las veces, frente a un 48–50 % en cualquier vela. En 5m–15m lo que queda es tan pequeño que no cubre la comisión. Usa siempre stop: no es una señal automática.'},
+  zonas:{es:'Líneas en los precios que el mercado suele mirar, con la cuenta de cuántos motivos coinciden en cada uno.',
+    para:'Para tener un mapa del gráfico: dónde están los precios importantes por arriba y por abajo.',
+    leer:['Gris: 1 motivo. Azul: 2. Naranja gruesa: 3 o más. Dorada: una línea tuya.', 'Motivos que cuenta: precios con más volumen en 24 h, operaciones grandes de la última hora (si tienes el order flow en marcha), máximos y mínimos de 1h de los últimos 3 días, máximos o mínimos iguales (liquidez), máximo y mínimo de ayer y de la semana, números redondos y tus líneas del panel Niveles y del Bookmap.', 'Se actualiza cada 5 minutos.'],
+    ojo:'En el estudio con 4 meses de operaciones de BTC, ninguna de estas zonas rebotó ni rompió más que un precio al azar. Es un mapa para decidir tú, no una señal.'},
+  patrones:{es:'Marca en el gráfico formas concretas de velas: nube oscura, hombre colgado, pauta penetrante, harami alcista, harami bajista y NR7.',
+    para:'Para leer las velas sin tener que saberte los patrones de memoria.',
+    leer:['Bajistas: nube oscura, hombre colgado y harami bajista. Alcistas: pauta penetrante y harami alcista.', 'NR7 (gris) no da dirección: avisa de calma. La vela siguiente suele moverse menos de lo normal, así que no esperes una ruptura justo ahí.', 'Si sale transparente con «…», el patrón se está formando y puede desaparecer.', 'Deja el ratón encima y verás qué hizo el precio después de ese patrón en esta moneda y temporalidad.'],
+    ojo:'En el estudio con 20 monedas (2023–2026) ninguno se distinguió del azar con seguridad: son los menos malos. Los demás (martillo, envolventes, doji…) se quitaron porque salían igual o peor que una vela cualquiera. Úsalo como ayuda, no como señal de entrada.'},
+  sma:{es:'La media del precio de las últimas N velas. Todas cuentan lo mismo.',
+    para:'Para ver la tendencia de fondo sin el ruido de cada vela.',
+    leer:['Precio por encima de la línea: tendencia alcista. Por debajo: bajista.', 'Las de 50 y 200 velas son las más vigiladas, y a veces hacen de soporte o resistencia.', 'Cuantas más velas uses, más suave y más lenta es la línea.'],
+    ojo:'Va con retraso: confirma lo que ya ha pasado. En un mercado lateral da muchos cruces falsos.'},
+  ema:{es:'Una media del precio que da más importancia a las velas recientes, así que reacciona antes que la SMA.',
+    para:'Para seguir la tendencia y buscar entradas cuando el precio retrocede hasta ella.',
+    leer:['Precio por encima de la línea: tendencia alcista. Por debajo: bajista.', 'En una tendencia clara, mucha gente mira si el precio rebota en la EMA 20 o en la 50.', 'Si una EMA rápida (pocas velas) cruza a una lenta (muchas velas), la tendencia puede estar cambiando.'],
+    ojo:'En un mercado lateral los cruces fallan mucho.'},
+  wma:{es:'Una media del precio en la que cada vela pesa más cuanto más reciente es.',
+    para:'Para seguir la tendencia, igual que la SMA, pero con algo menos de retraso.',
+    leer:['Precio por encima de la línea: tendencia alcista. Por debajo: bajista.', 'Si la línea se aplana, la tendencia pierde fuerza.'],
+    ojo:'En un mercado lateral da cruces falsos, como todas las medias.'},
+  hma:{es:'La media de Hull: una media muy suave y con muy poco retraso.',
+    para:'Para ver pronto los giros de la tendencia.',
+    leer:['Línea que sube: impulso alcista. Línea que baja: impulso bajista.', 'Lo que se mira es cuándo cambia de pendiente, más que si el precio la cruza.'],
+    ojo:'Al ser tan rápida, da más señales falsas cuando el mercado va lateral.'},
+  vwma:{es:'Una media del precio en la que cuentan más las velas con más volumen.',
+    para:'Para ver si la tendencia tiene volumen detrás.',
+    leer:['Precio por encima de la línea: tendencia alcista. Por debajo: bajista.', 'Compárala con una SMA del mismo periodo: si la VWMA va por encima, hubo más volumen en los precios altos; si va por debajo, en los bajos.']},
+  vwap:{es:'El precio medio del día teniendo en cuenta el volumen. Es, más o menos, lo que ha pagado de media la gente hoy.',
+    para:'Para saber si estás comprando caro o barato respecto al resto del día. Se usa sobre todo para operar dentro del día.',
+    leer:['Precio por encima: hoy mandan los compradores. Por debajo: mandan los vendedores.', 'El precio suele volver hacia él cuando se aleja mucho, y a veces hace de soporte o resistencia.', 'Empieza de cero cada día a las 00:00 UTC.'],
+    ojo:'En gráfico diario o mayor no aporta nada, porque se reinicia cada día.'},
+  supertrend:{es:'Una línea que sigue al precio a cierta distancia y cambia de lado cuando la tendencia gira. La distancia depende de cuánto se mueve el mercado (ATR).',
+    para:'Para saber de un vistazo el lado de la tendencia y como referencia para ir moviendo el stop.',
+    leer:['Verde, por debajo del precio: tendencia alcista.', 'Roja, por encima del precio: tendencia bajista.', 'Con un factor más alto la línea va más lejos: gira menos veces, pero más tarde.'],
+    ojo:'En un mercado lateral cambia de lado muchas veces seguidas.'},
+  psar:{es:'Puntos que acompañan al precio y se le van acercando cada vez más.',
+    para:'Para ir moviendo el stop y para ver cuándo puede haber acabado un movimiento.',
+    leer:['Puntos por debajo del precio: subida. Por encima: bajada.', 'Cuando los puntos cambian de lado, el movimiento puede haber terminado.'],
+    ojo:'Funciona con tendencia. En lateral los puntos cambian de lado continuamente.'},
+  ichimoku:{es:'Un sistema completo en un solo indicador: una nube y tres líneas (Tenkan, Kijun y Chikou).',
+    para:'Para ver a la vez la tendencia y las zonas donde el precio puede frenarse.',
+    leer:['Precio por encima de la nube: alcista. Por debajo: bajista. Dentro: indecisión.', 'La nube hace de soporte o resistencia, y se dibuja también por delante del precio.', 'Tenkan (rápida) cruza hacia arriba a Kijun (lenta): señal alcista. Hacia abajo: bajista.', 'Chikou es el precio de cierre dibujado hacia atrás, para compararlo con el de entonces.'],
+    ojo:'Llena mucho el gráfico. En lateral, dentro de la nube, no dice gran cosa.'},
+  pivots:{es:'Siete niveles calculados con el máximo, el mínimo y el cierre de ayer: uno central (P), tres resistencias (R1–R3) y tres soportes (S1–S3).',
+    para:'Para tener objetivos y sitios donde poner el stop dentro del día.',
+    leer:['Precio por encima de P: día con sesgo alcista. Por debajo: bajista.', 'R1, R2 y R3 son posibles frenos por arriba. S1, S2 y S3, por abajo.'],
+    ojo:'Solo sale en temporalidades menores de un día. Son referencias que mucha gente mira, no paredes.'},
+  bb:{es:'Una media con una banda por arriba y otra por abajo. Las bandas se separan cuando el precio se mueve mucho y se juntan cuando está en calma.',
+    para:'Para ver si el precio está estirado y para darse cuenta de que el mercado está muy comprimido.',
+    leer:['Precio en la banda de arriba: caro respecto a las últimas velas. En la de abajo: barato.', 'Bandas muy juntas (squeeze): suele venir un movimiento fuerte, pero no dice hacia qué lado.', 'La línea del centro es la media, y a menudo el precio vuelve a ella.'],
+    ojo:'Tocar una banda no es señal de giro por sí solo: en una tendencia fuerte el precio puede ir pegado a la banda mucho rato.'},
+  kc:{es:'Un canal alrededor de una media, con el ancho según cuánto se mueve el mercado (ATR). Es más estable que las Bandas de Bollinger.',
+    para:'Para ver cuándo el precio se sale de lo normal y con qué fuerza va la tendencia.',
+    leer:['Cierra por encima del canal: fuerza alcista. Por debajo: fuerza bajista.', 'Si las Bandas de Bollinger se meten dentro de este canal, el mercado está comprimido (squeeze).'],
+    ojo:'En lateral, salirse del canal suele acabar en vuelta hacia dentro.'},
+  donchian:{es:'Un canal con el máximo y el mínimo de las últimas N velas.',
+    para:'Para ver las rupturas: cuándo el precio supera todo lo que hizo en las últimas velas.',
+    leer:['El precio rompe la línea de arriba: máximo nuevo, señal clásica de seguir la tendencia.', 'El precio rompe la de abajo: mínimo nuevo.', 'La línea del centro es la mitad del rango.'],
+    ojo:'Muchas rupturas fallan, sobre todo en lateral.'},
+  rsi:{es:'Un número de 0 a 100 que compara la fuerza de las subidas con la de las bajadas.',
+    para:'Para saber si el precio ha subido o bajado demasiado deprisa y puede estar cansado.',
+    leer:['Por encima de 70: sobrecompra (ha subido mucho). Por debajo de 30: sobreventa (ha bajado mucho).', 'Cerca de 50: equilibrio.', 'Divergencia, lo más útil: si el precio hace un máximo más alto y el RSI uno más bajo, la subida se agota. Al revés en los mínimos.'],
+    ojo:'Sobrecompra no quiere decir que vaya a caer ya: en una tendencia fuerte puede quedarse arriba mucho tiempo.'},
+  stoch:{es:'Un número de 0 a 100 que dice en qué parte del rango reciente ha cerrado el precio: 100 es el máximo de las últimas velas y 0 el mínimo.',
+    para:'Para buscar giros cortos, sobre todo cuando el mercado va lateral.',
+    leer:['Por encima de 80: sobrecompra. Por debajo de 20: sobreventa.', '%K cruza hacia arriba a %D en la zona baja: posible giro al alza. Hacia abajo en la zona alta: posible giro a la baja.'],
+    ojo:'En una tendencia fuerte se queda pegado al extremo y los cruces engañan.'},
+  stochrsi:{es:'El estocástico calculado sobre el RSI, no sobre el precio. Es mucho más rápido y sensible, y va de 0 a 100.',
+    para:'Para afinar el momento de entrar en un retroceso cuando ya sabes el lado de la tendencia.',
+    leer:['Por encima de 80: el RSI está en su zona más alta de las últimas velas. Por debajo de 20: en la más baja.', 'El cruce de K sobre D saliendo de un extremo marca el posible giro.'],
+    ojo:'Da muchísimas señales y muchas son falsas. No lo uses solo.'},
+  macd:{es:'Compara dos medias del precio, una rápida (12) y una lenta (26). La línea MACD es la distancia entre las dos, la línea Señal es su media (9), y las barras (histograma) son la diferencia entre MACD y Señal.',
+    para:'Para ver el impulso: si el movimiento gana fuerza, la pierde o está cambiando de lado.',
+    leer:['MACD cruza por encima de la Señal: el impulso pasa a ser alcista. Por debajo: bajista.', 'Barras de color fuerte: el movimiento se acelera. Barras de color claro: está frenando.', 'MACD por encima de 0: la media rápida va por encima de la lenta (tendencia alcista). Por debajo de 0: bajista.', 'Divergencia: si el precio hace un máximo más alto y el MACD no, la subida pierde fuerza.'],
+    ojo:'Llega con algo de retraso y en lateral cruza muchas veces sin que pase nada.'},
+  cci:{es:'Mide cuánto se ha alejado el precio de su media.',
+    para:'Para ver precios extremos y también el comienzo de un movimiento fuerte.',
+    leer:['Por encima de +100: el precio está muy por encima de lo normal (fuerza o sobrecompra).', 'Por debajo de −100: muy por debajo (debilidad o sobreventa).', 'Entre los dos: movimiento normal.'],
+    ojo:'No tiene tope: puede pasar de 200 y seguir subiendo.'},
+  willr:{es:'Como el estocástico, pero con la escala de −100 a 0. Dice lo cerca que cierra el precio del máximo o del mínimo de las últimas velas.',
+    para:'Para ver si el precio está agotado a corto plazo.',
+    leer:['Por encima de −20: sobrecompra. Por debajo de −80: sobreventa.'],
+    ojo:'Es muy rápido y da muchas señales. En tendencia fuerte se queda en el extremo.'},
+  mom:{es:'La diferencia entre el precio de ahora y el de hace N velas.',
+    para:'Para medir la velocidad del movimiento y ver cuándo frena.',
+    leer:['Por encima de 0: el precio está más alto que hace N velas. Por debajo: más bajo.', 'Si el precio sigue subiendo pero la línea baja, la subida va perdiendo velocidad.'],
+    ojo:'Está en la moneda del precio, así que no sirve para comparar una moneda con otra. Para eso está el ROC.'},
+  roc:{es:'Cuánto ha cambiado el precio, en %, respecto a hace N velas.',
+    para:'Para ver si el movimiento acelera o frena. Al ir en %, puedes comparar unas monedas con otras.',
+    leer:['Por encima de 0: sube. Por debajo: baja.', 'Cuanto más lejos de 0, más rápido es el movimiento.', 'Si el precio hace un máximo nuevo y el ROC no, la subida se frena.']},
+  adx:{es:'Tres líneas: el ADX mide cuánta fuerza tiene la tendencia, y +DI y −DI dicen quién manda.',
+    para:'Para saber si hay tendencia o el mercado va lateral, y elegir una forma de operar u otra.',
+    leer:['ADX por encima de 25: hay tendencia. Por debajo de 20: mercado lateral.', '+DI por encima de −DI: mandan los compradores. Al revés: los vendedores.'],
+    ojo:'El ADX no dice la dirección: también sube en una bajada fuerte. Y reacciona tarde.'},
+  ao:{es:'La diferencia entre una media rápida (5 velas) y una lenta (34), en barras.',
+    para:'Para ver el impulso del mercado y cuándo cambia.',
+    leer:['Barras por encima de 0: impulso alcista. Por debajo: bajista.', 'Barra verde: más alta que la anterior. Roja: más baja que la anterior.', 'Cuando cruza el 0, el impulso cambia de lado.'],
+    ojo:'El color no dice si el mercado sube o baja, solo si la barra es mayor o menor que la anterior.'},
+  atr:{es:'Cuánto se mueve de media cada vela, en la moneda del precio.',
+    para:'Para poner el stop a una distancia sensata y calcular el tamaño de la posición.',
+    leer:['Línea alta: velas grandes, mercado movido. Línea baja: calma.', 'Ejemplo: si el ATR es 100, un stop a 1,5 × ATR queda a 150 del precio de entrada.'],
+    ojo:'No dice hacia dónde va el precio, solo cuánto se mueve.'},
+  bbw:{es:'La distancia entre las dos Bandas de Bollinger, comparada con el precio.',
+    para:'Para ver cuándo el mercado está muy comprimido.',
+    leer:['Línea en mínimos: mucha calma; suele venir un movimiento fuerte.', 'Línea que sube de golpe: el movimiento ya ha empezado.'],
+    ojo:'No dice hacia qué lado va a ser el movimiento.'},
+  obv:{es:'Una suma continua: añade el volumen de las velas que suben y resta el de las que bajan.',
+    para:'Para ver si el volumen acompaña al precio.',
+    leer:['Precio lateral y OBV subiendo: puede haber compras de fondo (acumulación).', 'Precio subiendo y OBV plano o bajando: la subida es débil.', 'Mira la forma de la línea; el número en sí no importa.'],
+    ojo:'Una sola vela con un volumen enorme puede mover toda la línea.'},
+  mfi:{es:'Un RSI que también tiene en cuenta el volumen. Va de 0 a 100.',
+    para:'Para ver si el precio está agotado, contando con el dinero que se ha movido.',
+    leer:['Por encima de 80: sobrecompra. Por debajo de 20: sobreventa.', 'Divergencia: si el precio hace un máximo más alto y el MFI no, entra menos dinero en la subida.'],
+    ojo:'Como el RSI, en una tendencia fuerte puede quedarse en el extremo.'},
+  cmf:{es:'Mide si las velas cierran cerca de su máximo o de su mínimo, dando más peso a las de más volumen.',
+    para:'Para saber si hay presión de compra o de venta y confirmar la tendencia.',
+    leer:['Por encima de 0: presión compradora. Por debajo: vendedora.', 'Cuanto más lejos de 0, más clara es la presión.', 'Si el precio sube y el CMF está por debajo de 0, la subida tiene poco apoyo.'],
+    ojo:'Muy cerca de 0 no dice nada.'},
+  volma:{es:'El volumen de cada vela, con una línea que marca su media.',
+    para:'Para ver al momento qué velas tienen un volumen fuera de lo normal.',
+    leer:['Barra por encima de la línea: más volumen de lo habitual. Por debajo: menos.', 'Una ruptura con volumen por encima de la media tiene más gente detrás que una sin volumen.', 'Barra verde: la vela subió. Roja: bajó.']},
+  delta:{es:'En cada vela, las compras a mercado menos las ventas a mercado (las de quien tiene prisa y acepta el precio que hay).',
+    para:'Para ver quién aprieta de verdad dentro de la vela: los compradores o los vendedores.',
+    leer:['Barra verde: ganaron los compradores. Roja: ganaron los vendedores.', 'Vela verde con delta rojo (o al revés): alguien está frenando el movimiento (absorción).'],
+    ojo:'En Bitunix se calcula con la proporción de compras y ventas de Binance Futuros, porque Bitunix no da ese dato.'},
+  cvd:{es:'La suma del delta vela a vela: compras a mercado menos ventas a mercado, acumuladas.',
+    para:'Para ver si detrás del movimiento hay compradores (o vendedores) de verdad.',
+    leer:['Línea que sube: dominan las compras. Línea que baja: dominan las ventas.', 'Divergencia: si el precio hace un máximo más alto y el CVD no, la subida no tiene compradores detrás y puede girar.', 'En sus ajustes puedes hacer que empiece de cero cada día o cada semana.'],
+    ojo:'Importa la forma de la línea, no el número. En Bitunix se calcula con la proporción de Binance Futuros.'},
+  liqs:{es:'El dinero liquidado en cada vela en Binance, Bybit y OKX, en dólares. Una liquidación es cuando el exchange cierra a la fuerza una posición que se ha quedado sin margen.',
+    para:'Para ver los barridos: momentos en los que el precio echa a mucha gente de golpe.',
+    leer:['Hacia arriba (cian): cortos liquidados, pasa cuando el precio sube. Hacia abajo (magenta): largos liquidados, pasa cuando baja.', 'Un pico muy grande de largos liquidados en una caída puede marcar el final del movimiento (capitulación).'],
+    ojo:'Binance no da el historial, así que solo cuenta desde que la app lo graba (guarda 7 días por par; con el vigilante en el servidor, también lo que pasa con la app cerrada).'},
+  buysell:{es:'Las compras y las ventas a mercado de cada vela, por separado.',
+    para:'Para ver cuánto entra por cada lado y detectar picos, por ejemplo en un barrido de liquidez.',
+    leer:['Verde hacia arriba: compras. Rojo hacia abajo: ventas.', 'La barra más larga dice quién empujó más en esa vela.', 'Dos barras muy largas a la vez: mucha pelea en ese precio.'],
+    ojo:'En Bitunix se calcula con la proporción de Binance Futuros.'}
 };
+// El mismo texto seguido, para los globos de ayuda, «Objetos» y el buscador
+const IND_ABOUT = Object.fromEntries(Object.entries(IND_INFO).map(([k, f]) => [k, [f.es, f.para, ...f.leer, f.ojo ? 'Ojo: ' + f.ojo : ''].filter(Boolean).join(' ')]));
+const indInfoHtml = id => { const f = IND_INFO[id]; if (!f) return '';
+  return `<div class="iabout"><h5>¿Qué es?</h5><p>${esc(f.es)}</p><h5>¿Para qué sirve?</h5><p>${esc(f.para)}</p>`
+    + `<h5>¿Cómo se lee?</h5><ul>${f.leer.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${f.ojo ? `<p class="iojo"><b>Ojo:</b> ${esc(f.ojo)}</p>` : ''}</div>`; };
 const IND_KEYS = {liqs:'liquidaciones liquidations liq force order', delta:'volume delta order flow taker compradores vendedores', cvd:'cumulative volume delta order flow acumulado', buysell:'buy sell volume taker order flow compras ventas', sma:'simple moving average ma media', ema:'exponential moving average ma media', wma:'weighted moving average ma media',
   hma:'hull moving average ma', vwma:'volume weighted moving average', vwap:'volume weighted average price', supertrend:'super trend atr',
   psar:'parabolic stop and reverse sar', ichimoku:'cloud nube kumo', pivots:'pivot points standard soportes resistencias',
@@ -5413,6 +5544,7 @@ function fmtIndVal(def, v){
   return numES(v, (def.fmt && def.fmt.precision) ?? 2);
 }
 const eyeSvg = '<svg viewBox="0 0 20 20"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.2"/></svg>';
+const infoSvg = '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.2"/><path d="M10 9.2v4.3M10 6.4v.1"/></svg>';
 const gearSvg = '<svg viewBox="0 0 20 20"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg>';
 const xSvg = '<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>';
 function indLegendHtml(inst, idx){
@@ -5421,7 +5553,7 @@ function indLegendHtml(inst, idx){
   const vals = def.plots.map(pl => `<span style="color:${indColor(inst, pl)}">${fmtIndVal(def, indValAt(inst, pl, idx))}</span>`).join(' ');
   return `<span class="ileg${inst.hidden ? ' hid' : ''}" data-uid="${inst.uid}"><span class="in" data-act="cfg">${esc(def.short(p))}</span> ${inst.hidden ? '' : vals}`
        + `<span class="ib"><button data-act="eye" title="${inst.hidden ? 'Mostrar' : 'Ocultar'}" aria-label="${inst.hidden ? 'Mostrar' : 'Ocultar'}">${eyeSvg}</button>`
-       + `<button data-act="cfg" title="Ajustes" aria-label="Ajustes">${gearSvg}</button><button data-act="del" title="Quitar" aria-label="Quitar">${xSvg}</button></span></span>`;
+       + `<button data-act="info" title="¿Qué es y para qué sirve?" aria-label="¿Qué es y para qué sirve?" aria-haspopup="dialog">${infoSvg}</button><button data-act="cfg" title="Ajustes" aria-label="Ajustes">${gearSvg}</button><button data-act="del" title="Quitar" aria-label="Quitar">${xSvg}</button></span></span>`;
 }
 // 1.104.0: el volumen tiene su fila en la leyenda, con 👁, ajustes y ✕, como el RSI
 function volLegendHtml(idx){
@@ -5431,7 +5563,7 @@ function volLegendHtml(idx){
   const ma = cfg.volMa && !hid && VOLMA.vals ? VOLMA.vals[idx != null && bars[idx] ? idx : bars.length - 1] : null;
   return `<span class="ileg${hid ? ' hid' : ''}" data-vol="1"><span class="in" data-act="cfg">Volumen${cfg.volMa ? ' · media ' + (+cfg.volMaLen || 20) : ''}</span> ${v}${ma != null ? ` <span style="color:#2962ff">${fmtVol(ma)}</span>` : ''}`
     + `<span class="ib"><button data-act="eye" title="${hid ? 'Mostrar' : 'Ocultar'}" aria-label="${hid ? 'Mostrar el volumen' : 'Ocultar el volumen'}">${eyeSvg}</button>`
-    + `<button data-act="cfg" title="Ajustes del volumen" aria-label="Ajustes del volumen">${gearSvg}</button><button data-act="del" title="Quitar el volumen" aria-label="Quitar el volumen">${xSvg}</button></span></span>`;
+    + `<button data-act="info" title="¿Qué es y para qué sirve?" aria-label="¿Qué es y para qué sirve?" aria-haspopup="dialog">${infoSvg}</button><button data-act="cfg" title="Ajustes del volumen" aria-label="Ajustes del volumen">${gearSvg}</button><button data-act="del" title="Quitar el volumen" aria-label="Quitar el volumen">${xSvg}</button></span></span>`;
 }
 let paneLegendEls = [];
 function buildPaneLegends(){
@@ -5494,12 +5626,43 @@ function onLegendClick(e){
   e.stopPropagation();
   if (row.dataset.vol){ volAct(b.dataset.act, b); return; }
   const inst = cfg.inds.find(i => i.uid === row.dataset.uid); if (!inst) return;
+  if (b.dataset.act === 'info') indInfoOpen(inst.id, inst, b);
   if (b.dataset.act === 'cfg') openIndSettings(inst.uid);
   if (b.dataset.act === 'eye') setIndHidden(inst, !inst.hidden);
   if (b.dataset.act === 'del') removeInd(inst.uid);
 }
 $('legend').addEventListener('click', onLegendClick);
 $('wrap').addEventListener('click', e => { if (e.target.closest('.plegend')) onLegendClick(e); });
+
+// --- ficha de un indicador (botón «i»): qué es, para qué sirve, cómo se lee y qué es cada color ---
+function indInfoClose(){ const m = $('indInfo'); if (m) m.hidden = true; }
+// Esc cierra solo la ficha, no la ventana que haya debajo (por eso se registra antes que las demás)
+addEventListener('keydown', e => { const m = $('indInfo'); if (e.key === 'Escape' && m && !m.hidden){ e.stopImmediatePropagation(); e.preventDefault(); m.hidden = true; } }, true);
+function indInfoOpen(id, inst, anchor){
+  const def = IND[id]; if (!def || !IND_INFO[id]) return;
+  let m = $('indInfo');
+  if (!m){ m = document.createElement('div'); m.id = 'indInfo'; m.hidden = true; m.tabIndex = -1; m.setAttribute('role', 'dialog'); document.body.append(m);
+    document.addEventListener('pointerdown', e => { if (!m.hidden && !m.contains(e.target) && !e.target.closest('[data-act="info"]')) m.hidden = true; }, true);
+    addEventListener('resize', indInfoClose);
+    m.addEventListener('click', e => { if (e.target.closest('.iiX')) m.hidden = true; }); }
+  const key = inst ? inst.uid : id;
+  if (!m.hidden && m.dataset.key === key){ m.hidden = true; return; }      // otro clic en la misma «i» la cierra
+  m.dataset.key = key; m.setAttribute('aria-label', def.name + ': qué es y para qué sirve');
+  const col = inst && def.plots.length ? `<h5>${def.plots.length > 1 ? 'Qué es cada color, en el orden de los números' : 'Su color en el gráfico'}</h5><div class="iiC">${def.plots.map(pl =>
+    `<span><i style="background:${indColor(inst, pl)}"></i>${esc(pl.name)}</span>`).join('')}</div>` : '';
+  m.innerHTML = `<div class="iiH"><h4>${esc(def.name)}</h4><button class="iiX" title="Cerrar (Esc)" aria-label="Cerrar">${xSvg}</button></div>${indInfoHtml(id)}${col}`;
+  m.hidden = false; m.scrollTop = 0;
+  // debajo del botón si cabe; si no, encima; si no, al lado de la fila; y nunca fuera de la ventana
+  const r = anchor.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  let x = r.left, y = r.bottom + 6;
+  if (y + h > innerHeight - 8){
+    if (r.top - 6 - h >= 8) y = r.top - 6 - h;
+    else { const row = (anchor.closest('.ileg') || anchor).getBoundingClientRect(); if (row.right + 8 + w <= innerWidth - 8) x = row.right + 8; }
+  }
+  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px';
+  m.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + 'px';
+  m.focus({preventScroll:true});
+}
 
 // --- volumen: ocultar, quitar, ajustes y media ---
 const VOLMA = {s:null, vals:null};
@@ -5517,6 +5680,7 @@ function volAct(act, btn){
   if (act === 'eye') volSet({volHide:!cfg.volHide});
   if (act === 'del'){ volSet({vol:false}); toastUndo('Volumen quitado', 'Para volver a ponerlo: Indicadores → «Volumen», o Ajustes → Gráfico → Volumen.', () => volSet({vol:true}), 8000); }
   if (act === 'cfg') volCfgOpen(btn);
+  if (act === 'info') indInfoOpen('volbars', null, btn);
 }
 function volCfgOpen(anchor){
   let m = $('volCfg');
@@ -5620,7 +5784,7 @@ function renderIndLibrary(){
     <div class="ilist" id="indList"></div>`;
   $('indQ').value = q;
   const row = d => `<div class="irow"><button class="iadd" data-add="${d.id}"${IND_ABOUT[d.id] ? ` title="${esc(IND_ABOUT[d.id])}"` : ''}><span>${esc(d.name)}</span><small>${d.pane === 'overlay' ? 'sobre el precio' : 'panel propio'}</small></button>`
-    + (IND_ABOUT[d.id] ? `<button class="iinfo" data-info="${d.id}" title="¿Para qué sirve?" aria-label="¿Para qué sirve? ${esc(d.name)}" aria-expanded="false">i</button>` : '<span></span>')
+    + (IND_ABOUT[d.id] ? `<button class="iinfo" data-info="${d.id}" title="¿Qué es y para qué sirve?" aria-label="¿Qué es y para qué sirve? ${esc(d.name)}" aria-expanded="false">i</button>` : '<span></span>')
     + `<button class="istar" data-fav="${d.id}" aria-pressed="${isFav(d.id)}" title="${isFav(d.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'}" aria-label="${isFav(d.id) ? 'Quitar de favoritos' : 'Añadir a favoritos'}">${starSvg}</button></div>`;
   const draw = () => {
     const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -5637,11 +5801,11 @@ function renderIndLibrary(){
     $('indFav').innerHTML = favs.length ? favs.map(row).join('') : '<div class="empty">Pulsa la estrella de un indicador para tenerlo aquí.</div>';
     const volRow = cfg.vol ? `<div class="ion${cfg.volHide ? ' hid' : ''}" data-uid="__vol"><span>Volumen</span>`
         + `<button data-act="eye" title="${cfg.volHide ? 'Mostrar' : 'Ocultar'}" aria-label="${cfg.volHide ? 'Mostrar' : 'Ocultar'}">${eyeSvg}</button>`
-        + `<button data-act="cfg" title="Ajustes" aria-label="Ajustes">${gearSvg}</button><button data-act="del" title="Quitar" aria-label="Quitar">${xSvg}</button></div>` : '';
+        + `<button data-act="info" title="¿Qué es y para qué sirve?" aria-label="¿Qué es y para qué sirve?" aria-haspopup="dialog">${infoSvg}</button><button data-act="cfg" title="Ajustes" aria-label="Ajustes">${gearSvg}</button><button data-act="del" title="Quitar" aria-label="Quitar">${xSvg}</button></div>` : '';
     $('indOn').innerHTML = (cfg.inds.length || cfg.vol) ? volRow + cfg.inds.map(i => { const d = IND[i.id]; if (!d) return '';
       return `<div class="ion${i.hidden ? ' hid' : ''}" data-uid="${i.uid}"><span>${esc(d.short(indInputs(d, i)))}</span>`
         + `<button data-act="eye" title="${i.hidden ? 'Mostrar' : 'Ocultar'}" aria-label="${i.hidden ? 'Mostrar' : 'Ocultar'}">${eyeSvg}</button>`
-        + `<button data-act="cfg" title="Ajustes" aria-label="Ajustes">${gearSvg}</button><button data-act="del" title="Quitar" aria-label="Quitar">${xSvg}</button></div>`; }).join('')
+        + `<button data-act="info" title="¿Qué es y para qué sirve?" aria-label="¿Qué es y para qué sirve?" aria-haspopup="dialog">${infoSvg}</button><button data-act="cfg" title="Ajustes" aria-label="Ajustes">${gearSvg}</button><button data-act="del" title="Quitar" aria-label="Quitar">${xSvg}</button></div>`; }).join('')
       : '<div class="empty">No hay indicadores en el gráfico.</div>';
     syncDupBtns();
   };
@@ -5677,7 +5841,7 @@ function renderIndLibrary(){
     const inf = e.target.closest('[data-info]');
     if (inf){ const row = inf.closest('.irow'), cur = row.querySelector('.iabout');
       body.querySelectorAll('.irow .iabout').forEach(x => x.remove()); body.querySelectorAll('.iinfo').forEach(x => x.setAttribute('aria-expanded', 'false'));
-      if (!cur){ const p = document.createElement('p'); p.className = 'iabout'; p.textContent = IND_ABOUT[inf.dataset.info]; row.append(p); inf.setAttribute('aria-expanded', 'true'); }
+      if (!cur){ row.insertAdjacentHTML('beforeend', indInfoHtml(inf.dataset.info)); inf.setAttribute('aria-expanded', 'true'); }
       return; }
     const st = e.target.closest('[data-fav]');
     if (st){ toggleFav(st.dataset.fav); draw(); return; }
@@ -5689,6 +5853,7 @@ function renderIndLibrary(){
     const b = e.target.closest('[data-act]'), r = e.target.closest('[data-uid]'); if (!b || !r) return;
     if (r.dataset.uid === '__vol'){ volAct(b.dataset.act, b); draw(); return; }
     const inst = cfg.inds.find(i => i.uid === r.dataset.uid); if (!inst) return;
+    if (b.dataset.act === 'info') indInfoOpen(inst.id, inst, b);
     if (b.dataset.act === 'cfg') openIndSettings(inst.uid);
     if (b.dataset.act === 'eye'){ setIndHidden(inst, !inst.hidden); draw(); }
     if (b.dataset.act === 'del'){ removeInd(inst.uid); }
@@ -5706,7 +5871,7 @@ function openIndSettings(uid){
     if (i.type === 'src') return `<label>${i.label}<select data-in="${i.k}">${SRC_OPTS.map(([v, n]) => `<option value="${v}"${p[i.k] === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
     return `<label>${i.label}<input type="number" data-in="${i.k}" value="${p[i.k]}" min="${i.min}" max="${i.max}" step="${i.type === 'int' ? 1 : i.step}"></label>`;
   };
-  $('indDlgBody').innerHTML = (IND_ABOUT[def.id] ? `<p class="iabout"><b>¿Para qué sirve?</b> ${esc(IND_ABOUT[def.id])}</p>` : '') + `<div class="iform">${def.inputs.length ? def.inputs.map(field).join('') : '<p class="hint">Este indicador no tiene parámetros.</p>'}</div>
+  $('indDlgBody').innerHTML = `<details class="iaD"><summary>¿Qué es y para qué sirve?</summary>${indInfoHtml(def.id)}</details>` + `<div class="iform">${def.inputs.length ? def.inputs.map(field).join('') : '<p class="hint">Este indicador no tiene parámetros.</p>'}</div>
     <h3>Estilo</h3><div class="iform">${def.plots.map(pl => `<label class="icol"><input type="color" data-col="${pl.k}" value="${indColor(inst, pl)}">${esc(pl.name)}</label>`).join('')}</div>
     <label class="icol" style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="indAxis" style="width:16px;height:16px;accent-color:var(--accent)"${inst.axis !== false ? ' checked' : ''}>Mostrar el valor en el eje de precios</label>
     <div class="ibtns"><button id="indBack">← Biblioteca</button><button id="indReset">Valores por defecto</button><span></span><button id="indDel" class="danger">Quitar</button><button id="indOk" class="ok">Aceptar</button></div>`;
@@ -12111,8 +12276,8 @@ function selectInd(o, pt){
   if (selId || selLevel){ selId = null; if (selLevel) selectLevel(null); syncDtb(); drawLayer.update(); }
   $('itbName').textContent = info.name;
   $('itb').querySelector('[data-ia="eye"]').title = info.hidden ? 'Mostrar' : 'Ocultar';
-  $('itb').querySelector('[data-ia="alert"]').hidden = o.kind !== 'ind';
-  const W = $('wrap').clientWidth, H = $('wrap').clientHeight, bw = 230;
+  for (const k of ['alert', 'info']) $('itb').querySelector(`[data-ia="${k}"]`).hidden = o.kind !== 'ind';
+  const W = $('wrap').clientWidth, H = $('wrap').clientHeight, bw = 260;
   $('itb').style.left = Math.max(6, Math.min(W - bw - 70, pt.x + 14)) + 'px';
   $('itb').style.top = Math.max(6, Math.min(H - 44, pt.y - 44)) + 'px';
   $('itb').hidden = false; markSelLegend();
@@ -12125,6 +12290,7 @@ function selIndAction(a){
   const o = selInd; if (!o) return;
   if (o.kind === 'ind'){
     const inst = cfg.inds.find(i => i.uid === o.id); if (!inst){ clearSelInd(); return; }
+    if (a === 'info') indInfoOpen(inst.id, inst, $('itb').querySelector('[data-ia="info"]'));
     if (a === 'cfg'){ clearSelInd(); openIndSettings(inst.uid); }
     if (a === 'alert'){ clearSelInd(); iaOpen(inst); }
     if (a === 'eye'){ setIndHidden(inst, !inst.hidden); clearSelInd(); }
