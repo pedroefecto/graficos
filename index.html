@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.119.0">
+<meta name="graficos-version" content="1.121.1">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1888,6 +1888,7 @@ Mientras está abierto cambian los números pero **las filas no se mueven**, par
 | Financiación | La tasa de financiación (funding) y el tiempo que falta para el próximo cobro. **Positiva** (verde): los largos pagan a los cortos. **Negativa** (roja): los cortos pagan a los largos |
 
 - Son las **últimas 24 horas**, como en Bitunix y Binance, no desde medianoche.
+- El **%** que va junto al precio es el cambio en esas mismas 24 horas. Sale igual en todas las temporalidades.
 - Son siempre del **mercado elegido**: con Bitunix, los de Bitunix. En Binance Spot no hay financiación.
 - En **Bolsa y forex** (Yahoo) son los de la sesión de hoy; en las divisas no hay volumen.
 - En la repetición de mercado y con varios gráficos a la vez no salen. En el iPhone, desliza la barra de arriba para verlos; con Bitunix, la financiación que sale ahí es la del **último cobro** (la del próximo solo se puede leer desde el PC).
@@ -2494,7 +2495,7 @@ Sirve para ver tus posiciones y órdenes reales encima del gráfico. Gráficos *
 3. **Posiciones**: tus posiciones abiertas con entrada, tamaño, apalancamiento, precio de liquidación y PnL.
 4. **Órdenes abiertas**: tus órdenes límite, stop y TP pendientes.
 5. **Opciones**:
-   - *Mostrar en el gráfico*: dibuja la entrada, el stop, los objetivos y el precio de liquidación como líneas.
+   - *Mostrar en el gráfico*: dibuja la entrada, el stop, los objetivos y el precio de liquidación como líneas, cada una con su etiqueta a la derecha, como en Bitunix. En la de entrada ves si es largo o corto, la cantidad y lo que ganas o pierdes en vivo, en USDT y en % de tu margen. Si tu entrada queda fuera de la vista, su etiqueta se queda en el borde con una flecha (↑ o ↓). Solo salen en el par de la posición y con el mercado **Bitunix Futuros**: si estás en otro, pulsa la posición en el panel y se abre.
    - *Avisar al abrir/cerrar*: te manda un aviso cuando se abre o se cierra una posición.
    - *Usar saldo como capital*: la calculadora de riesgo usa tu saldo real.
 
@@ -9147,20 +9148,32 @@ function updateHeader(){
   if (!barsKey) return;                              // cargando otro par: nada del anterior
   const b = bars[bars.length-1]; if (!b) return;
   const prev = bars[bars.length-2];
-  $('last').textContent = fmt(b.close);
-  $('last').className = prev && b.close < prev.close ? 'down' : 'up';
-  // variación desde la apertura de la vela diaria aprox.: usamos la vela de hace 24 h si existe
+  /* Bitunix no manda en el historial la vela en curso: hasta el primer precio en directo, la última es la anterior
+     (en 1d, el cierre de ayer). Mientras tanto se enseña el último precio del mercado, si ya se tiene. */
+  const wait = cfg.market === 'bitunix' && !RP && b.closed && b.time + tfSeconds(cfg.tf) <= serverNow()/1000 - 1;
+  const dl = wait && DS.key === dsKey() && DS.d && DS.d.last && Date.now() - DS.d.at < 40000 ? DS.d.last : null, now = dl || b.close;
+  $('last').textContent = fmt(now);
+  $('last').className = (dl ? now < b.close : prev && b.close < prev.close) ? 'down' : 'up';
+  // cambio en 24 h: contra el precio de hace 24 h que da el propio mercado, así sale igual en todas las temporalidades
   const el = $('chg');
   if (cfg.market === 'yahoo' && yPrevClose){
     const pct = (b.close/yPrevClose - 1)*100;
     el.textContent = (pct >= 0 ? '+' : '−') + numES(Math.abs(pct), 2) + ' % hoy'; el.className = pct >= 0 ? 'up' : 'down'; return;
   }
-  const ref = barAt(b.time - 86400);
-  if (ref){
-    const pct = (b.close/ref.close - 1)*100;
-    el.innerHTML = (pct>=0?'+':'') + pct.toFixed(2) + '%<span class="chg24"> 24 h</span>';
-    el.className = pct >= 0 ? 'up' : 'down';
+  const base = wait && !dl ? null : dayBase(b);
+  if (base){
+    const pct = (now/base - 1)*100;
+    el.innerHTML = (pct >= 0 ? '+' : '−') + numES(Math.abs(pct), 2) + ' %<span class="chg24"> 24 h</span>';
+    el.className = pct >= 0 ? 'up' : 'down'; el.title = 'Cuánto ha cambiado el precio en las últimas 24 horas';
   } else { el.textContent = ''; }
+}
+// Precio de hace 24 h. En la repetición (y si el mercado no contesta) se busca en las velas cargadas
+function dayBase(b){
+  if (!RP){
+    if (DS.key === dsKey() && DS.d && DS.d.base && Date.now() - DS.d.at < 600000) return DS.d.base;
+    if (DS.key !== dsKey() || !DS.fail || tfSeconds(cfg.tf) > 3600) return null;
+  }
+  const ref = barAt(b.time - 86400); return ref ? ref.close : null;
 }
 /* Datos del día junto al precio: máximo, mínimo y volumen de 24 h y tasa de financiación, del mercado elegido.
    En Yahoo son los de la sesión de hoy (vienen con las velas) y no hay financiación; en Spot tampoco la hay. */
@@ -9186,29 +9199,30 @@ async function dsBitunixFund(sym){
     ws.onerror = ws.onclose = () => end(null);
   });
 }
-async function dsFetch(market, sym){
+async function dsFetch(market, sym, lite){       // lite: solo para el % de 24 h, sin financiación
   const soft = p => p.catch(() => null);          // si falla la financiación, lo demás se enseña igual
   if (market === 'bitunix'){
-    const [T, fund] = await Promise.all([bitunixGet('/api/v1/futures/market/tickers', {symbols:sym}), soft(dsBitunixFund(sym))]);
+    const [T, fund] = await Promise.all([bitunixGet('/api/v1/futures/market/tickers', {symbols:sym}), lite ? null : soft(dsBitunixFund(sym))]);
     const t = (T || []).find(x => x.symbol === sym); if (!t) throw new Error('sin datos');
-    return {hi:dsNum(t.high), lo:dsNum(t.low), vol:dsNum(t.quoteVol), fund};
+    return {hi:dsNum(t.high), lo:dsNum(t.low), vol:dsNum(t.quoteVol), base:dsNum(t.open), last:dsNum(t.lastPrice || t.last), fund};
   }
   const spot = market === 'spot', base = spot ? 'https://api.binance.com/api/v3/' : 'https://fapi.binance.com/fapi/v1/', s = encodeURIComponent(sym);
-  const [t, p] = await Promise.all([dsJson(base + 'ticker/24hr?symbol=' + s), spot ? null : soft(dsJson(base + 'premiumIndex?symbol=' + s))]);
-  return {hi:dsNum(t.highPrice), lo:dsNum(t.lowPrice), vol:dsNum(t.quoteVolume),
+  const [t, p] = await Promise.all([dsJson(base + 'ticker/24hr?symbol=' + s), spot || lite ? null : soft(dsJson(base + 'premiumIndex?symbol=' + s))]);
+  return {hi:dsNum(t.highPrice), lo:dsNum(t.lowPrice), vol:dsNum(t.quoteVolume), base:dsNum(t.openPrice),
     fund: p && p.lastFundingRate != null && p.lastFundingRate !== '' ? {pct:p.lastFundingRate*100, next:+p.nextFundingTime || null, hours:null} : null};
 }
 async function dsLoad(){
   const key = dsKey();
-  if (DS.key !== key){ DS.key = key; DS.d = null; DS.t = 0; DS.busy = false; }
-  if (cfg.dayStats === false || EMB || RP || document.hidden || cfg.market === 'yahoo' || DS.busy || Date.now() - DS.t < (APP ? 10000 : 30000)) return;
+  if (DS.key !== key){ DS.key = key; DS.d = null; DS.t = 0; DS.busy = false; DS.fail = false; }
+  const lite = cfg.dayStats === false || EMB;
+  if (RP || document.hidden || cfg.market === 'yahoo' || DS.busy || Date.now() - DS.t < (APP && !lite || DS.fail ? 10000 : 30000)) return;
   DS.busy = true; DS.t = Date.now();
   try{
-    const d = await dsFetch(cfg.market, cfg.symbol); if (DS.key !== key) return;
+    const d = await dsFetch(cfg.market, cfg.symbol, lite); if (DS.key !== key) return;
     if (!d.fund && DS.d && DS.d.fund && (DS.d.fund.paid || DS.d.fund.next > serverNow())) d.fund = DS.d.fund;      // un fallo suelto no borra la última buena
-    d.at = Date.now(); DS.d = d;
-  }catch(e){}
-  finally{ if (DS.key === key){ DS.busy = false; dsPaint(); } }
+    d.at = Date.now(); DS.d = d; DS.fail = false;
+  }catch(e){ if (DS.key === key) DS.fail = true; }
+  finally{ if (DS.key === key){ DS.busy = false; dsPaint(); updateHeader(); } }
 }
 function dsPaint(){
   const el = $('dayStats'), last = bars[bars.length-1], yh = cfg.market === 'yahoo';
@@ -9216,7 +9230,7 @@ function dsPaint(){
   if (yh) d = yMeta && yMeta.symbol === yahooSym(cfg.symbol) ? {hi:dsNum(yMeta.regularMarketDayHigh), lo:dsNum(yMeta.regularMarketDayLow), vol:dsNum(yMeta.regularMarketVolume), at:Date.now()} : null;
   let h = '';
   // en la repetición no se enseñan (serían datos del futuro); con más de 2 min sin respuesta tampoco (serían viejos)
-  if (cfg.dayStats !== false && !RP && barsKey && d && last && Date.now() - d.at < 120000){
+  if (cfg.dayStats !== false && !EMB && !RP && barsKey && d && last && Date.now() - d.at < 120000){
     const per = yh ? 'hoy' : '24 h', when = yh ? 'en la sesión de hoy' : 'en las últimas 24 horas', q = yh ? '' : dsQuote(cfg.symbol);
     const it = (name, short, val, tip, cls) => { h += `<span title="${esc(tip)}"><small><span class="l">${name}</span><span class="s">${short}</span></small><b${cls ? ` class="${cls}"` : ''}>${val}</b></span>`; };
     if (d.hi) it('Máx. ' + per, `Máx.<span class="x"> ${per}</span>`, fmt(yh ? d.hi : Math.max(d.hi, last.close)), `Precio más alto ${when}.`);
@@ -10564,7 +10578,7 @@ const HELP = {
   vpRows:'En cuántas franjas de precio se divide el perfil. Más filas = más detalle; menos filas = zonas más claras.',
   vpVa:'Qué % del volumen total forma el área de valor alrededor del POC. Lo estándar es 70 %.',
   bxHow:'En la web de Bitunix: <b>Perfil → Gestión de API → Crear API</b>. Ponle un nombre («Gráficos») y marca <b>solo el permiso de lectura</b>: nada de operar ni de retirar. Bitunix te pedirá el código de verificación. Copia la <b>API key</b> y la <b>Secret key</b> (la secreta solo se ve una vez) y pégalas aquí. La app las guarda cifradas con Windows en este equipo y no entran en las copias de seguridad.',
-  bxChart:'Dibuja en el gráfico del par que tengas abierto (en Bitunix) tu <b>entrada</b> con el PnL en vivo, la <b>liquidación</b>, el <b>TP y el SL</b> con lo que ganarías o perderías, y tus <b>órdenes límite</b> pendientes.',
+  bxChart:'Dibuja en el gráfico del par que tengas abierto (en Bitunix) tu <b>entrada</b> con el lado, la cantidad y la ganancia en vivo, la <b>liquidación</b>, el <b>TP y el SL</b> con lo que ganarías o perderías, y tus <b>órdenes límite</b> pendientes.',
   bxNotify:'Te avisa (con el sonido, la notificación de Windows y Telegram que tengas en Alertas) cuando se abre, se cierra o cambia de tamaño una posición, por ejemplo si salta tu SL o tu TP.',
   bxCap:'Pone tu saldo total de Bitunix como capital de la calculadora de riesgo y lo mantiene actualizado, para que el tamaño de posición siempre salga con tu dinero real.',
   calc:'Escribe la <b>entrada</b> y el <b>stop</b> y te dice la <b>cantidad</b> exacta a abrir para perder solo tu % de riesgo si salta el stop. Con el <b>apalancamiento</b> calcula el margen y te avisa si la liquidación queda antes que el stop. El objetivo es opcional: añade la ganancia y el R:R. La liquidación es aproximada (margen aislado, sin comisiones).',
@@ -10743,6 +10757,7 @@ async function bxPoll(){
       }
     }
   }catch(e){ bx.err = e && e.message || 'error'; }
+  try{ await Promise.race([bxDecLoad(), pause(3000)]); }catch(e){}      // si no contesta, se sigue con la estimación
   bxBusy = false;
   bxEvents();
   try{ localStorage.setItem(BX_SHARE, JSON.stringify({...bx, hint:bx.hint})); }catch(e){}
@@ -10755,17 +10770,32 @@ function bxEvents(){
   if (bxPrevPos && cfg.bx.notify){
     for (const [id, p] of now){
       const o = bxPrevPos.get(id);
-      if (!o) fireAlert(`Bitunix: posición abierta ${p.symbol} ${bxSideTxt(bxSide(p))}`, `${numES(bxNum(p.qty), 4)} a ${fmtP(p.avgOpenPrice)} · ${p.leverage}×`, bxNum(p.avgOpenPrice));
-      else if (bxNum(o.qty) !== bxNum(p.qty)) fireAlert(`Bitunix: posición ${bxNum(p.qty) > bxNum(o.qty) ? 'aumentada' : 'reducida'} ${p.symbol}`, `${numES(bxNum(o.qty), 4)} → ${numES(bxNum(p.qty), 4)} · entrada ${fmtP(p.avgOpenPrice)}`, bxNum(p.avgOpenPrice));
+      if (!o) fireAlert(`Bitunix: posición abierta ${p.symbol} ${bxSideTxt(bxSide(p))}`, `${bxQty(p.qty)} a ${fmtP(p.avgOpenPrice, p.symbol)} · ${p.leverage}×`, bxNum(p.avgOpenPrice), null, false, undefined, bxAl(p.symbol));
+      else if (bxNum(o.qty) !== bxNum(p.qty)) fireAlert(`Bitunix: posición ${bxNum(p.qty) > bxNum(o.qty) ? 'aumentada' : 'reducida'} ${p.symbol}`, `${bxQty(o.qty)} → ${bxQty(p.qty)} · entrada ${fmtP(p.avgOpenPrice, p.symbol)}`, bxNum(p.avgOpenPrice), null, false, undefined, bxAl(p.symbol));
     }
     for (const [id, o] of bxPrevPos) if (!now.has(id)){
       const {pnl} = bxLivePnl(o);
-      fireAlert(`Bitunix: posición cerrada ${o.symbol} ${bxSideTxt(bxSide(o))}`, `Resultado aprox. ${sgnUSDT(pnl)} USDT`, bxNum(o.avgOpenPrice));
+      fireAlert(`Bitunix: posición cerrada ${o.symbol} ${bxSideTxt(bxSide(o))}`, `Resultado aprox. ${sgnUSDT(pnl)} USDT`, bxNum(o.avgOpenPrice), null, false, undefined, bxAl(o.symbol));
     }
   }
   bxPrevPos = now;
 }
-const fmtP = v => fmt(bxNum(v));
+/* Decimales de cada par (no los del gráfico abierto): salen de sus precios en Bitunix y se guardan en bx.dec.
+   En la entrada media se redondea a los del par; en órdenes, TP y SL se respeta el precio tal como lo pusiste. */
+const decsOf = v => { const s = String(v ?? ''), i = s.indexOf('.'); return i < 0 || /e/i.test(s) ? 0 : s.length - i - 1; };
+const decsGuess = v => { v = Math.abs(+v); return !(v > 0) || v >= 100 ? 2 : v >= 1 ? 4 : Math.min(8, 3 - Math.floor(Math.log10(v))); };      // sin datos del par: 4 cifras con valor
+const bxDecs = (sym, v) => { const d = (bx.dec || {})[sym]; return d != null ? d : cfg.market === 'bitunix' && cfg.symbol === sym && barsKey ? pricePrec : decsGuess(bxNum(v)); };
+const fmtP = (v, sym, exact) => numES(bxNum(v), Math.min(8, Math.max(bxDecs(sym, v), exact ? decsOf(v) : 0)));
+const bxQty = v => { const n = bxNum(v); return numES(n, Math.min(6, decsOf(n))); };      // cantidad sin ceros de relleno
+const bxAl = sym => ({sym, market:'bitunix', fmt:v => fmtP(v, sym)});
+async function bxDecLoad(){
+  const need = [...new Set([...bx.pos, ...bx.ord, ...bx.tpsl].map(x => x.symbol).filter(x => x && (bx.dec || {})[x] == null))];
+  if (!need.length || Date.now() - (bxDecLoad.at || 0) < 20000 && need.every(x => bxDecLoad.tried.has(x))) return;
+  bxDecLoad.at = Date.now(); bxDecLoad.tried = new Set(need);
+  const T = await bitunixTickers(need), dec = {...(bx.dec || {})};
+  for (const t of T) dec[t.symbol] = Math.min(8, Math.max(2, ...[t.lastPrice, t.last, t.markPrice, t.open, t.high, t.low].map(decsOf)));
+  bx.dec = dec;
+}
 function bxRender(){
   const st = $('bxState');
   $('bxForm').hidden = bx.connected; $('bxDisconnect').hidden = !bx.connected || !bxMaster;
@@ -10783,8 +10813,8 @@ function bxRender(){
     const liq = bxNum(p.liqPrice);
     el.innerHTML = `<span class="s">${esc(p.symbol)}<span class="tag ${d === 1 ? 'L' : 'S'}">${bxSideTxt(d)} ${esc(String(p.leverage || ''))}×</span></span>
       <span class="pnl ${pnl >= 0 ? 'up' : 'dn'}">${sgnUSDT(pnl)} USDT</span>
-      <span class="d">${numES(bxNum(p.qty), 4)} · entrada ${fmtP(p.avgOpenPrice)}</span><span class="d r ${pnl >= 0 ? 'up' : 'dn'}">${sgnUSDT(roe).replace(' USDT', '')} %</span>
-      <span class="d">${liq > 0 ? 'Liquidación ' + fmtP(liq) : 'Sin liquidación'}</span><span class="d r">margen ${numES(bxNum(p.margin), 2)}</span>`;
+      <span class="d">${bxQty(p.qty)} · entrada ${fmtP(p.avgOpenPrice, p.symbol)}</span><span class="d r ${pnl >= 0 ? 'up' : 'dn'}">${sgnUSDT(roe).replace(' USDT', '')} %</span>
+      <span class="d">${liq > 0 ? 'Liquidación ' + fmtP(liq, p.symbol) : 'Sin liquidación'}</span><span class="d r">margen ${numES(bxNum(p.margin), 2)}</span>`;
     el.onclick = () => bxGoto(p.symbol);
     P.append(el);
   }
@@ -10794,11 +10824,11 @@ function bxRender(){
   for (const o of bx.ord){
     const buy = String(o.side || '').toUpperCase() === 'BUY', type = String(o.orderType || o.type || '').toUpperCase();
     rows.push({sym:o.symbol, txt:`${buy ? 'Compra' : 'Venta'} ${type === 'MARKET' ? 'a mercado' : 'límite'}${o.reduceOnly ? ' (cierre)' : ''}`, cls: buy ? 'L' : 'S',
-      d:`${numES(bxNum(o.qty), 4)} a ${fmtP(o.price)}`, r:[bxNum(o.tpPrice) ? 'TP ' + fmtP(o.tpPrice) : '', bxNum(o.slPrice) ? 'SL ' + fmtP(o.slPrice) : ''].filter(Boolean).join(' · ')});
+      d:`${bxQty(o.qty)} a ${fmtP(o.price, o.symbol, true)}`, r:[bxNum(o.tpPrice) ? 'TP ' + fmtP(o.tpPrice, o.symbol, true) : '', bxNum(o.slPrice) ? 'SL ' + fmtP(o.slPrice, o.symbol, true) : ''].filter(Boolean).join(' · ')});
   }
   for (const t of bx.tpsl){
-    if (bxNum(t.tpPrice)) rows.push({sym:t.symbol, txt:'Take profit', cls:'L', d:`${t.tpQty ? numES(bxNum(t.tpQty), 4) + ' a ' : ''}${fmtP(t.tpPrice)}`, r:''});
-    if (bxNum(t.slPrice)) rows.push({sym:t.symbol, txt:'Stop loss', cls:'S', d:`${t.slQty ? numES(bxNum(t.slQty), 4) + ' a ' : ''}${fmtP(t.slPrice)}`, r:''});
+    if (bxNum(t.tpPrice)) rows.push({sym:t.symbol, txt:'Take profit', cls:'L', d:`${t.tpQty ? bxQty(t.tpQty) + ' a ' : ''}${fmtP(t.tpPrice, t.symbol, true)}`, r:''});
+    if (bxNum(t.slPrice)) rows.push({sym:t.symbol, txt:'Stop loss', cls:'S', d:`${t.slQty ? bxQty(t.slQty) + ' a ' : ''}${fmtP(t.slPrice, t.symbol, true)}`, r:''});
   }
   if (!rows.length){ const e = document.createElement('div'); e.className = 'empty'; e.textContent = bx.connected ? 'No tienes órdenes abiertas.' : '—'; O.append(e); }
   for (const r of rows){
@@ -10839,12 +10869,69 @@ function bxDrawLines(){
   }
   for (const o of bx.ord.filter(o => o.symbol === cfg.symbol)){
     const buy = String(o.side || '').toUpperCase() === 'BUY';
-    mk(bxNum(o.price), buy ? '#4db6ac' : '#e57373', `${buy ? 'Compra' : 'Venta'} límite ${numES(bxNum(o.qty), 4)}${o.reduceOnly ? ' (cierre)' : ''}`, S.Dotted, 'ord', o);
+    mk(bxNum(o.price), buy ? '#4db6ac' : '#e57373', `${buy ? 'Compra' : 'Venta'} límite ${bxQty(o.qty)}${o.reduceOnly ? ' (cierre)' : ''}`, S.Dotted, 'ord', o);
     if (bxNum(o.tpPrice)) mk(bxNum(o.tpPrice), '#26a69a', 'TP de la orden', S.Dotted, 'tp', o);
     if (bxNum(o.slPrice)) mk(bxNum(o.slPrice), '#ef5350', 'SL de la orden', S.Dotted, 'sl', o);
   }
 }
-function bxPosTitle(p){ const {pnl, roe} = bxLivePnl(p); return `${bxSideTxt(bxSide(p))} ${numES(bxNum(p.qty), 4)} · ${sgnUSDT(pnl)} USDT (${(roe >= 0 ? '+' : '−') + numES(Math.abs(roe), 2)} %)`; }
+function bxPosTitle(p){ const {pnl, roe} = bxLivePnl(p); return `${bxSideTxt(bxSide(p))} ${bxQty(p.qty)} · ${sgnUSDT(pnl)} USDT (${(roe >= 0 ? '+' : '−') + numES(Math.abs(roe), 2)} %)`; }
+// Etiqueta sobre cada línea, a la derecha y con el estilo de Bitunix: [Corto 0,0061 | +0,23 (+2,31 %)], pequeñas para no tapar velas.
+// La librería no pinta el título de una línea si su precio en el eje lo dibujamos nosotros (axisLabelVisible:false),
+// así que se dibuja aquí. Si tu entrada queda fuera de la vista, su etiqueta se queda en el borde con una flecha.
+class BxLabelsPrim {
+  constructor(){ this._req = null; this._v = [{zOrder:() => 'top', renderer:() => ({draw:t => this.draw(t)})}]; }
+  attached(p){ this._req = p.requestUpdate; } detached(){ this._req = null; }
+  update(){ if (this._req) this._req(); } updateAllViews(){} paneViews(){ return this._v; }
+  // Borde derecho de las etiquetas: deja libre la columna del libro y la de liquidaciones, con sus importes
+  right(W){
+    if (W < 700) return W - 10;
+    const hm = cfg.hm && cfg.hm.on, hmW = Math.min(140, W*0.12);
+    if (cfg.lq && cfg.lq.zones && cfg.lq.side && LZ.curL) return W - 2 - (hm && cfg.hm.book ? hmW + 6 : 0) - Math.min(110, W*0.09) - 150;
+    if (hm && (cfg.hm.book || cfg.hm.walls)) return W - 2 - hmW - (cfg.hm.walls ? 80 : 12);
+    return W - 70;
+  }
+  draw(target){
+    if (!bxLines.length) return;
+    target.useMediaCoordinateSpace(({context:ctx, mediaSize:M}) => {
+      const H = 15, G = H + 2, list = [];
+      for (const l of bxLines){
+        const o = l.line.options(), y0 = candles.priceToCoordinate(o.price); if (y0 == null) continue;
+        const pos = l.kind === 'pos', out = y0 < 0 ? -1 : y0 > M.height ? 1 : 0;
+        if (out && !pos) continue;
+        let tag, val, vc = o.color;
+        if (pos){
+          const {pnl, roe} = bxLivePnl(l.ref);
+          tag = `${out < 0 ? '↑ ' : out > 0 ? '↓ ' : ''}${bxSideTxt(bxSide(l.ref))} ${bxQty(l.ref.qty)}`;
+          val = `${sgnUSDT(pnl)} (${sgnUSDT(roe)} %)${out ? ' · entrada ' + fmt(o.price) : ''}`; vc = pnl >= 0 ? '#26a69a' : '#ef5350';
+        } else {
+          const i = o.title.indexOf(' · ');                      // «TP · +3,28 USDT»; las demás llevan su precio
+          tag = i < 0 ? o.title : o.title.slice(0, i); val = i < 0 ? fmt(o.price) : o.title.slice(i + 3).replace(' USDT', '');
+          if (l.kind === 'liq' && bxLines.filter(x => x.kind === 'liq').length < 2) tag = 'Liquidación';      // con largo y corto a la vez sí dice de cuál es
+        }
+        list.push({pos, y0, y:Math.min(M.height - H/2 - 2, Math.max(H/2 + 2, y0)), tag, val, vc, col:o.color});
+      }
+      if (!list.length) return;
+      // si hay líneas muy juntas, la de tu entrada se queda en su sitio y las demás se apartan para que se lean todas
+      list.sort((a, b) => a.y0 - b.y0);
+      const c = Math.max(0, list.findIndex(l => l.pos));
+      for (let i = c - 1; i >= 0; i--) list[i].y = Math.min(list[i].y, list[i+1].y - G);
+      for (let i = c + 1; i < list.length; i++) list[i].y = Math.max(list[i].y, list[i-1].y + G);
+      ctx.save(); ctx.font = '600 10px Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      const xr = this.right(M.width);
+      for (const l of list){
+        const w1 = Math.ceil(ctx.measureText(l.tag).width) + 8, w = w1 + Math.ceil(ctx.measureText(l.val).width) + 9;
+        const x = Math.round(Math.max(4, xr - w)), y = Math.round(l.y - H/2), box = (bx, bw, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, y, bw, H, r) : ctx.rect(bx, y, bw, H); };
+        ctx.fillStyle = 'rgba(15,18,22,.96)'; box(x, w, 3); ctx.fill();
+        ctx.fillStyle = l.col; box(x, w1, [3, 0, 0, 3]); ctx.fill();
+        ctx.strokeStyle = l.col; ctx.lineWidth = 1; box(x, w, 3); ctx.stroke();
+        ctx.fillStyle = l.col === '#ff9800' ? '#0f1216' : '#fff'; ctx.fillText(l.tag, x + 4, y + H/2 + 0.5);
+        ctx.fillStyle = l.vc; ctx.fillText(l.val, x + w1 + 4, y + H/2 + 0.5);
+      }
+      ctx.restore();
+    });
+  }
+}
+const bxLabels = new BxLabelsPrim();          // se engancha al final, después de las liquidaciones, para quedar por encima
 // En cada tick se actualiza el PnL de la línea de entrada
 function bxTick(){ for (const l of bxLines) if (l.kind === 'pos') l.line.applyOptions({title: bxPosTitle(l.ref)}); }
 async function bxInit(){
@@ -13869,6 +13956,7 @@ class LiqZonesPrim {
 }
 const lqPrim = new LiqPrim(), lzPrim = new LiqZonesPrim();
 candles.attachPrimitive(lzPrim); candles.attachPrimitive(lqPrim);
+candles.attachPrimitive(bxLabels);
 
 /* ---------- Info al pasar el ratón ---------- */
 const lqTip = document.createElement('div'); lqTip.id = 'lqTip'; lqTip.hidden = true; $('wrap').append(lqTip);
@@ -18092,7 +18180,7 @@ function djRender(){
   const L = djLoad(), open = L.filter(e => !e.t1), {done, rows} = djStats(), col = v => v > 0 ? 'up' : v < 0 ? 'dn' : '';
   let h = '';
   if (open.length) h += `<p class="cfVer"><b>Abiertas</b></p><table class="trTab">${open.map(e => { const now = e.sym === cfg.symbol ? djPrice() : null, r = now ? (now/e.p0 - 1)*e.side : null;
-    return `<tr><td>${esc(e.sym.replace(/USDT$/, ''))} ${e.side > 0 ? '▲ largo' : '▼ corto'}<br><small>${djD(e.t0)} · ${numES(e.p0, e.p0 >= 100 ? 1 : 4)}${e.src === 'bitunix' ? ' · Bitunix' : ''}</small></td><td class="${col(r)}">${djPct(r)}</td><td>${e.src === 'bitunix' ? '' : `<button data-djc="${e.id}">Cerrar</button>`}</td></tr>`; }).join('')}</table>`;
+    return `<tr><td>${esc(e.sym.replace(/USDT$/, ''))} ${e.side > 0 ? '▲ largo' : '▼ corto'}<br><small>${djD(e.t0)} · ${numES(e.p0, decsGuess(e.p0))}${e.src === 'bitunix' ? ' · Bitunix' : ''}</small></td><td class="${col(r)}">${djPct(r)}</td><td>${e.src === 'bitunix' ? '' : `<button data-djc="${e.id}">Cerrar</button>`}</td></tr>`; }).join('')}</table>`;
   if (done.length){
     const tot = done.reduce((s, e) => s + e.r, 0), win = done.filter(e => e.r > 0).length;
     h += `<div class="trHead"><b class="${col(tot)}">${djPct(tot/done.length)}</b> <span>de media por operación · ${done.length} cerradas · ${Math.round(win/done.length*100)} % ganadoras</span></div>`;
@@ -18119,7 +18207,7 @@ function djCsv(){
 }
 function djWire(){
   if (!$('djL')) return;
-  const add = side => { const p = djPrice(); if (!p){ toast('Diario', 'No hay precio todavía.', 'info', 2500); return; } djOpen({src:'manual', sym:cfg.symbol, side, p0:p}); toast('Diario', `Apuntado ${side > 0 ? 'largo' : 'corto'} en ${cfg.symbol} a ${numES(p, p >= 100 ? 1 : 4)}, con la foto del Resumen.`, 'info', 3000); };
+  const add = side => { const p = djPrice(); if (!p){ toast('Diario', 'No hay precio todavía.', 'info', 2500); return; } djOpen({src:'manual', sym:cfg.symbol, side, p0:p}); toast('Diario', `Apuntado ${side > 0 ? 'largo' : 'corto'} en ${cfg.symbol} a ${numES(p, decsGuess(p))}, con la foto del Resumen.`, 'info', 3000); };
   $('djL').onclick = () => add(1); $('djS').onclick = () => add(-1);
   djRender();
 }
