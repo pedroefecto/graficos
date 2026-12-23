@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.116.0">
+<meta name="graficos-version" content="1.118.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -333,9 +333,11 @@ main{position:relative;flex:1;display:flex;min-height:0}   /* min-height:0 → l
 #wsMenu .wsI{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;height:auto;min-height:0;line-height:1.3;text-align:left;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--ink);cursor:pointer}
 #wsMenu .wsI:hover{background:#232a35}#wsMenu .wsI.on{box-shadow:inset 2px 0 0 var(--accent);background:rgba(240,185,11,.07)}#wsMenu .wsI b{font-size:13px}#wsMenu .wsI em{font-style:normal;font-size:11px;color:var(--dim);align-self:center}
 #wsMenu .wsI small{grid-column:1/-1;font-size:11.5px;color:var(--dim);line-height:1.4}#wsMenu .wsS{padding:8px 10px 2px;font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase}
-#wsMenu .wsU{display:flex;align-items:center}#wsMenu .wsU .wsI{flex:1}#wsMenu .wsDel{border:0;background:transparent;color:var(--dim);font-size:16px;cursor:pointer;padding:4px 8px}#wsMenu .wsDel:hover{color:#ef5350}
+#wsMenu .wsU{display:flex;align-items:center}#wsMenu .wsU .wsI{flex:1}#wsMenu .wsDel{border:0;background:transparent;color:var(--dim);font-size:16px;cursor:pointer;padding:4px 8px}#wsMenu .wsDel:hover{color:var(--ink)}
 #wsMenu .wsTf{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;color:var(--dim);cursor:pointer}#wsMenu .wsTf input{accent-color:var(--accent)}
 #wsMenu .wsSave{width:100%;margin-top:2px;padding:8px;border:1px dashed #3a414c;border-radius:7px;background:transparent;color:var(--ink);font-size:12.5px;cursor:pointer}#wsMenu .wsSave:hover{border-color:var(--accent)}
+#wsMenu [hidden]{display:none!important}#wsMenu .wsForm{display:flex;gap:6px;margin-top:2px;padding:2px}#wsMenu .wsForm input{flex:1;min-width:0;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:13px}#wsMenu .wsI i{font-style:normal;color:var(--accent)}#wsMenu .wsEdB{padding:4px 4px 8px;font-size:11.5px;color:var(--dim);line-height:1.4}#wsMenu .wsEdB button{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);cursor:pointer}#wsMenu .wsEdB button:hover{border-color:var(--accent)}
+#wsMenu .wsForm button{height:32px;padding:0 12px;border:0;border-radius:7px;background:var(--accent);color:#111;font-weight:600;cursor:pointer}
 #tour{position:fixed;inset:0;z-index:100}#tourHl{position:fixed;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.62),0 0 0 2px var(--accent);transition:all .2s;pointer-events:none}
 #tourCard{position:fixed;width:330px;padding:14px 16px;background:var(--panel);border:1px solid #3a414c;border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,.5);color:var(--ink)}
 #tourCard .tStep{font-size:11px;color:var(--dim)}#tourCard h3{margin:4px 0 6px;font-size:15px}#tourCard p{margin:0;font-size:13px;line-height:1.5;color:var(--dim)}#tourCard p b{color:var(--ink)}
@@ -602,6 +604,8 @@ body:has(#wl.open) #toasts{right:250px}
 #legend>div:empty{display:none}
 #legend b{font-weight:500;color:var(--dim);margin-right:2px}
 #legend .ilegs{display:flex;flex-wrap:wrap;column-gap:12px}
+#legend .wsRow{align-items:center;column-gap:4px;row-gap:2px;padding:0 2px}.ux-focus #legend .wsRow{display:none}
+#legend .wsRow button{pointer-events:auto;height:22px;min-height:0;padding:0 6px;border:0;border-radius:5px;background:transparent;color:var(--dim);font:inherit;cursor:pointer;white-space:nowrap}#legend .wsRow button:hover{color:var(--ink);background:rgba(128,138,150,.18)}#legend .wsRow .wsNew{color:var(--accent);font-weight:600}#legend .wsRow b{color:var(--accent);font-weight:600;margin:0}
 .ileg{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:5px;padding:1px 4px;min-height:24px}
 .ileg .in{color:var(--ink);cursor:pointer}
 #volCfg{position:fixed;z-index:70;width:290px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:13px}
@@ -785,7 +789,7 @@ kbd{display:inline-block;min-width:20px;padding:2px 6px;border:1px solid #3a414c
 #daDlg{position:fixed;inset:0;z-index:62;display:none;align-items:flex-start;justify-content:center;padding:10vh 12px 12px;background:rgba(0,0,0,.5)}#daDlg.open{display:flex}.daBox{width:min(440px,100%);background:var(--panel,#161a22);border:1px solid #2f3642;border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.5);color:var(--ink);padding:0 0 12px}.daHd{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid #2a303b}.daHd b{flex:1;font-size:14px}.daHd .x{border:0;background:transparent;color:var(--dim);font-size:20px;cursor:pointer;line-height:1}.daHelp{margin:8px 14px;font-size:12px;color:var(--dim);line-height:1.5}#daDlg label{display:flex;flex-direction:column;gap:4px;margin:8px 14px;font-size:12px;color:var(--dim)}#daDlg select,#daDlg input{height:32px;font-size:13px;width:100%;box-sizing:border-box}#daDlg input{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 8px}.cdRow{display:flex;align-items:center;gap:8px;margin:8px 14px;font-size:12px}.cdRow span{flex:1;color:var(--dim)}.cdRow input{width:auto!important;flex:0 0 auto}.cdRow input[data-f=p]{width:110px!important}.cdRow input[data-f=t]{width:170px!important;color-scheme:dark}.daBtns{display:flex;justify-content:flex-end;gap:8px;margin:12px 14px 0}.daBtns button{height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.daBtns .pri{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#fff;font-weight:600}
 #mkDlg{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;padding:3vh 2vw;background:rgba(0,0,0,.55)}#mkDlg.open{display:flex}.mkBox{width:min(1200px,100%);height:min(820px,94vh);display:flex;flex-direction:column;background:var(--panel,#161a22);border:1px solid #2f3642;border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.5);color:var(--ink);overflow:hidden}.mkTabs{display:flex;gap:4px;flex-wrap:wrap;flex:1;justify-content:flex-start}#mkDlg .lqmHd b{flex:0 0 auto;margin-right:12px}.mkTabs button,.mkExt{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;height:28px;padding:0 10px;cursor:pointer;font-size:12px}.mkTabs button[aria-pressed=true]{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#fff;font-weight:600}.mkFrame{flex:1;min-height:0;padding:0 10px 10px}.mkFrame iframe{width:100%;height:100%;border:0;border-radius:6px;background:var(--bg)}
 #smcPreset{display:grid!important;grid-template-columns:repeat(4,1fr)}#smcPreset button{padding:0 4px!important;font-size:12px;min-width:0;white-space:nowrap}
-.toast .tUndo{margin-left:auto;align-self:center;height:26px;padding:0 10px;border-radius:6px;border:1px solid var(--accent,#f0b90b);background:transparent;color:var(--accent,#f0b90b);cursor:pointer;font-weight:600;white-space:nowrap}
+.toast:has(.tUndo){grid-template-columns:1fr auto 24px}.toast .tUndo{width:auto;margin-left:auto;align-self:center;height:26px;padding:0 10px;border-radius:6px;border:1px solid var(--accent,#f0b90b);background:transparent;color:var(--accent,#f0b90b);cursor:pointer;font-weight:600;white-space:nowrap}
 #wcDlg{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:12px}#wcDlg.open{display:flex}.wcBox{width:min(980px,100%);background:var(--panel,#161a22);border:1px solid #2f3642;border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.5);color:var(--ink);padding:12px 14px}.wcHd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.wcHd b{flex:1;font-size:15px}.wcHd .wcTf{width:200px}.wcHd .x{border:0;background:transparent;color:var(--dim);font-size:22px;cursor:pointer}#wcChart{width:100%;height:min(52vh,420px);border-radius:6px;overflow:hidden}.wcLeft{font-size:12px;color:var(--dim);text-align:right;margin-top:4px;min-height:16px}.wcLeft.wkc{color:#f0b90b;font-weight:600}.wcLeft.wk{color:#f0b90b;font-weight:600;animation:wkTxt 1.1s ease-in-out infinite}@keyframes wkTxt{50%{opacity:.45}}.wcInfo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px;font-size:11.5px;line-height:1.45}.wcInfo>div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.wcInfo span,.wcInfo i{color:var(--dim)}.wcBtns{display:flex;gap:6px;margin-top:10px}.wcBtns button{height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.wcBtns .pri{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#111;font-weight:700}
 #welDlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:12px}.welBox{width:min(460px,100%);background:var(--panel,#161a22);border:1px solid #2f3642;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);color:var(--ink);padding:20px 22px}.welBox h2{margin:0 0 6px;font-size:19px}.welBox p{margin:0 0 14px;color:var(--dim);font-size:13px;line-height:1.5}.welBox button{display:block;width:100%;height:auto!important;line-height:1.35;text-align:left;margin:0 0 8px;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.welBox button:hover,.welBox button:focus-visible{border-color:var(--accent,#2962ff)}.welBox button b{display:block;font-size:14px}.welBox button small{color:var(--dim);font-size:12px}.welBox button.ghost{background:transparent}.welBox .welTip{margin:10px 0 0;font-size:12px}
 #lqmDlg{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;padding:8vh 12px 12px;background:rgba(0,0,0,.55)}#lqmDlg.open{display:flex}
@@ -1806,9 +1810,19 @@ Cambian de golpe capas, indicadores, tipo de gráfico y temporalidad.
 | Liquidaciones | 15m | Zonas de liquidación con panel, liquidaciones reales e indicador de liquidaciones |
 | Limpio | La que tengas | Solo velas y volumen |
 
-**Guardar lo que tengo ahora como espacio** crea uno tuyo con lo que tengas puesto. La casilla **Cambiar también la temporalidad** decide si el espacio cambia la temporalidad.
+**¿Para qué sirve?** Para no encender y apagar cosas una a una: cada espacio prepara el gráfico para una forma de operar.
 
-**Quitar el espacio.** Arriba del menú, **↩ Quitar el espacio** (o pulsar otra vez el que está marcado) deja el gráfico como lo tenías antes de poner el primer espacio.
+**Saber cuál está puesto.** Arriba a la izquierda del gráfico, debajo del precio, sale **Espacio:** y su nombre. Púlsalo para elegir otro.
+
+**Volver al anterior.** Si pasas de un espacio a otro, al lado sale **↩ Volver a…**. Te devuelve al anterior tal y como lo dejaste, con los cambios que hiciste en él.
+
+**Quitar el espacio.** **✕ Quitar** deja el gráfico como lo tenías antes de poner el primer espacio. Es lo mismo que pulsar en el menú el que está marcado. Si te equivocas, pulsa **Deshacer** en el aviso. Si el espacio había abierto el Bookmap, también lo cierra.
+
+**Ajustar un espacio a tu gusto.** Ponlo y cambia lo que quieras: capas, indicadores, colores, tipo de gráfico o temporalidad. Arriba, junto a su nombre, sale **✓ Guardar cambios**: púlsalo y la próxima vez se abrirá así. Nada se guarda solo, para que no estropees un espacio sin querer. Si solo cambias la temporalidad el botón no sale; en ese caso guárdalo desde **Más → Espacios de trabajo**.
+
+**El lápiz ✎.** En el menú, cada espacio tiene un lápiz para **cambiarle el nombre**. Si es de los de serie y lo has cambiado, ahí está **↺ Volver al original**. Si es tuyo, ahí lo borras.
+
+**Guardar lo que tengo ahora como espacio** crea uno tuyo con lo que tengas puesto: escribe un nombre y pulsa **Guardar**. La casilla **Cambiar también la temporalidad** decide si poner, volver o quitar un espacio cambia la temporalidad.
 
 **Deshacer.** Al borrar una alerta o quitar un par de la lista sale un aviso con **Deshacer** durante unos segundos. Los dibujos y los indicadores se recuperan con **Ctrl + Z**. Si ocultas los dibujos con el ojo, arriba del gráfico sale **«Dibujos ocultos · Mostrar»**, y al elegir una herramienta de dibujo se vuelven a ver solos.
 
@@ -7775,7 +7789,7 @@ function snapDraw(){
   g.font = F(12); g.fillStyle = css('--dim'); g.textAlign = 'right';
   g.fillText(when + '  ·  Gráficos', out.width - 12 * k, mid); g.textAlign = 'left';
   // leyenda (indicadores y valores) arriba a la izquierda, como en pantalla
-  const lines = [...$('legend').children].map(el => el.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(1, 6);
+  const lines = [...$('legend').children].filter(el => !el.classList.contains('wsRow')).map(el => el.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(1, 6);
   let y = H + 8 * k;
   g.font = F(12);
   for (const ln of lines){
@@ -9252,7 +9266,7 @@ function updateLegend(param){
         + `</div>`;
   // la leyenda no se rehace entera en cada tick: así no se pierde el ratón ni el clic en sus botones
   let head = $('legend').querySelector('.lhead');
-  if (!head){ $('legend').innerHTML = '<div class="lhead"></div><div class="ilegs"></div>'; head = $('legend').querySelector('.lhead'); }
+  if (!head){ $('legend').innerHTML = '<div class="lhead"></div><div class="ilegs"></div>'; head = $('legend').querySelector('.lhead'); try{ wsChip(); }catch(e){} }
   const inner = h.slice(5, -6); if (head._h !== inner){ head.innerHTML = inner; head._h = inner; }
   updateIndLegends(barIndex(b.time));
 }
@@ -14300,7 +14314,10 @@ function cmdItems(){
   add('Paneles', 'Historial de avisos (centro de avisos)', () => ncOpen(true), {hint:'Historial de alertas, cascadas, zonas y órdenes'});
   add('Ayuda', 'Guía de uso (manual completo)', () => guiaOpen(), {key:'F1', hint:'Todas las funciones explicadas paso a paso, con buscador'});
   add('Ayuda', 'Guía de bienvenida', () => tourStart(), {hint:'Recorrido de un minuto por la app'});
-  for (const w of wsAll()) add('Espacio de trabajo', w.name, () => wsApply(w.id, cfg.wsTf !== false), {on:cfg.ws === w.id, hint:obShort(w.desc, 90)});
+  if (wsBackTo()) add('Espacio de trabajo', 'Volver a ' + wsBackTo().name, wsBack, {hint:'El espacio anterior, tal y como lo dejaste'});
+  if (wsById(cfg.ws)) add('Espacio de trabajo', 'Guardar cambios en ' + wsById(cfg.ws).name, wsSaveCur, {hint:'La próxima vez se abrirá como lo tienes ahora'});
+  if (cfg.ws) add('Espacio de trabajo', 'Quitar el espacio', wsRestore, {hint:'Deja el gráfico como lo tenías antes de poner espacios'});
+  for (const w of wsAll()) add('Espacio de trabajo', w.name, () => wsPick(w.id), {on:cfg.ws === w.id, hint:obShort(w.desc, 90)});
   for (const [t, n] of [['oscuro', 'Tema oscuro'], ['claro', 'Tema claro'], ['medianoche', 'Tema medianoche']]) add('Tema', n, () => themeSet(t), {on:(cfg.theme || 'oscuro') === t});
   add('Gráfico', 'Buscar par', () => openSym(true), {hint:'Cambiar de moneda o de mercado (Bitunix, Binance)'});
   for (const [ct, nm] of [['velas', 'Velas'], ['huecas', 'Velas huecas'], ['ha', 'Heikin Ashi'], ['barras', 'Barras'], ['linea', 'Línea'], ['area', 'Área'], ['fp', 'Footprint']])
@@ -14378,14 +14395,14 @@ uxApply();
    modo concentración y centro de avisos
    ===================================================================== */
 const proClone = o => JSON.parse(JSON.stringify(o));
-const proIndsOf = list => list.map(([id, p]) => { const def = IND[id]; return def ? {uid:indUid(), id, p:{...indInputs(def), ...(p || {})}, c:{}} : null; }).filter(Boolean);
+const proIndsOf = list => list.map(([id, p, c]) => { const def = IND[id]; return def ? {uid:indUid(), id, p:{...indInputs(def), ...(p || {})}, c:{...(c || {})}} : null; }).filter(Boolean);
 /* ---------- 1. Espacios de trabajo ---------- */
 const SMC_OFF = {struct:false, internal:false, ob:false, fvg:false, liqEq:false, liqSweep:false, pd:false, strongWeak:false, prevD:false, prevW:false, htf:''};
 const SESS_OFF = {asia:false, london:false, ny:false, kzAsia:false, kzLondon:false, kzNyAm:false, kzNyPm:false};
 const WS_BUILTIN = [
   {id:'swing', name:'Swing SMC', tf:'1h', ctype:'velas', desc:'Estructura, order blocks, FVG, liquidez y la temporalidad mayor, con EMA 50/200 y RSI. Para operar a favor de la tendencia en 1h–4h.',
    smc:{struct:true, ob:true, fvg:true, liqEq:true, liqSweep:true, pd:true, strongWeak:true, prevD:true, prevW:true, htf:'4h'}, vol:true, vp:false, sess:{},
-   ofBig:false, hm:false, lq:{zones:false, real:false, panel:false}, inds:[['ema', {len:50}], ['ema', {len:200}], ['rsi', {}]]},
+   ofBig:false, hm:false, lq:{zones:false, real:false, panel:false}, inds:[['ema', {len:50}, {ma:'#42a5f5'}], ['ema', {len:200}, {ma:'#ab47bc'}], ['rsi', {}]]},
   {id:'scalp', name:'Scalping', tf:'5m', ctype:'velas', desc:'1m–5m: estructura interna, FVG, barridos, killzones de Londres y Nueva York, VWAP, EMA 20, operaciones grandes y liquidaciones reales.',
    smc:{struct:true, internal:true, fvg:true, liqEq:true, liqSweep:true, prevD:true}, vol:true, vp:false, sess:{kzLondon:true, kzNyAm:true},
    ofBig:true, hm:false, lq:{zones:false, real:true, panel:false}, inds:[['ema', {len:20}], ['vwap', {}]]},
@@ -14402,24 +14419,133 @@ const WS_BUILTIN = [
 ];
 const WS_KEY = 'graficos.espacios';
 const wsUser = () => { try{ const a = JSON.parse(localStorage.getItem(WS_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } };
-const wsAll = () => [...WS_BUILTIN, ...wsUser()];
+// Cambios guardados por ti en los espacios de serie: {id: {name, y lo que guarda wsSnapshot}}. El original no se toca
+const WS_MOD = 'graficos.espacios.ajustes';
+const wsMods = () => { try{ const o = JSON.parse(localStorage.getItem(WS_MOD) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }catch(e){ return {}; } };
+const wsAll = () => { const m = wsMods(); return [...WS_BUILTIN.map(w => m[w.id] ? {...w, ...m[w.id], id:w.id, mod:true} : w), ...wsUser()]; };
 function wsSnapshot(name){
   return {id:'u' + Date.now().toString(36), name, user:true, tf:cfg.tf, ctype:cfg.ctype || 'velas', desc:'Guardado por ti',
     smcFull:proClone(cfg.smc), vol:!!cfg.vol, vp:!!cfg.vp.on, sessFull:proClone(cfg.sess), ofBig:!!cfg.of.big, hm:!!cfg.hm.on,
     lq:{zones:!!cfg.lq.zones, real:!!cfg.lq.real, panel:!!cfg.lq.panel}, indsFull:proClone(cfg.inds)};
 }
-const WS_PREV = 'graficos.espacios.antes';
+const WS_PREV = 'graficos.espacios.antes', WS_HIST = 'graficos.espacios.pasos';
 const wsPrev = () => { try{ return JSON.parse(localStorage.getItem(WS_PREV) || 'null'); }catch(e){ return null; } };
+// pasos dados de un espacio a otro, para volver al anterior tal y como estaba (con los cambios hechos en él)
+const wsHist = () => { try{ const a = JSON.parse(localStorage.getItem(WS_HIST) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } };
+function wsPut(k, v){ try{ if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); }catch(e){} }
+const wsById = id => id ? wsAll().find(w => w.id === id) : null;
+const wsHasBm = id => { const w = wsById(id); return !!(w && w.bm); };
+// todo lo que un espacio puede cambiar, también el Bookmap
+const wsFull = () => ({...wsSnapshot('Como lo tenías'), ws:cfg.ws || '', bmPrev:{cfg:proClone(cfg.bm), on:!!BM.on, win:!!BM.win}});
+// Bookmap como estaba: ajustes y, si no estaba abierto, se cierra (también su ventana aparte)
+function wsBmBack(b){
+  if (!b || !b.cfg) return;
+  Object.assign(cfg.bm, proClone(b.cfg)); store.save(cfg); bmRecSync();
+  if (!b.on){ if (BM.on) bmOpen(false); return; }
+  if (!hmSupported()) return;
+  if (!BM.on) bmOpen(true); else bmUIsync();
+  if (b.win && !BM.win) bmPopout(); else if (!b.win && BM.win) bmDockClose();
+}
+// Solo un aviso de espacios a la vez: el nuevo quita el anterior
+function wsToast(el){ document.querySelectorAll('.toast.wsT').forEach(x => x.remove()); const t = el(); (t || $('toasts').firstChild).classList.add('wsT'); }
+function wsGo(p){
+  const bm = wsHasBm(cfg.ws) || wsHasBm(p.ws);
+  wsApply(null, cfg.wsTf !== false, p);
+  if (bm) wsBmBack(p.bmPrev);
+  cfg.ws = wsById(p.ws) ? p.ws : ''; store.save(cfg); wsMenuRender();
+}
+// Espacio al que lleva «Volver»: el anterior, si lo hay y sigue existiendo
+function wsBackTo(){ const h = wsHist(), p = h[h.length - 1]; return cfg.ws && p && p.ws !== cfg.ws ? wsById(p.ws) || null : null; }
+function wsBack(){
+  const w = wsBackTo(); if (!w) return;
+  const h = wsHist(), p = h.pop(); wsPut(WS_HIST, h); wsGo(p);
+  wsToast(() => toast('Has vuelto a ' + w.name, 'Está como lo dejaste, con los cambios que hiciste.', 'info', 3500));
+}
 // Quitar el espacio: vuelve a como estaba todo antes de poner el primero
 function wsRestore(){
-  const p = wsPrev(); try{ localStorage.removeItem(WS_PREV); }catch(e){}
-  if (p){ wsApply(null, true, p); }
-  cfg.ws = ''; store.save(cfg); wsMenuRender();
-  toast('Espacio de trabajo quitado', p ? 'El gráfico vuelve a estar como lo tenías antes' : 'Ya no hay ningún espacio marcado', 'info', 3500);
+  const p = wsPrev(), h = wsHist(), now = wsFull(), w = wsById(cfg.ws);
+  if (p) wsGo(p);
+  cfg.ws = ''; store.save(cfg); wsPut(WS_PREV, null); wsPut(WS_HIST, null); wsMenuRender();
+  wsToast(() => toastUndo('Espacio quitado' + (w ? ': ' + w.name : ''), p ? 'El gráfico vuelve a estar como lo tenías antes de poner espacios.' : 'Ya no hay ningún espacio marcado.',
+    () => { wsPut(WS_PREV, p); wsPut(WS_HIST, h); cfg.ws = ''; if (p) wsGo(now); else { cfg.ws = now.ws; store.save(cfg); wsMenuRender(); } }, 8000));
 }
+// Fila arriba a la izquierda del gráfico: qué espacio está puesto, volver al anterior y quitarlo
+function wsChip(){
+  const lg = $('legend'), head = lg && lg.querySelector('.lhead'); if (!head || EMB) return;
+  let c = lg.querySelector('.wsRow'); const w = wsById(cfg.ws);
+  if (!w){ if (c) c.remove(); return; }
+  if (!c){ c = document.createElement('div'); c.className = 'wsRow'; head.after(c); }
+  const b = wsBackTo();
+  const h = `<button data-wsc="menu" title="Espacio de trabajo puesto. ¿Para qué sirve? Prepara de golpe capas, indicadores, tipo de gráfico y temporalidad para una forma de operar. Clic para elegir otro">Espacio: <b>${esc(w.name)}</b></button>`
+    + (wsDirty() ? '<button class="wsNew" data-wsc="save" title="Has cambiado cosas en este espacio. Guárdalas para que se abra así la próxima vez. El original no se pierde">✓ Guardar cambios</button>' : '')
+    + (b ? `<button data-wsc="back" title="Vuelve al espacio anterior tal y como lo dejaste">↩ Volver a ${esc(b.name)}</button>` : '')
+    + `<button data-wsc="off" title="Deja el gráfico como lo tenías antes de poner espacios">✕ Quitar</button>`;
+  if (c._h !== h){ c.innerHTML = h; c._h = h; }
+}
+$('legend').addEventListener('click', e => {
+  const b = e.target.closest('[data-wsc]'); if (!b) return; e.stopPropagation();
+  if (b.dataset.wsc === 'save') wsSaveCur(); else if (b.dataset.wsc === 'back') wsBack(); else if (b.dataset.wsc === 'off') wsRestore(); else wsOpen(true);
+});
+// Al pulsar un espacio: si ya está puesto, se quita
+const wsPick = id => { if (id === cfg.ws) wsRestore(); else wsApply(id, cfg.wsTf !== false); };
+// Guarda por dónde vas antes de cambiar. base: cómo estaba todo sin espacios
+function wsStep(push){
+  const f = wsFull();
+  if (!cfg.ws || !wsPrev()){ wsPut(WS_PREV, f); wsPut(WS_HIST, null); }
+  if (push && cfg.ws) wsPut(WS_HIST, [...wsHist(), f].slice(-12));
+}
+/* ¿Has cambiado algo desde que lo pusiste? Se compara con cómo quedó al ponerlo o guardarlo (la temporalidad no cuenta) */
+const WS_SIG = 'graficos.espacios.firma', WS_BMK = ['slice', 'multi', 'vp', 'det', 'marks', 'dots', 'bg', 'autoC', 'al'];
+const wsSort = o => Array.isArray(o) ? o.map(wsSort) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map(k => [k, wsSort(o[k])])) : o;
+const wsBmOf = () => proClone(Object.fromEntries(WS_BMK.map(k => [k, cfg.bm[k]])));
+function wsSig(){
+  const {id, name, user, desc, tf, ...x} = wsSnapshot('');
+  x.indsFull = x.indsFull.map(({uid, ...i}) => i); if (wsHasBm(cfg.ws)) x.bm = wsBmOf();
+  return JSON.stringify(wsSort(x));
+}
+const wsSigs = () => { try{ return JSON.parse(localStorage.getItem(WS_SIG) || '{}') || {}; }catch(e){ return {}; } };
+function wsSigSet(){ if (cfg.ws) wsPut(WS_SIG, {...wsSigs(), [cfg.ws]:wsSig()}); }
+function wsDirty(){ const g = cfg.ws && wsSigs()[cfg.ws]; return !!g && g !== wsSig(); }
+// Cambia la definición de un espacio (de serie o tuyo). null = como venía de serie
+function wsDefGet(id){ return wsMods()[id] || wsUser().find(w => w.id === id) || null; }
+function wsDefSet(id, d){
+  if (WS_BUILTIN.some(w => w.id === id)){ const m = wsMods(); if (d) m[id] = d; else delete m[id]; wsPut(WS_MOD, Object.keys(m).length ? m : null); }
+  else if (d) wsPut(WS_KEY, wsUser().map(w => w.id === id ? d : w));
+  return JSON.stringify(wsDefGet(id)) === JSON.stringify(d);
+}
+const wsFullToast = () => toast('No se pudo guardar', 'El almacenamiento de la app está lleno.', 'error', 5000);
+// «Guardar cambios»: el espacio puesto pasa a ser como lo tienes ahora
+function wsSaveCur(){
+  const w = wsById(cfg.ws); if (!w) return;
+  const id = w.id, old = wsDefGet(id), sig = wsSigs()[id];
+  const {id:_i, name:_n, desc:_d, user:_u, tf, ...x} = wsSnapshot('');
+  const d = {...(old || {}), ...x}; if (w.tf && cfg.wsTf !== false) d.tf = tf;
+  if (w.bm){ d.bm = wsBmOf(); d.bmTape = {sym:cfg.symbol, v:cfg.bm.tapeMin}; }
+  if (!wsDefSet(id, d)){ wsFullToast(); return; }
+  wsSigSet(); wsMenuRender();
+  wsToast(() => toastUndo('Cambios guardados en ' + w.name, (w.tf ? `Se abrirá así, en ${d.tf || w.tf}. ` : 'Se abrirá así. ') + (w.user ? '' : 'El original no se pierde: está en su lápiz del menú.'),
+    () => { wsDefSet(id, old); if (sig) wsPut(WS_SIG, {...wsSigs(), [id]:sig}); wsMenuRender(); }, 8000));
+}
+// Quita tus cambios de un espacio de serie; si está puesto, el gráfico también vuelve al original
+function wsOriginal(id){
+  const old = wsDefGet(id), on = cfg.ws === id, now = on ? wsFull() : null, sig = wsSigs()[id]; if (!old) return;
+  wsDefSet(id, null); if (on) wsApply(id, cfg.wsTf !== false); else wsMenuRender();
+  wsToast(() => toastUndo(wsById(id).name + ' vuelve a ser el original', 'Se han quitado los cambios que habías guardado.',
+    () => { wsDefSet(id, old); if (on && cfg.ws === id) wsGo(now); if (sig) wsPut(WS_SIG, {...wsSigs(), [id]:sig}); wsMenuRender(); }, 8000));
+}
+function wsRename(id, name){
+  if (!wsDefSet(id, {...(wsDefGet(id) || {}), name})) wsFullToast();
+  wsMenuRender();
+}
+setInterval(() => { if (cfg.ws && !document.hidden) try{ wsChip(); }catch(e){} }, 1000);   // para que salga «Guardar cambios» en cuanto cambies algo
 function wsApply(id, withTf = true, obj = null){
   const w = obj || wsAll().find(x => x.id === id); if (!w) return;
-  if (!obj && !cfg.ws && !wsPrev()){ try{ localStorage.setItem(WS_PREV, JSON.stringify(wsSnapshot('Como lo tenías'))); }catch(e){} }   // cómo estaba, para poder quitarlo
+  let lost = '';
+  if (!obj && id !== cfg.ws){
+    if (wsDirty()) lost = wsById(cfg.ws).name;
+    wsStep(true);
+    if (wsHasBm(cfg.ws) && !w.bm){ const h = [wsPrev(), ...wsHist()].filter(p => p && !wsHasBm(p.ws)); if (h.length) wsBmBack(h[h.length - 1].bmPrev); }   // sale de un espacio con Bookmap
+  }
   if (FOCUS.on) focusSet(false, true);
   const n = proClone(cfg);
   n.smc = w.smcFull ? {...cfg.smc, ...w.smcFull} : {...cfg.smc, ...SMC_OFF, ...w.smc};
@@ -14433,40 +14559,69 @@ function wsApply(id, withTf = true, obj = null){
   // modo Bookmap configurado (y en ventana aparte si el espacio lo pide)
   if (w.bm){
     Object.assign(cfg.bm, proClone(w.bm)); cfg.bm.al = {...cfg.bm.al, ...w.bm.al};
-    cfg.bm.tapeMin = /^BTC/.test(cfg.symbol) ? 250000 : /^ETH/.test(cfg.symbol) ? 100000 : 0;
+    cfg.bm.tapeMin = w.bmTape && w.bmTape.sym === cfg.symbol ? w.bmTape.v : /^BTC/.test(cfg.symbol) ? 250000 : /^ETH/.test(cfg.symbol) ? 100000 : 0;
     store.save(cfg); bmRecSync();
     if (hmSupported()){ if (!BM.on) bmOpen(true); else bmUIsync(); if (w.bmWin && !BM.win) bmPopout(); }
   }
   if (withTf && w.tf && w.tf !== cfg.tf){ const b = document.querySelector(`#tfs [data-tf="${w.tf}"]`); if (b) b.click(); }
-  if (!obj) toast('Espacio de trabajo: ' + w.name, w.desc + ' · Para quitarlo: Espacios → «Quitar el espacio».', 'info', 4500);
+  if (!obj) wsSigSet();
+  if (!obj) wsToast(() => lost ? toast('Espacio de trabajo: ' + w.name, `No guardaste los cambios de ${lost}. Para recuperarlos: «Volver a ${lost}», arriba a la izquierda, y luego «Guardar cambios».`, 'info', 8000)
+    : toast('Espacio de trabajo: ' + w.name, w.desc + ' Para volver o quitarlo, arriba a la izquierda del gráfico.', 'info', 4500));
   wsMenuRender();
 }
+let wsEd = '';   // espacio con el lápiz abierto
 function wsMenuRender(){
+  wsChip();
   const m = $('wsMenu'); if (!m) return;
-  const cur = cfg.ws, u = wsUser();
-  m.innerHTML = `<div class="wsH">Espacios de trabajo<span>Con un clic cambias capas, indicadores, tipo de gráfico y temporalidad.</span></div>`
-    + (cur ? `<button class="wsI wsOff" data-wsoff><b>↩ Quitar el espacio</b><small>${wsPrev() ? 'Vuelve a como tenías el gráfico antes de poner un espacio.' : 'Deja de estar marcado (el gráfico se queda como está).'} También pulsando otra vez el que está marcado.</small></button>` : '')
-    + WS_BUILTIN.map(w => `<button class="wsI${cur === w.id ? ' on' : ''}" data-ws="${w.id}"><b>${esc(w.name)}</b>${w.tf ? `<em>${w.tf}</em>` : ''}<small>${esc(w.desc)}</small></button>`).join('')
-    + (u.length ? '<div class="wsS">Tuyos</div>' + u.map(w => `<div class="wsU"><button class="wsI${cur === w.id ? ' on' : ''}" data-ws="${w.id}"><b>${esc(w.name)}</b><em>${esc(w.tf)}</em><small>${w.indsFull.length} indicadores · ${w.ctype}</small></button><button class="wsDel" data-wsdel="${w.id}" title="Borrar este espacio" aria-label="Borrar ${esc(w.name)}">×</button></div>`).join('') : '')
+  const cur = cfg.ws, u = wsUser(), all = wsAll(), bk = wsBackTo();
+  // cada espacio: clic para ponerlo; el lápiz abre su nombre y «Volver al original» o «Borrar»
+  const row = w => `<div class="wsU"><button class="wsI${cur === w.id ? ' on' : ''}" data-ws="${w.id}"><b>${esc(w.name)}</b>${w.tf ? `<em>${esc(w.tf)}</em>` : ''}<small>${w.user ? `${w.indsFull.length} indicadores · guardado por ti` : (w.smcFull ? '<i>Con tus cambios.</i> ' : '') + esc(w.desc)}</small></button><button class="wsDel" data-wsed="${w.id}" aria-expanded="${wsEd === w.id}" title="Cambiar el nombre${w.user ? ' o borrarlo' : ' o volver al original'}" aria-label="Ajustar ${esc(w.name)}">✎</button></div>`
+    + (wsEd === w.id ? `<form class="wsForm" data-wsren="${w.id}"><input type="text" maxlength="40" value="${esc(w.name)}" aria-label="Nombre del espacio" autocomplete="off"><button type="submit">Cambiar nombre</button></form><div class="wsEdB">${w.user ? `<button data-wsdel="${w.id}">Borrar este espacio</button>` : w.mod ? `<button data-wsorig="${w.id}">↺ Volver al original</button>` : '<span>Está como venía de serie. Para cambiarlo: ponlo, ajusta el gráfico y pulsa «Guardar cambios».</span>'}</div>` : '');
+  m.innerHTML = `<div class="wsH">Espacios de trabajo<span>¿Para qué sirve? Con un clic preparas el gráfico para una forma de operar: capas, indicadores, tipo de gráfico y temporalidad.</span></div>`
+    + (bk ? `<button class="wsI wsOff" data-wsback><b>↩ Volver a ${esc(bk.name)}</b><small>El espacio anterior, tal y como lo dejaste.</small></button>` : '')
+    + (cur ? `<button class="wsI wsOff" data-wsoff><b>✕ Quitar el espacio</b><small>${wsPrev() ? 'Vuelve a como tenías el gráfico antes de poner espacios.' : 'Deja de estar marcado (el gráfico se queda como está).'} También pulsando otra vez el que está marcado.</small></button>` : '')
+    + (cur && wsById(cur) ? `<button class="wsI wsOff" data-wskeep><b>✓ Guardar cambios en ${esc(wsById(cur).name)}</b><small>La próxima vez se abrirá como lo tienes ahora: capas, indicadores, tipo de gráfico y temporalidad.</small></button>` : '')
+    + all.filter(w => !w.user).map(row).join('') + (u.length ? '<div class="wsS">Tuyos</div>' + u.map(row).join('') : '')
     + `<label class="wsTf"><input type="checkbox" id="wsTfChk"${cfg.wsTf !== false ? ' checked' : ''}>Cambiar también la temporalidad</label>`
-    + `<button class="wsSave" data-wssave>＋ Guardar lo que tengo ahora como espacio</button>`;
+    + `<button class="wsSave" data-wssave>＋ Guardar lo que tengo ahora como espacio</button>`
+    + `<form class="wsForm wsNewF" hidden><input type="text" id="wsName" maxlength="40" placeholder="Nombre del espacio" aria-label="Nombre del espacio" autocomplete="off"><button type="submit">Guardar</button></form>`;
 }
 function wsOpen(open){
   const m = $('wsMenu'); m.classList.toggle('open', open); $('wsBtn').setAttribute('aria-expanded', open);
-  if (open){ wsMenuRender(); const wb = $('wsBtn'), r = (wb.offsetParent ? wb : $('rbMoreBtn') || wb).getBoundingClientRect(); m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.top) + 'px'; m.style.right = (innerWidth - r.left + 8) + 'px'; }
+  wsEd = ''; if (open){ wsMenuRender(); const wb = $('wsBtn'), r = (wb.offsetParent ? wb : $('rbMoreBtn') || wb).getBoundingClientRect(); m.style.top = Math.max(8, Math.min(innerHeight - m.offsetHeight - 8, r.width ? r.top : 56)) + 'px'; m.style.right = (r.width ? Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, innerWidth - r.left + 8)) : 8) + 'px'; }
 }
 $('wsBtn').addEventListener('click', e => { e.stopPropagation(); wsOpen(!$('wsMenu').classList.contains('open')); });
 $('wsMenu').addEventListener('click', e => {
   if (e.target.id === 'wsTfChk'){ cfg.wsTf = e.target.checked; store.save(cfg); return; }
-  const d = e.target.closest('[data-wsdel]'); if (d){ localStorage.setItem(WS_KEY, JSON.stringify(wsUser().filter(w => w.id !== d.dataset.wsdel))); wsMenuRender(); return; }
-  if (e.target.closest('[data-wssave]')){
-    const name = prompt('Nombre del espacio de trabajo:', 'Mi espacio'); if (!name) return;
-    const a = wsUser(); a.push(wsSnapshot(name.slice(0, 40))); localStorage.setItem(WS_KEY, JSON.stringify(a)); cfg.ws = a[a.length - 1].id; store.save(cfg);
-    toast('Espacio guardado', name, 'info', 2500); wsMenuRender(); return;
+  const ed = e.target.closest('[data-wsed]');
+  if (ed){ wsEd = wsEd === ed.dataset.wsed ? '' : ed.dataset.wsed; wsMenuRender(); const f = $('wsMenu').querySelector('[data-wsren]'); if (f){ f.nextElementSibling.scrollIntoView({block:'nearest'}); if (!window.TOUCH) f.firstElementChild.select(); } return; }
+  if (e.target.closest('[data-wskeep]')){ wsOpen(false); wsSaveCur(); return; }
+  const og = e.target.closest('[data-wsorig]'); if (og){ wsOpen(false); wsOriginal(og.dataset.wsorig); return; }
+  const d = e.target.closest('[data-wsdel]');
+  if (d){
+    const a = wsUser(), w = a.find(x => x.id === d.dataset.wsdel), was = cfg.ws; if (!w) return;
+    wsPut(WS_KEY, a.filter(x => x !== w)); if (was === w.id){ cfg.ws = ''; store.save(cfg); } wsMenuRender();
+    toastUndo('Espacio borrado', w.name, () => { wsPut(WS_KEY, [...wsUser(), w]); if (was === w.id && !cfg.ws){ cfg.ws = was; store.save(cfg); } wsMenuRender(); });
+    return;
   }
+  if (e.target.closest('[data-wssave]')){ const f = $('wsMenu').querySelector('.wsNewF'); e.target.closest('[data-wssave]').hidden = true; f.hidden = false; $('wsMenu').scrollTop = 1e6; $('wsName').focus(); return; }
+  if (e.target.closest('[data-wsback]')){ wsOpen(false); wsBack(); return; }
   if (e.target.closest('[data-wsoff]')){ wsOpen(false); wsRestore(); return; }
-  const b = e.target.closest('[data-ws]'); if (b){ wsOpen(false); if (b.dataset.ws === cfg.ws) wsRestore(); else wsApply(b.dataset.ws, cfg.wsTf !== false); }
+  const b = e.target.closest('[data-ws]'); if (b){ wsOpen(false); wsPick(b.dataset.ws); }
 });
+// Guardar uno propio: el nombre se escribe en el mismo menú (la app no admite la ventanita prompt del navegador)
+$('wsMenu').addEventListener('submit', e => {
+  e.preventDefault(); const inp = e.target.querySelector('input'), name = inp.value.trim(); if (!name){ inp.focus(); return; }
+  if (e.target.dataset.wsren){ const id = e.target.dataset.wsren; wsEd = ''; wsRename(id, name); return; }
+  wsStep(false);
+  const w = wsSnapshot(name), c0 = wsById(cfg.ws);
+  if (c0 && c0.bm){ w.bm = wsBmOf(); w.bmWin = c0.bmWin; w.bmTape = {sym:cfg.symbol, v:cfg.bm.tapeMin}; }   // sale de uno con Bookmap: también lo lleva
+  wsPut(WS_KEY, [...wsUser(), w]);
+  if (!wsById(w.id)){ toast('No se pudo guardar el espacio', 'El almacenamiento de la app está lleno.', 'error', 5000); return; }
+  cfg.ws = w.id; store.save(cfg); wsSigSet(); wsOpen(false); wsMenuRender();
+  toast('Espacio guardado: ' + name, 'Lo tienes en Más → Espacios de trabajo, en «Tuyos».', 'info', 4000);
+});
+$('wsMenu').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') wsOpen(false); });
 addEventListener('pointerdown', e => { if ($('wsMenu').classList.contains('open') && !e.target.closest('#wsMenu,#wsBtn')) wsOpen(false); }, true);
 
 /* ---------- 2. Temas ---------- */
