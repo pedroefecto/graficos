@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.114.0">
+<meta name="graficos-version" content="1.115.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -2360,7 +2360,9 @@ El botón de la **tabla** de la barra derecha abre este panel.
 3. La rueda **⚙** de cada fila cambia sus ajustes (niveles del RSI, EMAs, cuánto es volumen alto…).
 4. Marca **Avisar** en las que quieras aviso.
 
-**La tabla en el gráfico** (abajo a la izquierda): verde = alcista, rojo = bajista, amarillo = está pasando algo sin lado, gris = nada, «—» = sin datos. Clic en el título para configurar; ▾ la pliega. Se quita con «Tabla sobre el gráfico» o desde Objetos del gráfico.
+**¿De qué mercado son los datos?** Del que tienes abierto. En Bitunix, el RSI, las EMAs, el volumen, los barridos y las zonas salen de las velas de Bitunix. Solo hay una excepción: Bitunix no dice qué parte fue compra y qué parte venta, así que el delta, la absorción, el CVD y las operaciones grandes usan Binance futuros. Si Binance no cotiza ese par, verás «—». El **Mapa de zonas** y **Dirección y entrada** usan también las velas de tu mercado. En bolsa y forex (Yahoo) las filas por temporalidad no funcionan.
+
+**La tabla en el gráfico** (abajo a la izquierda): verde = alcista, rojo = bajista, amarillo = está pasando algo sin lado, gris = nada, «—» = sin datos (deja el ratón encima y te dice por qué). Clic en el título para configurar; ▾ la pliega. Se quita con «Tabla sobre el gráfico» o desde Objetos del gráfico.
 
 ### Combinaciones
 
@@ -16070,17 +16072,60 @@ function cfBase(B, tf = cfg.tf){
     for (let i = 0; i < n; i++){ const q = gi[i] - 1; if (q >= 0 && e[q] != null) htfA[i] = G[q].close > e[q] ? 1 : G[q].close < e[q] ? -1 : 0; }
   }catch(e){}
   // order flow de las velas: delta = compras agresivas − ventas agresivas (del volumen comprador de cada vela)
-  let dl = null, cvd = null; if (B.some(b => b.buy > 0)){ dl = B.map(b => b.buy != null && isFinite(b.buy) ? 2*b.buy - b.volume : null); cvd = []; let acc = 0; for (const v of dl){ acc += v || 0; cvd.push(acc); } }
+  let dl = null, cvd = null; if (B.some(b => b.buy > 0) && B[n - 1].buy != null){ dl = B.map(b => b.buy != null && isFinite(b.buy) ? 2*b.buy - b.volume : null); cvd = []; let acc = 0; for (const v of dl){ acc += v || 0; cvd.push(acc); } }
   const vma = TA.sma(B.map(b => b.volume), 20);
   return {B, dl, cvd, vma, ema:TA.ema(c, +p.ema || 200), emaF:TA.ema(c, +p.emaF || 50), emaS:TA.ema(c, +p.emaS || 200), rsi:TA.rsi(c, +p.rsi || 14), hist:TA.sub(m, sg), atr:TA.atr(B, 14), smc, liq, trendA, htfA, L:+cfg.smc.len || 5};
 }
-// ---------- Velas cerradas de Binance (Resumen y avisos, Tendencia BTC, carteras y Dirección) ----------
-async function cfHist(pages, sym = cfg.symbol, tf = cfg.tf, market = cfg.market){
+// ---------- Velas cerradas (Resumen y avisos, Mapa de zonas, Dirección y Tendencia BTC) ----------
+// Mercado de esas velas: el que tienes abierto. En Bitunix, las de Bitunix (hasta la 1.114.0 eran las de Binance, que puede no cotizar ese par)
+const cfMkt = () => cfg.market;
+/* Bitunix da 200 velas por petición: la primera vez se bajan unas 960 y después solo las que faltan.
+   No dice qué parte del volumen fue de compra: se toma la proporción de la misma vela en Binance futuros, como en Delta y CVD.
+   Si Binance no cotiza el par, lo tiene parado o va a otro precio, las compras y ventas se quedan sin datos (null), no inventadas. */
+const BXH = new Map();
+async function cfHistBx(sym, tf, need){
+  if (!BITUNIX.restTf.has(tf)) return [];
+  const key = sym + '|' + tf, tfS = tfSeconds(tf), now = Date.now()/1000, old = BXH.get(key), last = old && old.B[old.B.length - 1];
+  const miss = last ? Math.floor((now - last.time)/tfS) - 1 : Infinity;
+  if (old && miss <= 0 && old.need >= need) return old.B.slice();
+  let B;
+  const conv = k => ({time:Math.floor(+k.time/1000), open:+k.open, high:+k.high, low:+k.low, close:+k.close, volume:+k.baseVol, buy:null});
+  const get = async q => ((await bitunixGet('/api/v1/futures/market/kline', {symbol:sym, interval:tf, type:'LAST_PRICE', ...q})) || []).map(conv);
+  if (old && old.need >= need && miss < 190){
+    const m = new Map(old.B.map(b => [b.time, b])); for (const b of await get({limit:miss + 2})) if (!m.has(b.time)) m.set(b.time, b);
+    B = [...m.values()].sort((a, b) => a.time - b.time).slice(-1100);
+  } else {
+    const m = new Map(); let end = 0;
+    for (let k = 0; k < Math.ceil(need/199); k++){
+      const d = await get(end ? {limit:200, endTime:end} : {limit:200}); if (!d.length) break;
+      for (const b of d) m.set(b.time, b);
+      end = Math.min(...d.map(b => b.time))*1000 - 1; if (d.length < 200) break;
+    }
+    B = [...m.values()].sort((a, b) => a.time - b.time);
+  }
+  if (B.length && now < B[B.length - 1].time + tfS) B.pop();             // la vela que aún no ha cerrado, fuera
+  await cfBuyBx(B, sym, tf);
+  BXH.set(key, {B, need}); if (BXH.size > 30) BXH.delete(BXH.keys().next().value);
+  return B.slice();
+}
+async function cfBuyBx(B, sym, tf){
+  const todo = B.filter(b => b.buy == null); if (!todo.length) return;
+  try{
+    const n = Math.min(1500, B.length - B.indexOf(todo[0]) + 2);
+    const res = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=${tf}&limit=${n}`, {cache:'no-store', signal:netLimit()}); if (!res.ok) return;
+    const m = new Map((await res.json()).map(k => [Math.floor(k[0]/1000), k]));
+    for (const b of todo){ const k = m.get(b.time); if (k && +k[5] > 0 && Math.abs(+k[4]/b.close - 1) < 0.03) b.buy = b.volume*+k[9]/+k[5]; }
+  }catch(e){}
+}
+async function cfHist(pages, sym = cfg.symbol, tf = cfg.tf, market = cfg.market, need = 960){
+  if (market === 'yahoo') return [];                                    // en bolsa y forex estas cuentas no se hacen
+  if (market === 'bitunix') return cfHistBx(sym, tf, need);
   const tfMs = tfSeconds(tf)*1000, spot = market === 'spot';
   const base = spot ? 'https://api.binance.com/api/v3/klines' : 'https://fapi.binance.com/fapi/v1/klines', lim = spot ? 1000 : 1500;
   let end = Date.now(), out = [];
   for (let p = 0; p < pages; p++){
-    const r = await fetch(`${base}?symbol=${sym}&interval=${tf}&limit=${lim}&endTime=${end}`, {cache:'no-store'}); if (!r.ok) break;
+    const r = await fetch(`${base}?symbol=${sym}&interval=${tf}&limit=${lim}&endTime=${end}`, {cache:'no-store', signal:netLimit()});
+    if (!r.ok){ if (!out.length && r.status !== 400) throw new Error('Binance respondió ' + r.status); break; }      // 400 = ese par no existe
     const d = await r.json(); if (!Array.isArray(d) || !d.length) break;
     out = d.map(k => ({time:Math.floor(k[0]/1000), open:+k[1], high:+k[2], low:+k[3], close:+k[4], volume:+k[5], buy:k[9] != null ? +k[9] : null})).concat(out);
     if (d.length < lim) break; end = d[0][0] - 1;
@@ -16805,18 +16850,19 @@ Graficos.tr = {calc:trCalc, signal:trSignal, refresh:trRefresh, rules:TR_RULES, 
 //   tuya     tus líneas del panel Niveles y tus zonas del Bookmap
 const MZ_TAG = {vol:'Volumen', grande:'Grandes', swing:'Swing', iguales:'Iguales', ayer:'Ayer', semana:'Semana', redondo:'Redondo', tuya:'Tuya'};
 const MZ = {sym:'', h1:null, m15:null, at:0, busy:false, zones:[], lines:[], drawKey:'', p:null, touch:new Map(), t0:0};
+const mzKey = () => cfg.symbol + '|' + cfg.market;
 const mzInst = () => cfg.inds.find(x => x.id === 'zonas' && !x.hidden);
 const mzNice = x => { const e = Math.pow(10, Math.floor(Math.log10(x))), f = x/e; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10)*e; };
 
 async function mzFetch(force){
-  const sym = cfg.symbol; if (MZ.busy || RP) return;
-  if (!force && MZ.sym === sym && Date.now() - MZ.at < 5*60*1000) return;
+  const sym = cfg.symbol, key = mzKey(); if (MZ.busy || RP) return;
+  if (!force && MZ.sym === key && Date.now() - MZ.at < 5*60*1000) return;
   MZ.busy = true;
   try{
-    const mk = cfg.market === 'spot' ? 'spot' : 'futures';
-    const [h1, m15] = await Promise.all([cfHist(1, sym, '1h', mk), cfHist(1, sym, '15m', mk)]);
-    if (sym !== cfg.symbol) return;
-    MZ.h1 = h1.slice(-240); MZ.m15 = m15.slice(-96); MZ.sym = sym; MZ.at = Date.now(); MZ.drawKey = '';
+    const mk = cfMkt();
+    const [h1, m15] = await Promise.all([cfHist(1, sym, '1h', mk, 390), cfHist(1, sym, '15m', mk, 199)]);
+    if (key !== mzKey()) return;
+    MZ.h1 = h1.slice(-240); MZ.m15 = m15.slice(-96); MZ.sym = key; MZ.at = Date.now(); MZ.drawKey = '';
   }catch(e){ MZ.at = Date.now() - 4*60*1000; }       // reintenta en 1 minuto
   finally{ MZ.busy = false; mzDraw(); }
 }
@@ -16871,13 +16917,13 @@ function mzBuild(price){
 function mzClear(){ for (const l of MZ.lines){ try{ candles.removePriceLine(l); }catch(e){} } MZ.lines = []; }
 function mzDraw(){
   const inst = mzInst(), last = bars && bars.length ? bars[bars.length - 1] : null;
-  if (!inst || !last || MZ.sym !== cfg.symbol || barsKey !== cfg.market + ':' + cfg.symbol + ':' + cfg.tf){ if (MZ.lines.length){ mzClear(); MZ.drawKey = ''; } return; }
+  if (!inst || !last || MZ.sym !== mzKey() || barsKey !== cfg.market + ':' + cfg.symbol + ':' + cfg.tf){ if (MZ.lines.length){ mzClear(); MZ.drawKey = ''; } return; }
   const p = inst.p || {}, price = last.close; MZ.p = p;
   const minN = Math.max(1, +p.min || 2), span = price*(+p.rango || 3)/100, maxZ = Math.max(1, +p.max || 12);
   const zones = mzBuild(price).filter(z => z.n >= minN && Math.abs(z.p - price) <= span)
     .sort((a, b) => b.n - a.n || Math.abs(a.p - price) - Math.abs(b.p - price)).slice(0, maxZ);
   MZ.zones = zones;
-  const dk = cfg.symbol + '|' + MZ.at + '|' + JSON.stringify(p) + '|' + zones.map(z => z.p + z.tags.join()).join(';') + '|' + (typeof levels !== 'undefined' ? levels.length : 0);
+  const dk = mzKey() + '|' + MZ.at + '|' + JSON.stringify(p) + '|' + zones.map(z => z.p + z.tags.join()).join(';') + '|' + (typeof levels !== 'undefined' ? levels.length : 0);
   if (dk === MZ.drawKey) return; MZ.drawKey = dk; mzClear();
   for (const z of zones){
     const color = z.n >= 3 ? '#ffb300' : z.n === 2 ? '#5b9bd5' : '#6b7480';
@@ -17222,13 +17268,13 @@ function dirTfs(p){
   const hi = tfS <= 300 ? '1h' : tfS <= 1800 ? '4h' : tfS < 86400 ? '1d' : '1w';
   return {hi, lo:tfS >= 86400 ? '1d' : cfg.tf};
 }
-const dirKey = () => { const t = dirTfs((dirInst() || {}).p); return cfg.symbol + '|' + t.hi + '|' + t.lo; };
+const dirKey = () => { const t = dirTfs((dirInst() || {}).p); return cfg.symbol + '|' + t.hi + '|' + t.lo + '|' + cfg.market; };
 async function dirFetch(force){
   const sym = cfg.symbol, k = dirKey(), tf = dirTfs((dirInst() || {}).p); if (DIR.busy || RP) return;
   if (!force && DIR.sym === k && Date.now() - DIR.at < Math.min(5*60, Math.max(30, tfSeconds(tf.lo)/3))*1000) return;
   DIR.busy = true;
   try{
-    const mk = cfg.market === 'spot' ? 'spot' : 'futures';
+    const mk = cfMkt();
     const [d1, h1] = await Promise.all([cfHist(1, sym, tf.hi, mk), cfHist(1, sym, tf.lo, mk)]);
     if (k !== dirKey()) return;
     DIR.d1 = d1; DIR.h1 = h1.slice(-1000); DIR.sym = k; DIR.tf = tf; DIR.at = Date.now(); DIR.key = '';
@@ -17277,6 +17323,10 @@ function dirMarkers(){
 const dirBox = document.createElement('div'); dirBox.id = 'dirBadge'; dirBox.hidden = true; $('wrap').append(dirBox);
 function dirBadge(){
   const inst = dirInst(), r = DIR.res;
+  if (inst && !(inst.p && inst.p.cartel === 'no') && !r && DIR.sym === dirKey() && DIR.d1 && DIR.d1.length && DIR.d1.length < 230){      // par nuevo: decirlo en vez de no enseñar nada
+    dirBox.innerHTML = `<b>— SIN DATOS</b> <span>Hacen falta 230 velas ${DIR.tf.hi === '1d' ? 'diarias' : DIR.tf.hi === '1w' ? 'semanales' : 'de ' + DIR.tf.hi} y ${MARKET_LABEL[cfg.market] || 'este mercado'} tiene ${DIR.d1.length} de este par.</span>`;
+    dirBox.classList.remove('zone'); dirBox.hidden = false; return;
+  }
   if (!inst || (inst.p && inst.p.cartel === 'no') || !r || DIR.sym !== dirKey()){ dirBox.hidden = true; return; }
   const word = r.dirn > 0 ? '▲ ALCISTA' : r.dirn < 0 ? '▼ BAJISTA' : '— SIN TENDENCIA', cls = r.dirn > 0 ? 'up' : r.dirn < 0 ? 'dn' : '';
   const n = Math.abs(r.v), strong = n >= r.minV, sinceTxt = new Date(r.since*1000).toLocaleString('es-ES', r.hi === '1d' || r.hi === '1w' ? {day:'numeric', month:'short'} : {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
@@ -17368,7 +17418,7 @@ const VG_C = [
    ps:[vgN('x', 'Veces la media', 2, 1, 10, 0.1), vgN('ma', 'Velas de la media', 20, 3, 200)],
    ev:(x, P) => { const m = vgCache(x, 'vma' + P.ma, () => TA.sma(x.B.map(b => b.volume), +P.ma)), v = m[x.i - 1], b = x.B[x.i]; if (!v) return null; const r = b.volume/v;
      return r >= +P.x ? {on:true, s:b.close > b.open ? 1 : b.close < b.open ? -1 : 0, t:numES(r, 1) + '×'} : {on:false, t:numES(r, 1) + '×'}; }},
-  {id:'cdelta', kind:'tf', name:'Delta de la vela (quién empuja)', help:'En la última vela cerrada un lado compró o vendió a mercado claramente más que el otro.',
+  {id:'cdelta', kind:'tf', name:'Delta de la vela (quién empuja)', help:'En la última vela cerrada un lado compró o vendió a mercado claramente más que el otro. En Bitunix se usa la proporción de Binance futuros.',
    ps:[vgN('pct', '% del volumen de diferencia', 10, 1, 80)],
    ev:(x, P) => { if (!x.dl || x.dl[x.i] == null) return null; const v = x.dl[x.i], lim = +P.pct/100*x.B[x.i].volume; return v >= lim ? {on:true, s:1, t:'compradores'} : v <= -lim ? {on:true, s:-1, t:'vendedores'} : {on:false, t:'igualado'}; }},
   {id:'cabs', kind:'tf', name:'Absorción en las velas', help:'Mucha agresión en contra y aun así la vela cierra en su mitad buena: alguien grande absorbe.',
@@ -17409,7 +17459,7 @@ const VG_C = [
    ps:[vgN('min', 'Reglas que tienen que coincidir', 5, 1, 7)],
    ev:(x, P) => { const v = x.vgT[x.i]; if (v == null) return null; return Math.abs(v) >= +P.min ? {on:true, s:Math.sign(v), t:`${Math.abs(v)}/7 ${v > 0 ? '▲' : '▼'}`} : {on:false, t:`${v > 0 ? '+' : ''}${v}/7`}; }},
   // --- en directo (una sola columna) ---
-  {id:'big', kind:'live', name:'Operación grande', help:'Operaciones grandes a mercado de compra (verde) o de venta (rojo) en la ventana de tiempo, por encima de los millones que pongas. Usa el order flow de la app (se enciende solo).',
+  {id:'big', kind:'live', name:'Operación grande', help:'Operaciones grandes a mercado de compra (verde) o de venta (rojo) en la ventana de tiempo, por encima de los millones que pongas. En Bitunix son las de Binance futuros. Usa el order flow de la app (se enciende solo).',
    ps:[vgN('m', 'Millones de $', 5, 0.1, 500, 0.1), vgS('win', 'Ventana', '60', [['30', '30 segundos'], ['60', '1 minuto'], ['180', '3 minutos'], ['300', '5 minutos']]), vgS('mode', 'Cómo contar', 'net', [['net', 'Neto (compras − ventas)'], ['sep', 'Cada lado por separado']])],
    ev:(x, P) => { if (typeof OF === 'undefined' || OF.key !== cfg.market + ':' + cfg.symbol || !OF.orders) return null; const since = Date.now() - +P.win*1000; let b = 0, s = 0;
      for (let k = OF.orders.length - 1; k >= 0; k--){ const o = OF.orders[k]; if (o.T < since) break; if (o.sell) s += o.n; else b += o.n; }
@@ -17456,12 +17506,13 @@ const vgTfsOf = id => { const own = (cfg.vg.cp[id] || {}).tfs, all = vgTfs(); re
 window.VG_OF = () => cfg.vg.on && cfg.vg.show.includes('big');
 
 // --- datos por temporalidad: se bajan al cerrar cada vela ---
+const vgKey = tf => cfg.market + ':' + cfg.symbol + '|' + tf;
 async function vgLoad(tf){
-  const sym = cfg.symbol, k = sym + '|' + tf, tfS = tfSeconds(tf), cur = Math.floor(Date.now()/1000/tfS)*tfS;
+  const sym = cfg.symbol, k = vgKey(tf), tfS = tfSeconds(tf), cur = Math.floor(Date.now()/1000/tfS)*tfS;
   const d = VG.data[k]; if (VG.busy[k] || (d && d.cur === cur)) return; VG.busy[k] = true;
   try{
-    const mk = cfg.market === 'spot' ? 'spot' : 'futures';
-    const B = await cfHist(1, sym, tf, mk); if (!B.length || sym !== cfg.symbol) return;
+    const B = await cfHist(1, sym, tf, cfMkt()); if (k !== vgKey(tf)) return;
+    if (!B.length){ VG.data[k] = {cur, x:null, t:0}; vgEvalTf(tf); return; }                // este mercado no da velas de ese par: «—»
     if (B[B.length - 1].time !== cur - tfS && Date.now()/1000 - cur < 20) return;          // la vela nueva aún no ha salido: reintenta
     const x = Object.assign(cfBase(B, tf), {i:B.length - 1, c:B[B.length - 1].close, n:B.length, tfS});
     const sg = TR_RULES.map(r => trSignal(B, r)); x.vgT = B.map((_, i) => i < 220 ? null : sg.reduce((s, S) => s + S[i], 0));
@@ -17470,8 +17521,8 @@ async function vgLoad(tf){
   }catch(e){} finally{ VG.busy[k] = false; }
 }
 function vgEvalTf(tf){
-  const d = VG.data[cfg.symbol + '|' + tf]; if (!d) return;
-  for (const c of VG_C) if (c.kind === 'tf'){ let r = null; try{ r = c.ev(d.x, vgP(c.id)); }catch(e){} vgSet(c.id + '|' + tf, r, c, tf); }
+  const d = VG.data[vgKey(tf)]; if (!d) return;
+  for (const c of VG_C) if (c.kind === 'tf'){ let r = null; if (d.x) try{ r = c.ev(d.x, vgP(c.id)); }catch(e){} vgSet(c.id + '|' + tf, r, c, tf); }
   vgCombos(); vgRender();
 }
 function vgEvalLive(){
@@ -17510,19 +17561,27 @@ function vgMob(){ return matchMedia('(max-width:600px)').matches; }
 function vgMini(){ return vgMob() ? cfg.vg.miniMob !== false : !!cfg.vg.mini; }
 function vgMiniSet(v){ if (vgMob()) cfg.vg.miniMob = v; else cfg.vg.mini = v; }
 matchMedia('(max-width:600px)').addEventListener('change', () => { try{ vgRender(); }catch(e){} });
-function vgCell(r){
+const VG_BUY = ['cdelta', 'cabs', 'cvdiv'];       // necesitan saber qué parte del volumen fue de compra
+function vgWhy(id, tf){
+  const d = VG.data[vgKey(tf)];
+  if (cfg.market === 'yahoo') return 'El Resumen por temporalidad no funciona con bolsa y forex';
+  if (d && !d.x) return `${MARKET_LABEL[cfg.market]} no da velas de este par en ${tf}`;
+  if (cfg.market === 'bitunix' && VG_BUY.includes(id)) return 'Bitunix no dice cuánto fue compra y cuánto venta, y Binance no tiene ahora datos de este par';
+  return 'Sin datos ahora mismo';
+}
+function vgCell(r, id, tf){
   if (r === undefined) return '<td class="vgU">…</td>';
-  if (r === null) return '<td class="vgU" title="Sin datos ahora mismo">—</td>';
+  if (r === null) return `<td class="vgU" title="${esc(tf ? vgWhy(id, tf) : 'Sin datos ahora mismo')}">—</td>`;
   return `<td class="${r.on ? (r.s > 0 ? 'vgUp' : r.s < 0 ? 'vgDn' : 'vgEv') : 'vgOff'}">${esc(r.t || '')}</td>`;
 }
 function vgRender(){
-  if (VG.sym !== cfg.symbol){ VG.sym = cfg.symbol; VG.st = {}; VG.comboPrev = {}; VG.t0 = Date.now(); }
+  if (VG.sym !== cfg.market + ':' + cfg.symbol){ VG.sym = cfg.market + ':' + cfg.symbol; VG.st = {}; VG.comboPrev = {}; VG.t0 = Date.now(); }
   const show = vgShow(), tfs = vgTfs();
   if (!cfg.vg.on || !cfg.vg.box || !show.length){ vgBox.hidden = true; } else {
     const live = show.filter(id => vgDef(id).kind === 'live'), tfc = show.filter(id => vgDef(id).kind === 'tf');
     const combos = cfg.vg.combos.filter(c => c.on && c.items.length).map(c => { const k = c.items.filter(vgPiece).length; return `<div class="vgCb${k === c.items.length ? ' full' : ''}">⚡ ${esc(c.name || 'Combinación')}: ${k} de ${c.items.length}</div>`; }).join('');
     vgBox.innerHTML = `<div class="vgH"><b class="vgOpen" title="Configurar">Resumen · ${esc(cfg.symbol)} ⚙</b><button class="vgMin" title="${vgMini() ? 'Desplegar' : 'Plegar'}">${vgMini() ? '▸' : '▾'}</button></div>` + (vgMini() ? combos :
-      (tfc.length ? `<table><tr><th></th>${tfs.map(t => `<th>${t}</th>`).join('')}</tr>${tfc.map(id => { const own = vgTfsOf(id); return `<tr><td class="vgN" title="${esc(vgDef(id).help)}">${esc(vgDef(id).name)}</td>${tfs.map(t => own.includes(t) ? vgCell(VG.st[id + '|' + t]) : '<td></td>').join('')}</tr>`; }).join('')}</table>` : '') +
+      (tfc.length ? `<table><tr><th></th>${tfs.map(t => `<th>${t}</th>`).join('')}</tr>${tfc.map(id => { const own = vgTfsOf(id); return `<tr><td class="vgN" title="${esc(vgDef(id).help)}">${esc(vgDef(id).name)}</td>${tfs.map(t => own.includes(t) ? vgCell(VG.st[id + '|' + t], id, t) : '<td></td>').join('')}</tr>`; }).join('')}</table>` : '') +
       (live.length ? `<table class="vgLive"><tr><th></th><th>Ahora</th></tr>${live.map(id => `<tr><td class="vgN" title="${esc(vgDef(id).help)}">${esc(vgDef(id).name)}</td>${vgCell(VG.st[id + '|live'])}</tr>`).join('')}</table>` : '') + combos);
     vgBox.hidden = false;
   }
@@ -17573,12 +17632,12 @@ function vgGear(id, cell, btn){
     <label>Avisar hacia <select data-g="side"><option value="both"${(P.side || 'both') === 'both' ? ' selected' : ''}>los dos lados</option><option value="up"${P.side === 'up' ? ' selected' : ''}>solo alcista (verde)</option><option value="dn"${P.side === 'dn' ? ' selected' : ''}>solo bajista (rojo)</option></select></label>
     <label>No repetir el aviso durante (min) <input type="number" data-g="cool" value="${+P.cool || 0}" min="0" max="1440"></label>
     <div class="cfRow"><button data-g="reset">Valores de fábrica</button></div></div>`;
-  const put = (k, v) => { cfg.vg.cp[id] = Object.assign({}, cfg.vg.cp[id] || {}, {[k]:v}); store.save(cfg); btn.classList.add('set'); for (const key in VG.data) VG.data[key].x._c = {}; for (const tf of vgTfs()) vgEvalTf(tf); vgEvalLive(); };
+  const put = (k, v) => { cfg.vg.cp[id] = Object.assign({}, cfg.vg.cp[id] || {}, {[k]:v}); store.save(cfg); btn.classList.add('set'); for (const key in VG.data) if (VG.data[key].x) VG.data[key].x._c = {}; for (const tf of vgTfs()) vgEvalTf(tf); vgEvalLive(); };
   cell.querySelectorAll('[data-q]').forEach(el => el.onchange = () => { const q = d.ps.find(z => z.k === el.dataset.q); if (q.type === 'sel') put(q.k, el.value); else { let v = +el.value; if (!isFinite(v)) return; v = Math.max(q.min, Math.min(q.max, v)); el.value = v; put(q.k, v); } });
   cell.querySelectorAll('[data-t]').forEach(el => el.onchange = () => { const sel = [...cell.querySelectorAll('[data-t]')].filter(z => z.checked).map(z => z.dataset.t); put('tfs', sel.length === all.length ? [] : sel); vgRender(); });
   cell.querySelector('[data-g="side"]').onchange = e => put('side', e.target.value);
   cell.querySelector('[data-g="cool"]').onchange = e => put('cool', Math.max(0, +e.target.value || 0));
-  cell.querySelector('[data-g="reset"]').onclick = () => { delete cfg.vg.cp[id]; if (VG_LEG[id]) for (const k in VG_LEG[id]) delete cfg.vg.p[VG_LEG[id][k]]; store.save(cfg); btn.classList.remove('set'); for (const key in VG.data) VG.data[key].x._c = {}; vgTick(); vgGear(id, cell, btn); };
+  cell.querySelector('[data-g="reset"]').onclick = () => { delete cfg.vg.cp[id]; if (VG_LEG[id]) for (const k in VG_LEG[id]) delete cfg.vg.p[VG_LEG[id][k]]; store.save(cfg); btn.classList.remove('set'); for (const key in VG.data) if (VG.data[key].x) VG.data[key].x._c = {}; vgTick(); vgGear(id, cell, btn); };
 }
 function vgCbRender(){
   const box = $('vgCbs'); if (!box) return; const C = cfg.vg, tfs = vgTfs();
@@ -17603,10 +17662,16 @@ function vgCbRender(){
     });
   });
 }
+// en Bitunix, de dónde salen las compras y ventas (o por qué no las hay)
+function vgNoBuy(){
+  if (cfg.market !== 'bitunix' || !vgShow().some(id => VG_BUY.includes(id) || id === 'big')) return '';
+  const D = vgTfs().map(tf => VG.data[vgKey(tf)]).filter(d => d && d.x);
+  return D.length && D.every(d => !d.x.dl) ? ' Las filas de compras y ventas salen con «—»: Bitunix no da ese dato y Binance no cotiza ahora este par.' : ' Quién compra y quién vende se calcula con las operaciones de Binance, porque Bitunix no da ese dato.';
+}
 function vgPanelStatus(){
   const box = $('vgStat'); if (!box) return;
   const off = vgShow().filter(id => { const d = vgDef(id); return d.kind === 'live' && VG.st[id + '|live'] === null; }).map(id => vgDef(id).name);
-  box.innerHTML = `<p class="cfFew">${cfg.vg.on ? 'Vigilando ' + esc(cfg.symbol) + ' en ' + vgTfs().join(', ') + '.' : 'Apagado.'}${off.length ? ' Sin datos ahora: ' + esc(off.join(', ')) + ' (el Bookmap, el Mapa de zonas o el order flow tienen que estar en marcha).' : ''}</p>`;
+  box.innerHTML = `<p class="cfFew">${cfg.vg.on ? 'Vigilando ' + esc(cfg.symbol) + ' en ' + vgTfs().join(', ') + (cfg.market === 'yahoo' ? '. En bolsa y forex las filas por temporalidad no funcionan.' : ', con velas de ' + (MARKET_LABEL[cfg.market] || cfg.market) + '.') + vgNoBuy() : 'Apagado.'}${off.length ? ' Sin datos ahora: ' + esc(off.join(', ')) + ' (el Bookmap, el Mapa de zonas o el order flow tienen que estar en marcha).' : ''}</p>`;
 }
 // --- bucle ---
 function vgTick(){
