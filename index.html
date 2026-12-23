@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.110.1">
+<meta name="graficos-version" content="1.111.1">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -448,25 +448,42 @@ label.cfChk{flex-wrap:nowrap;align-items:flex-start;gap:6px}#cfBtGo,#cfLabGo,#cf
 #lvBulk{width:100%;min-height:84px;height:auto;padding:6px 8px;resize:vertical;font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
 .hint{color:var(--dim);font-size:12px;margin:0}
 .empty{color:var(--dim);font-size:12px;padding:6px 0}
-#tools{width:44px;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#tools{--ibg:var(--panel);width:52px;flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 #tools::-webkit-scrollbar{display:none}
-#tools button{width:34px;height:34px;padding:0;display:grid;place-items:center;border-color:transparent;background:transparent;color:var(--dim);cursor:pointer;flex:none}
-#tools button:hover{color:var(--ink);background:var(--bg)}
-#tools button[aria-pressed=true]{color:var(--accent);background:var(--bg);border-color:var(--line)}
-#tools .tg{position:relative;flex:none}
-#tools .tgMore{position:absolute;right:-6px;bottom:0;width:12px;height:16px;padding:0;border:0;background:transparent;color:var(--dim);cursor:pointer;display:grid;place-items:center}
-#tools .tgMore:hover{color:var(--ink);background:transparent}
-#tools .tgMore svg{width:8px;height:8px;stroke-width:1.4}
-#tmenu{position:absolute;left:48px;z-index:20;display:none;min-width:260px;max-height:calc(100% - 12px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:6px}
+#tools button{width:38px;height:36px;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:var(--ibg);color:var(--ink);cursor:pointer;flex:none}
+#tools button:hover{--ibg:color-mix(in srgb,var(--ink) 9%,var(--panel))}
+#tools button[aria-pressed=true]{--ibg:color-mix(in srgb,var(--ink) 16%,var(--panel))}
+#tools button.tog[aria-pressed=true]{--ibg:color-mix(in srgb,var(--accent) 20%,var(--panel));color:var(--accent)}
+#tools button[hidden]{display:none}
+#tools .tg{position:relative;flex:none;width:52px;display:flex;justify-content:center}
+#tools .tgMore{position:absolute;right:0;top:0;width:11px;height:36px;border-radius:4px;color:var(--dim);opacity:0}
+#tools .tg:hover .tgMore,#tools .tgMore:focus-visible,#tools .tgMore[aria-expanded=true]{opacity:1}
+@media(pointer:coarse){#tools .tgMore{opacity:.8}}
+#tools .tgMore svg{width:8px;height:12px;stroke-width:1.5}
+#tmenu{--ibg:var(--panel);position:absolute;left:56px;z-index:20;display:none;min-width:270px;max-width:calc(100% - 62px);max-height:calc(100% - 12px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:6px}
 #tmenu.open{display:block}
-#tmenu h3{font-size:12px;color:var(--dim);font-weight:600;margin:4px 10px 6px}
-#tmenu button{display:flex;align-items:center;gap:10px;width:100%;height:36px;border:0;border-radius:6px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;padding:0 10px;font-size:13px}
-#tmenu button:hover,#tmenu button:focus-visible{background:var(--bg)}
+#tmenu h3{font-size:11px;color:var(--dim);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:8px 10px 4px}
+#tmenu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+#tmenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;border:0;border-radius:6px;background:var(--ibg);color:var(--ink);text-align:left;cursor:pointer;padding:0 10px;font-size:13px}
+#tmenu button:hover,#tmenu button:focus-visible{--ibg:var(--bg)}
+#tmenu button:disabled{opacity:.45;cursor:default}
 #tmenu button[aria-current=true]{color:var(--accent)}
-#tmenu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#tmenu button small{display:block;color:var(--dim);font-size:11.5px}
+#tmenu svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #tmenu .k{margin-left:auto;color:var(--dim);font-size:12px;white-space:nowrap}
-#tools hr{width:26px;border:0;border-top:1px solid var(--line);margin:4px 0}
-#tools svg,#dtb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#tmenu .emo{display:grid;grid-template-columns:repeat(8,34px);gap:2px;padding:0 6px}
+#tmenu .emo button{width:34px;min-height:34px;padding:0;justify-content:center;font-size:20px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+#tools circle,#tmenu circle{fill:var(--ibg)}#tools .f,#tmenu .f{fill:currentColor;stroke:none}
+#tramo{position:absolute;z-index:9;top:44px;left:12px;width:300px;max-width:calc(100% - 24px);max-height:calc(100% - 60px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);padding:12px;font-size:12.5px;color:var(--ink)}
+#tramo[hidden]{display:none}
+#tramo .tmH{display:flex;align-items:center;gap:8px;font-size:13px}#tramo .tmH button{margin-left:auto;width:28px;height:28px;padding:0;border:0;background:transparent;color:var(--dim);font-size:18px;cursor:pointer}
+#tramo .tmS{font-size:14px;font-weight:600;line-height:1.4;margin:8px 0}
+#tramo dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}#tramo dt{color:var(--dim)}#tramo dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#tramo p{color:var(--dim);margin:10px 0 0;line-height:1.45}
+.tl-eraser #chart canvas{cursor:cell}.tl-zoom #chart canvas{cursor:zoom-in}.tl-draw #chart canvas{cursor:crosshair}
+#tools hr{width:36px;flex:none;border:0;border-top:1px solid var(--line);margin:6px 0}
+#tools svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+#dtb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #dtb{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:5;display:none;align-items:center;gap:6px;padding:4px 6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.35);font-size:12px;color:var(--dim);white-space:nowrap}
 #dtb.show{display:flex}
 #dtb input[type=color]{width:30px;height:28px;padding:2px;cursor:pointer}
@@ -1090,7 +1107,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
   <div id="wrap">
     <div id="chart"></div>
     <div id="legend"></div>
-    <button id="dwHideChip" hidden title="Los dibujos están ocultos con el ojo tachado de la barra izquierda. Clic para verlos">🙈 Dibujos ocultos · <u>Mostrar</u></button>
+    <button id="dwHideChip" hidden title="Los dibujos están ocultos con el ojo de la barra izquierda. Clic para verlos">🙈 Dibujos ocultos · <u>Mostrar</u></button>
     <button id="focusChip" hidden title="Salir del modo concentración (Alt + Z)">◉ Modo concentración · <u>Salir</u> <kbd>Alt Z</kbd></button>
     <div id="itb" hidden role="toolbar" aria-label="Indicador seleccionado"><span id="itbName"></span>
       <button data-ia="alert" title="Crear alerta: el precio cruza esta línea"><svg viewBox="0 0 20 20"><path d="M10 3a4.5 4.5 0 0 0-4.5 4.5v3L4 13h12l-1.5-2.5v-3A4.5 4.5 0 0 0 10 3z"/><path d="M8.5 15.5a1.5 1.5 0 0 0 3 0"/></svg></button>
@@ -1116,6 +1133,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
       <button id="dtbAlert" aria-label="Crear alerta en este dibujo" title="Crear alerta en este dibujo: cruces de sus líneas o entrar / salir del canal (Alt + A)"><svg viewBox="0 0 20 20"><path d="M10 3a4.5 4.5 0 0 0-4.5 4.5v3L4 13h12l-1.5-2.5v-3A4.5 4.5 0 0 0 10 3z"/><path d="M8.5 15.5a1.5 1.5 0 0 0 3 0"/></svg></button>
       <button id="dtbDel" aria-label="Borrar dibujo" title="Borrar (Supr)"><svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button>
     </div>
+    <div id="tramo" role="dialog" aria-label="Analizar tramo" hidden></div>
     <input id="txtEd" aria-label="Texto del dibujo" maxlength="80">
     <div id="rpPick" role="status">Haz clic en la vela donde quieres empezar la repetición · <b>Esc</b> para cancelar</div>
     <div id="rpBar" role="toolbar" aria-label="Repetición de mercado">
@@ -1672,7 +1690,7 @@ No hace falta instalar las versiones intermedias: la última lo incluye todo.
 | Zona | Dónde | Para qué sirve |
 | --- | --- | --- |
 | Cabecera | Arriba | Par, mercado, temporalidades, tipo de gráfico, deshacer/rehacer, precio, estado de la conexión, actualizar, captura, repetición y diseño de varios gráficos |
-| Herramientas de dibujo | Barra izquierda | Líneas, canales, Fibonacci, rectángulos, posiciones, textos, medidas; imán, ocultar dibujos, deshacer y borrar |
+| Herramientas de dibujo | Barra izquierda | Líneas, canales, Fibonacci, patrones, posiciones, pincel y formas, textos, emojis, analizar tramo, regla y lupa; imán, seguir dibujando, bloquear, ocultar y quitar |
 | Gráfico | Centro | Velas, volumen, indicadores y todo lo que actives. La leyenda de arriba a la izquierda muestra los valores de la vela bajo el cursor |
 | Paneles | Barra derecha | Buscar, Espacios, Avisos, Indicadores, Ajustes, Objetos, Niveles, Resumen y avisos, Estrategias y estudios, Alertas, Lista, Bitunix, Scripts, Guía, Atajos y Copias |
 | Tabla «Resumen» | Abajo a la izquierda del gráfico | Cómo está cada cosa que vigilas en cada temporalidad (sección 10) |
@@ -1772,11 +1790,11 @@ Cambian de golpe capas, indicadores, tipo de gráfico y temporalidad.
 
 **Quitar el espacio.** Arriba del menú, **↩ Quitar el espacio** (o pulsar otra vez el que está marcado) deja el gráfico como lo tenías antes de poner el primer espacio.
 
-**Deshacer.** Al borrar una alerta o quitar un par de la lista sale un aviso con **Deshacer** durante unos segundos. Los dibujos y los indicadores se recuperan con **Ctrl + Z**. Si ocultas los dibujos con el ojo tachado, arriba del gráfico sale **«Dibujos ocultos · Mostrar»**, y al elegir una herramienta de dibujo se vuelven a ver solos.
+**Deshacer.** Al borrar una alerta o quitar un par de la lista sale un aviso con **Deshacer** durante unos segundos. Los dibujos y los indicadores se recuperan con **Ctrl + Z**. Si ocultas los dibujos con el ojo, arriba del gráfico sale **«Dibujos ocultos · Mostrar»**, y al elegir una herramienta de dibujo se vuelven a ver solos.
 
 ### Modo concentración (Alt + Z)
 
-Oculta todo menos las velas, el precio y tus posiciones: indicadores, scripts, SMC, sesiones, perfil de volumen, order flow, liquidaciones, dibujos y niveles. Se activa con **Alt + Z** o con el botón del **ojo tachado** de la barra izquierda. Arriba aparece una etiqueta «Modo concentración · Salir». Al pulsarlo otra vez, todo vuelve como estaba.
+Oculta todo menos las velas, el precio y tus posiciones: indicadores, scripts, SMC, sesiones, perfil de volumen, order flow, liquidaciones, dibujos y niveles. Se activa con **Alt + Z** o en la flechita del **ojo** de la barra izquierda → **Ocultarlo todo**. Arriba aparece una etiqueta «Modo concentración · Salir». Al pulsarlo otra vez, todo vuelve como estaba.
 
 ### Atajos de teclado más útiles
 
@@ -1895,22 +1913,31 @@ El botón de la cámara (o **Alt + S**) guarda una imagen del gráfico con una c
 
 ## 4. Dibujar en el gráfico
 
-Eliges una herramienta en la barra izquierda y haces clic en el gráfico (uno, dos o tres clics según la herramienta). **Esc** vuelve al cursor.
+La barra izquierda sigue el orden de TradingView. Eliges una herramienta y haces clic en el gráfico (uno, dos o más clics según la herramienta). **Esc** vuelve a la cruz.
 
-### Herramientas
+Cada icono guarda varias herramientas: pasa el ratón por encima y pulsa la **flechita** que sale a su derecha (o clic derecho; en el móvil, toca la flechita). El icono recuerda la última que usaste.
 
-| Grupo | Herramientas | Para qué sirven |
+### Herramientas, de arriba abajo
+
+| Icono | Herramientas | Para qué sirven |
 | --- | --- | --- |
-| Líneas | Tendencia, rayo, línea de información, extendida, ángulo, horizontal, rayo horizontal, vertical, cruce | Marcar tendencias, soportes y resistencias, momentos concretos |
-| Canales | Canal paralelo, regresión, plano superior/inferior, canal desconectado | Encerrar el precio entre dos líneas |
-| Rectángulo | Rectángulo | Marcar zonas (OB, rangos, sesiones) |
+| Cruz | Cruz y goma | Mover el gráfico y seleccionar dibujos. La goma borra los dibujos que toques o por los que pases |
+| Línea | Tendencia, rayo, información, extendida, ángulo, horizontal, rayo horizontal, vertical, cruce; canal paralelo, regresión, plano superior/inferior, canal desconectado | Marcar tendencias, soportes y resistencias, o encerrar el precio entre dos líneas |
 | Fibonacci | Retroceso y extensión | Retrocesos (0,382 / 0,5 / 0,618…) y objetivos |
-| Perfil de volumen | Rango fijo | Volumen por precio entre dos puntos |
-| Posiciones | Larga y corta | Entrada, stop y objetivo con riesgo/beneficio y tamaño según tu capital |
-| Anotaciones | Texto, nota con fondo, flecha, marcas de flecha | Apuntar ideas en el gráfico |
-| Medir | Rango de precio, rango de fechas, medir | Distancia en precio, %, tiempo y velas (o Mayús + arrastrar) |
+| Patrones | XABCD, ABCD, hombro cabeza hombro, triángulo, ondas de Elliott (1-5 y A-B-C) | Dibujar figuras clic a clic, un clic por punto. XABCD y ABCD calculan solas las proporciones |
+| Posiciones y medición | Posición larga y corta, perfil de volumen de un rango, rango de precio, rango de fechas | Entrada, stop y objetivo con su riesgo/beneficio y tamaño; volumen por precio; distancias |
+| Pincel y formas | Pincel, resaltador, flecha, marcas de flecha, rectángulo, elipse, triángulo | Dibujar a mano y marcar zonas (OB, rangos, sesiones) |
+| Texto | Texto y nota con fondo | Apuntar ideas |
+| Emojis | 48 emojis | Marcar un sitio de un vistazo. El grosor de su barra cambia el tamaño |
+| Analizar tramo | Dos líneas con una estrella | Ver qué pasó en unas velas concretas |
+| Regla | Medir | Distancia en precio, %, tiempo y velas (o Mayús + arrastrar) |
+| Lupa | Ampliar | Arrastra un recuadro y lo ves en grande. Aparece otra lupa con «−» para volver |
 
-Un grupo con flechita guarda varias herramientas: mantén pulsado o pulsa la flechita para elegir otra.
+El **pincel** y el **resaltador** siguen en la mano para hacer varios trazos; con **Esc** los sueltas.
+
+### Analizar tramo
+
+**¿Para qué sirve?** Para saber qué pasó en un trozo del gráfico sin contar velas. Pulsa el icono, arrastra sobre las velas que te interesan y sale una ficha: cuánto subió o bajó, máximo y mínimo con su hora, volumen comparado con lo normal, compras y ventas (si el mercado da ese dato) y el **precio más negociado**. Son cuentas con las velas que ya tienes en pantalla: es gratis y no usa inteligencia artificial. Describe el pasado, no predice.
 
 ### Editar un dibujo
 
@@ -1931,11 +1958,12 @@ Son líneas horizontales con texto y color que se guardan por par. Sirven para m
 
 | Botón | Qué hace |
 | --- | --- |
-| Imán | Al dibujar, los puntos se pegan al máximo, mínimo, apertura o cierre de la vela |
-| Ojo | Oculta o muestra todos los dibujos |
-| Ojo tachado | Lo oculta todo menos las velas, el precio y tus posiciones (Alt + Z); otra vez y vuelve todo |
+| Imán | Al dibujar, los puntos se pegan a la apertura, máximo, mínimo o cierre de la vela. En su flechita: **débil** (solo si estás cerca) o **fuerte** (siempre) |
+| Lápiz con candado | **Seguir dibujando**: la herramienta no se suelta al acabar, para hacer varios dibujos seguidos. Esc para salir |
+| Candado | **Bloquear los dibujos**: no se mueven ni se borran sin querer; al arrastrar encima se mueve el gráfico |
+| Ojo | Oculta o muestra los dibujos. En su flechita: ocultar los indicadores, o **ocultarlo todo** menos las velas, el precio y tus posiciones (Alt + Z) |
 | Flecha atrás | Deshacer (Ctrl + Z); arriba tienes también deshacer y rehacer |
-| Papelera | Borra los dibujos (se puede deshacer) |
+| Papelera | Elige qué quitar: los dibujos o los indicadores. Ctrl + Z los recupera |
 
 ## 5. Indicadores
 
@@ -6143,80 +6171,121 @@ function openLevels(open){
    Las anclas son TIEMPO + PRECIO, no índices: el dibujo sigue en su sitio
    al cambiar de temporalidad. Se guardan por par en este navegador.
    ===================================================================== */
-const ICON = {
-  cursor:'<path d="M5 3l11 6.5-4.6 1.4L9.5 16z"/>',
-  trend:'<path d="M4 16L16 4"/><circle cx="4" cy="16" r="1.6"/><circle cx="16" cy="4" r="1.6"/>',
-  ray:'<path d="M4 16L18 4"/><circle cx="4" cy="16" r="1.6"/><path d="M14 4h4v4"/>',
-  hline:'<path d="M2 10h16"/><circle cx="10" cy="10" r="1.6"/>',
-  hray:'<path d="M5 10h13"/><circle cx="4" cy="10" r="1.6"/>',
-  vline:'<path d="M10 2v16"/><circle cx="10" cy="10" r="1.6"/>',
-  rect:'<rect x="3.5" y="5" width="13" height="10" rx="1"/>',
-  fib:'<path d="M3 4h14M3 8h14M3 12h14M3 16h14"/><path d="M4 16L16 4" stroke-dasharray="2 2"/>',
-  fibext:'<path d="M3 16l5-9 4 5" stroke-dasharray="2 2"/><path d="M10 4h8M10 8h8M10 12h8"/>',
-  note:'<rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 14l-1 3 4-3M6.5 7.5h7M6.5 10.5h5"/>',
-  arrow:'<path d="M4 16L16 4"/><path d="M9.5 4H16v6.5"/>',
-  arrowUp:'<path d="M10 3l5 6h-3v8H8V9H5z"/>',
-  arrowDn:'<path d="M10 17l5-6h-3V3H8v8H5z"/>',
-  prange:'<path d="M4 4h12M4 16h12M10 5v10M7.5 7.5L10 5l2.5 2.5M7.5 12.5L10 15l2.5-2.5"/>',
-  drange:'<path d="M4 4v12M16 4v12M5 10h10M7.5 7.5L5 10l2.5 2.5M12.5 7.5L15 10l-2.5 2.5"/>',
-  pattern:'<path d="M4 3v9M8 5v8M12 3v5"/><rect x="3" y="5" width="2" height="4"/><rect x="7" y="7.5" width="2" height="3.5"/><rect x="11" y="4" width="2" height="3"/><circle cx="13.5" cy="13" r="3"/><path d="M15.7 15.2L18 17.5"/>',
-  vprof:'<path d="M3 3v14"/><path d="M3 5h6M3 8h10M3 11h13M3 14h7" stroke-width="2.2"/><path d="M17 3v14" stroke-dasharray="2 2"/>',
-  long:'<path d="M3 10h14"/><path d="M4 9V4h12v5" /><path d="M10 7.5V5.5M8.5 6.5L10 5l1.5 1.5"/><path d="M4 11v4h12v-4" stroke-dasharray="2 2"/>',
-  short:'<path d="M3 10h14"/><path d="M4 11v5h12v-5"/><path d="M10 12.5v2M8.5 13.5L10 15l1.5-1.5"/><path d="M4 9V5h12v4" stroke-dasharray="2 2"/>',
-  text:'<path d="M5 5h10M10 5v11M8 16h4"/>',
-  info:'<path d="M4 13L16 3"/><circle cx="4" cy="13" r="1.6"/><circle cx="16" cy="3" r="1.6"/><rect x="9" y="13" width="8" height="4.5" rx="1"/>',
-  extended:'<path d="M2 18L18 2"/><circle cx="7" cy="13" r="1.6"/><circle cx="13" cy="7" r="1.6"/>',
-  angle:'<path d="M3 16L15 4"/><path d="M3 16h14"/><path d="M10 16a7 7 0 0 0-2-5"/>',
-  cross:'<path d="M10 2v16M2 10h16"/><circle cx="10" cy="10" r="1.6"/>',
-  channel:'<path d="M3 11L13 4M7 16l10-7"/><circle cx="3" cy="11" r="1.4"/><circle cx="13" cy="4" r="1.4"/><circle cx="17" cy="9" r="1.4"/>',
-  regression:'<path d="M3 8l14-5M3 17l14-5"/><path d="M3 12.5l14-5" stroke-dasharray="2 2"/>',
-  flat:'<path d="M3 16L17 8"/><path d="M3 4h14"/><circle cx="3" cy="16" r="1.4"/><circle cx="17" cy="8" r="1.4"/>',
-  disjoint:'<path d="M3 8l14-5M3 12l14 5"/><circle cx="3" cy="8" r="1.4"/><circle cx="3" cy="12" r="1.4"/><circle cx="17" cy="3" r="1.4"/>',
-  measure:'<path d="M3 13L13 3l4 4L7 17z"/><path d="M6 10l1.5 1.5M8.5 7.5l1.5 1.5M11 5l1.5 1.5"/>',
-  magnet:'<path d="M5 4v6a5 5 0 0 0 10 0V4"/><path d="M5 7h3M12 7h3"/>',
-  eye:'<path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.2"/>',
-  hideall:'<path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.2"/><path d="M3 3l14 14"/>',
-  undo:'<path d="M7 5L3 9l4 4"/><path d="M3 9h9a4.5 4.5 0 0 1 0 9H9"/>',
-  trash:'<path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/>'
+const ICON = {      // trazos propios en una rejilla de 28 × 28
+  cursor:'<path d="M14 4.5v7M14 16.5v7M4.5 14h7M16.5 14h7"/>',
+  eraser:'<path d="M5.5 17.5l9.8-10a2 2 0 0 1 2.8 0l4.2 4.2a2 2 0 0 1 0 2.8L15 22h-4.7l-4.8-4.5zM10.5 12.5l7 7M15 22h8"/>',
+  trend:'<path d="M6.5 21.5l15-15"/><circle cx="6.5" cy="21.5" r="2"/><circle cx="21.5" cy="6.5" r="2"/>',
+  ray:'<path d="M7 21L24 4"/><circle cx="7" cy="21" r="2"/><circle cx="15.5" cy="12.5" r="2"/>',
+  info:'<path d="M5.5 18.5l13-13"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/><path d="M14.5 17.5h9v6h-9zM17 20.5h4"/>',
+  extended:'<path d="M4 24L24 4"/><circle cx="10" cy="18" r="2"/><circle cx="18" cy="10" r="2"/>',
+  angle:'<path d="M20 6L5 22h18M14.5 22a9 9 0 0 0-3.2-6.7"/><circle cx="5" cy="22" r="2"/>',
+  hline:'<path d="M4 14h20"/><circle cx="14" cy="14" r="2"/>',
+  hray:'<path d="M7 14h17"/><circle cx="6" cy="14" r="2"/>',
+  vline:'<path d="M14 4v20"/><circle cx="14" cy="14" r="2"/>',
+  cross:'<path d="M4 14h20M14 4v20"/><circle cx="14" cy="14" r="2"/>',
+  channel:'<path d="M5 16L18 5M10 23l13-11"/><circle cx="5" cy="16" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="23" cy="12" r="2"/>',
+  regression:'<path d="M4 13L24 5M4 23l20-8"/><path d="M4 18l20-8" stroke-dasharray="2 2.6"/>',
+  flat:'<path d="M5 22l18-9M5 6h18"/><circle cx="5" cy="22" r="2"/><circle cx="23" cy="13" r="2"/><circle cx="23" cy="6" r="2"/>',
+  disjoint:'<path d="M5 11l18-6M5 17l18 6"/><circle cx="5" cy="11" r="2"/><circle cx="23" cy="5" r="2"/><circle cx="5" cy="17" r="2"/>',
+  fib:'<path d="M4 6h20M4 11h15M4 16h20M9 21h15"/><circle cx="21" cy="11" r="2"/><circle cx="7" cy="21" r="2"/>',
+  fibext:'<path d="M5 23l6-13 4 7"/><path d="M14 5h10M17 10h7M19 15h5"/><circle cx="5" cy="23" r="2"/><circle cx="11" cy="10" r="2"/><circle cx="15" cy="17" r="2"/>',
+  xabcd:'<path d="M5.5 22.5L9 7l5 8.5L20 6l2.5 16.5L14 15.5z"/><circle cx="5.5" cy="22.5" r="2"/><circle cx="9" cy="7" r="2"/><circle cx="14" cy="15.5" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="22.5" cy="22.5" r="2"/>',
+  abcd:'<path d="M5 21l5-13 8 8 5-11"/><circle cx="5" cy="21" r="2"/><circle cx="10" cy="8" r="2"/><circle cx="18" cy="16" r="2"/><circle cx="23" cy="5" r="2"/>',
+  hch:'<path d="M3 22l4-9 3 5 4-12 4 12 3-5 4 9"/><path d="M4 18h20" stroke-dasharray="2 2.6"/>',
+  tripat:'<path d="M5 5l19 9M5 23l19-9M5 5l2 17 5-13.5 3 9.5"/><circle cx="5" cy="5" r="2"/><circle cx="5" cy="23" r="2"/>',
+  elliott:'<path d="M3 23l4-7 3 3 6-11 3 5 6-9"/><circle cx="7" cy="16" r="1.6"/><circle cx="10" cy="19" r="1.6"/><circle cx="16" cy="8" r="1.6"/><circle cx="19" cy="13" r="1.6"/>',
+  abc:'<path d="M4 6l6 12 6-7 8 12"/><circle cx="4" cy="6" r="2"/><circle cx="10" cy="18" r="2"/><circle cx="16" cy="11" r="2"/><circle cx="24" cy="23" r="2"/>',
+  long:'<path d="M5 5.5h18M5 14h18M5 21.5h18" /><path d="M12 7.8v4h3.5"/><circle cx="5" cy="5.5" r="2"/><circle cx="5" cy="14" r="2"/><circle cx="23" cy="14" r="2"/><circle cx="5" cy="21.5" r="2"/>',
+  short:'<path d="M5 5.5h18M5 13h18M5 22.5h18"/><path d="M15.8 16.2c-.6-.9-3.4-.9-3.4.5 0 1.5 3.5.7 3.5 2.3 0 1.4-3 1.4-3.7.4"/><circle cx="5" cy="5.5" r="2"/><circle cx="5" cy="13" r="2"/><circle cx="23" cy="13" r="2"/><circle cx="5" cy="22.5" r="2"/>',
+  vprof:'<path d="M5 4v20M5 6h7v4H5M5 10h15v4H5M5 14h11v4H5M5 18h5v4H5"/>',
+  prange:'<path d="M5 5h18M5 23h18M14 8v12M11 11l3-3 3 3M11 17l3 3 3-3"/>',
+  drange:'<path d="M5 5v18M23 5v18M8 14h12M11 11l-3 3 3 3M17 11l3 3-3 3"/>',
+  brush:'<path d="M4 22.5c2.5 0 2-3 3-5a4 4 0 0 1 7 3.7c-1.5 3-7 3.3-10 1.3zM10 15.5c1-4 4-7 8-7.5 0 4-2.7 7.5-6 8.8M18 8c.5 3.5 3 3.5 4 1.5S23.5 5 25 5"/>',
+  marker:'<path d="M9 16l9.5-10.5 5 4.5L14 20.5H9zM9 16l5 4.5M9 20.5L6.5 23M5 25h18"/>',
+  arrow:'<path d="M6 22L22 6M13 6h9v9"/>',
+  arrowUp:'<path d="M14 4.5l7.5 8.5H17v10.5h-6V13H6.5z"/>',
+  arrowDn:'<path d="M14 23.5L21.5 15H17V4.5h-6V15H6.5z"/>',
+  rect:'<path d="M6 8h16v12H6z"/><circle cx="6" cy="8" r="2"/><circle cx="22" cy="20" r="2"/>',
+  ellipse:'<ellipse cx="14" cy="14" rx="10" ry="7.5"/><circle cx="4" cy="14" r="2"/><circle cx="24" cy="14" r="2"/>',
+  triangle:'<path d="M14 6l9 16H5z"/><circle cx="14" cy="6" r="2"/><circle cx="23" cy="22" r="2"/><circle cx="5" cy="22" r="2"/>',
+  text:'<path d="M6 9V6h16v3M14 6v16M11 22h6"/>',
+  note:'<path d="M5 6h18v13H14l-4.5 4v-4H5zM9 10.5h10M9 14.5h7"/>',
+  emoji:'<circle cx="14" cy="14" r="9.5"/><path d="M9.5 16c1.8 4 7.2 4 9 0"/><circle class="f" cx="10.7" cy="11.5" r="1.2"/><circle class="f" cx="17.3" cy="11.5" r="1.2"/>',
+  tramo:'<path d="M4.5 4v20M23.5 4v20M14 7.5c.7 4.2 2.3 5.8 6 6.5-3.7.7-5.3 2.3-6 6.5-.7-4.2-2.3-5.8-6-6.5 3.7-.7 5.3-2.3 6-6.5z"/>',
+  measure:'<path d="M4 18.5L18.5 4 24 9.5 9.5 24zM7.5 15l2.5 2.5M10.3 12.2l3.3 3.3M13.1 9.4l2.5 2.5M15.9 6.6l3.3 3.3"/>',
+  zoom:'<circle cx="12.5" cy="12.5" r="7.5"/><path d="M18 18l6 6M9 12.5h7M12.5 9v7"/>',
+  zoomout:'<circle cx="12.5" cy="12.5" r="7.5"/><path d="M18 18l6 6M9 12.5h7"/>',
+  magnet:'<path d="M5.5 22.5V13a8.5 8.5 0 0 1 17 0v9.5H17V13a3 3 0 0 0-6 0v9.5zM5.5 18.5H11M17 18.5h5.5"/>',
+  magnet2:'<path d="M5.5 24v-9.5a8.5 8.5 0 0 1 17 0V24H17v-9.5a3 3 0 0 0-6 0V24zM5.5 20H11M17 20h5.5M14 2v1.5M6 4l1 1.3M22 4l-1 1.3"/>',
+  stay:'<path d="M12 20.5H4.5V16L16 4.5l4.5 4.5-3.5 3.5M13.5 7l4.5 4.5"/><path d="M15.5 18.5H25V25h-9.5zM17.5 18.5v-1.7a2.7 2.7 0 0 1 5.3-.7"/><circle class="f" cx="20.25" cy="21.75" r="1"/>',
+  lock:'<path d="M6 13h16v10H6zM9.5 13V9.5a4.5 4.5 0 0 1 9 0V13"/><circle class="f" cx="14" cy="18" r="1.3"/>',
+  unlock:'<path d="M6 13h16v10H6zM9.5 13V8.5a4.5 4.5 0 0 1 8.6-1.8"/><circle class="f" cx="14" cy="18" r="1.3"/>',
+  eye:'<path d="M4 14s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="14" cy="14" r="2.8"/>',
+  eyeoff:'<path d="M4 14s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="14" cy="14" r="2.8"/><path d="M6 23L22 5"/>',
+  hideall:'<path d="M4 14s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="14" cy="14" r="2.8"/><path d="M6 23L22 5"/>',
+  undo:'<path d="M10 7l-5 5 5 5M5 12h12.5a5 5 0 0 1 0 10H12"/>',
+  trash:'<path d="M5 8h18M11 8V5h6v3M7.5 8l1 15.5h11l1-15.5M12 12v7.5M16 12v7.5"/>'
 };
+// g = botón de la barra donde vive; s = apartado dentro de su menú
 const TOOLS = [
-  {id:'cursor',     n:0, name:'Cursor', key:'Esc'},
-  {id:'trend',      n:2, g:'lines', name:'Línea de tendencia', key:'Alt + T'},
-  {id:'ray',        n:2, g:'lines', name:'Rayo'},
-  {id:'info',       n:2, g:'lines', name:'Línea de información'},
-  {id:'extended',   n:2, g:'lines', name:'Línea extendida'},
-  {id:'angle',      n:2, g:'lines', name:'Ángulo de tendencia'},
-  {id:'hline',      n:1, g:'lines', name:'Línea horizontal', key:'Alt + H'},
-  {id:'hray',       n:1, g:'lines', name:'Rayo horizontal', key:'Alt + J'},
-  {id:'vline',      n:1, g:'lines', name:'Línea vertical', key:'Alt + V'},
-  {id:'cross',      n:1, g:'lines', name:'Cruce de líneas', key:'Alt + C'},
-  {id:'channel',    n:3, g:'chan',  name:'Canal paralelo'},
-  {id:'regression', n:2, g:'chan',  name:'Tendencia de regresión'},
-  {id:'flat',       n:3, g:'chan',  name:'Plano superior/inferior'},
-  {id:'disjoint',   n:3, g:'chan',  name:'Canal desconectado'},
-  {id:'rect',    n:2, name:'Rectángulo'},
+  {id:'cursor',     n:0, g:'cur', name:'Cruz (mover y seleccionar)', key:'Esc'},
+  {id:'eraser',     n:0, g:'cur', name:'Goma: borra el dibujo que toques'},
+  {id:'trend',      n:2, g:'lines', s:'Líneas', name:'Línea de tendencia', key:'Alt + T'},
+  {id:'ray',        n:2, g:'lines', s:'Líneas', name:'Rayo'},
+  {id:'info',       n:2, g:'lines', s:'Líneas', name:'Línea de información'},
+  {id:'extended',   n:2, g:'lines', s:'Líneas', name:'Línea extendida'},
+  {id:'angle',      n:2, g:'lines', s:'Líneas', name:'Ángulo de tendencia'},
+  {id:'hline',      n:1, g:'lines', s:'Líneas', name:'Línea horizontal', key:'Alt + H'},
+  {id:'hray',       n:1, g:'lines', s:'Líneas', name:'Rayo horizontal', key:'Alt + J'},
+  {id:'vline',      n:1, g:'lines', s:'Líneas', name:'Línea vertical', key:'Alt + V'},
+  {id:'cross',      n:1, g:'lines', s:'Líneas', name:'Cruce de líneas', key:'Alt + C'},
+  {id:'channel',    n:3, g:'lines', s:'Canales', name:'Canal paralelo'},
+  {id:'regression', n:2, g:'lines', s:'Canales', name:'Tendencia de regresión'},
+  {id:'flat',       n:3, g:'lines', s:'Canales', name:'Plano superior/inferior'},
+  {id:'disjoint',   n:3, g:'lines', s:'Canales', name:'Canal desconectado'},
   {id:'fib',     n:2, g:'fibs', name:'Retroceso de Fibonacci'},
   {id:'fibext',  n:3, g:'fibs', name:'Extensión de Fibonacci'},
-  {id:'vprof',   n:2, name:'Perfil de volumen (rango fijo)'},
-  {id:'long',    n:2, name:'Posición larga'},
-  {id:'short',   n:2, name:'Posición corta'},
+  {id:'xabcd',   n:5, g:'pats', s:'Patrones', name:'Patrón XABCD'},
+  {id:'abcd',    n:4, g:'pats', s:'Patrones', name:'Patrón ABCD'},
+  {id:'hch',     n:7, g:'pats', s:'Patrones', name:'Hombro cabeza hombro'},
+  {id:'tripat',  n:4, g:'pats', s:'Patrones', name:'Patrón de triángulo'},
+  {id:'elliott', n:6, g:'pats', s:'Ondas de Elliott', name:'Impulso (1-2-3-4-5)'},
+  {id:'abc',     n:4, g:'pats', s:'Ondas de Elliott', name:'Corrección (A-B-C)'},
+  {id:'long',    n:2, g:'fore', s:'Posiciones', name:'Posición larga'},
+  {id:'short',   n:2, g:'fore', s:'Posiciones', name:'Posición corta'},
+  {id:'vprof',   n:2, g:'fore', s:'Volumen', name:'Perfil de volumen (rango fijo)'},
+  {id:'prange',  n:2, g:'fore', s:'Medición', name:'Rango de precio'},
+  {id:'drange',  n:2, g:'fore', s:'Medición', name:'Rango de fechas'},
+  {id:'brush',   n:0, g:'shapes', s:'A mano', name:'Pincel'},
+  {id:'marker',  n:0, g:'shapes', s:'A mano', name:'Resaltador'},
+  {id:'arrow',   n:2, g:'shapes', s:'Flechas', name:'Flecha'},
+  {id:'arrowUp', n:1, g:'shapes', s:'Flechas', name:'Marca de flecha arriba'},
+  {id:'arrowDn', n:1, g:'shapes', s:'Flechas', name:'Marca de flecha abajo'},
+  {id:'rect',    n:2, g:'shapes', s:'Formas', name:'Rectángulo'},
+  {id:'ellipse', n:2, g:'shapes', s:'Formas', name:'Elipse'},
+  {id:'triangle',n:3, g:'shapes', s:'Formas', name:'Triángulo'},
   {id:'text',    n:1, g:'notes', name:'Texto'},
   {id:'note',    n:1, g:'notes', name:'Nota con fondo'},
-  {id:'arrow',   n:2, g:'notes', name:'Flecha'},
-  {id:'arrowUp', n:1, g:'notes', name:'Marca de flecha arriba'},
-  {id:'arrowDn', n:1, g:'notes', name:'Marca de flecha abajo'},
-  {id:'prange',  n:2, g:'meas',  name:'Rango de precio'},
-  {id:'drange',  n:2, g:'meas',  name:'Rango de fechas'},
-  {id:'measure', n:2, g:'meas',  name:'Medir (o Mayús + arrastrar)'}
+  {id:'emoji',   n:1, name:'Emojis'},
+  {id:'tramo',   n:2, name:'Analizar tramo: arrastra sobre unas velas y te cuenta qué pasó'},
+  {id:'measure', n:2, name:'Regla: mide precio, % y tiempo (o Mayús + arrastrar)'},
+  {id:'zoom',    n:2, name:'Lupa: arrastra sobre la zona que quieres ampliar'}
 ];
-const GROUPS = {lines:{name:'Líneas', last:'trend'}, chan:{name:'Canales', last:'channel'}, fibs:{name:'Fibonacci', last:'fib'}, notes:{name:'Anotaciones', last:'text'}, meas:{name:'Medición', last:'prange'}};
-try{ const g = JSON.parse(localStorage.getItem('graficos.grupos') || '{}'); for (const k in GROUPS) if (g[k] && TOOLS.some(t => t.id === g[k] && t.g === k)) GROUPS[k].last = g[k]; }catch(e){}
-const DEF_COLOR = {info:'#42a5f5', extended:'#42a5f5', angle:'#42a5f5', cross:'#8a94a3', channel:'#42a5f5', regression:'#42a5f5', flat:'#ab47bc', disjoint:'#26a69a', trend:'#42a5f5', ray:'#42a5f5', hline:'#f0b90b', hray:'#f0b90b', vline:'#8a94a3', rect:'#42a5f5', fib:'#8a94a3', vprof:'#42a5f5', fibext:'#8a94a3', note:'#2962ff', arrow:'#d7dce3', arrowUp:'#26a69a', arrowDn:'#ef5350', prange:'#42a5f5', drange:'#42a5f5', long:'#26a69a', short:'#ef5350', text:'#d7dce3'};
+const GROUPS = {cur:{name:'Cursor', last:'cursor'}, lines:{name:'Líneas y canales', last:'trend'}, fibs:{name:'Fibonacci', last:'fib'}, pats:{name:'Patrones', last:'xabcd'}, fore:{name:'Posiciones y medición', last:'long'},
+  shapes:{name:'Pincel y formas', last:'brush'}, notes:{name:'Texto', last:'text'}};
+const isFree = d => d.type === 'brush' || d.type === 'marker';          // trazos a mano alzada
+const isTemp = t => t === 'measure' || t === 'zoom' || t === 'tramo';    // herramientas que no dejan un dibujo guardado
+// Patrones por puntos: nombre de cada punto
+const PTL = {xabcd:['X','A','B','C','D'], abcd:['A','B','C','D'], hch:['','Hombro','','Cabeza','','Hombro',''], tripat:['A','B','C','D'], elliott:['0','1','2','3','4','5'], abc:['0','A','B','C']};
+const EMOJIS = {'Trading':['🚀','📈','📉','🎯','🛑','✅','❌','⚠️','🐂','🐻','🐋','💰','💎','🔥','🧊','⏳'], 'Marcas':['⭐','❗','❓','👀','👆','👇','👉','👈','🟢','🔴','🟡','🔵','🔒','🔔','📌','🏁'], 'Caras':['😀','😎','🤔','😱','😴','😡','🤑','🤯','👍','👎','🙏','💪','👏','🤝','🍀','🎉']};
+let emojiSel = '🚀';
+try{ const g = JSON.parse(localStorage.getItem('graficos.grupos') || '{}'); for (const k in GROUPS) if (k !== 'cur' && g[k] && TOOLS.some(t => t.id === g[k] && t.g === k)) GROUPS[k].last = g[k]; }catch(e){}
+const DEF_COLOR = {xabcd:'#42a5f5', abcd:'#26a69a', hch:'#26a69a', tripat:'#ab47bc', elliott:'#42a5f5', abc:'#f0b90b', brush:'#42a5f5', marker:'#f0b90b', ellipse:'#ab47bc', triangle:'#26a69a', emoji:'#d7dce3', zoom:'#42a5f5', tramo:'#42a5f5', info:'#42a5f5', extended:'#42a5f5', angle:'#42a5f5', cross:'#8a94a3', channel:'#42a5f5', regression:'#42a5f5', flat:'#ab47bc', disjoint:'#26a69a', trend:'#42a5f5', ray:'#42a5f5', hline:'#f0b90b', hray:'#f0b90b', vline:'#8a94a3', rect:'#42a5f5', fib:'#8a94a3', vprof:'#42a5f5', fibext:'#8a94a3', note:'#2962ff', arrow:'#d7dce3', arrowUp:'#26a69a', arrowDn:'#ef5350', prange:'#42a5f5', drange:'#42a5f5', long:'#26a69a', short:'#ef5350', text:'#d7dce3'};
 const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 const FIB_COL = ['#8a94a3','#ef5350','#f0b90b','#26a69a','#42a5f5','#ab47bc','#8a94a3'];
 
 let drawings = [], selId = null, tool = 'cursor', creating = null, drag = null, measureD = null;
-let magnet = true, hideDrawings = false, undoStack = [], redoStack = [];
+let magnet = true, magnetStrong = false, stayDraw = false, lockDraw = false, tramoD = null, hideDrawings = false, undoStack = [], redoStack = [];
 
 // --- coordenadas -------------------------------------------------------
 const TS = () => chart.timeScale();
@@ -6247,7 +6316,7 @@ const paneH = () => chart.panes()[0].getHeight();
 function anchorAt(x, y, useMagnet = magnet){
   const l = Math.round(x2l(x)); let p = y2p(y);
   if (useMagnet && l >= 0 && l < bars.length){
-    const b = bars[l]; let best = null, bd = 16;
+    const b = bars[l]; let best = null, bd = magnetStrong ? Infinity : 16;
     for (const v of [b.open, b.high, b.low, b.close]){ const d = Math.abs(p2y(v) - y); if (d < bd){ bd = d; best = v; } }
     if (best !== null) p = best;
   }
@@ -6341,7 +6410,7 @@ function handlesOf(d){
     case 'channel': case 'flat': case 'disjoint': case 'regression': { const g = chanGeom(d); return g ? g.handles : []; }
     case 'hray': return [{k:0, ...P[0]}];
     case 'vline': return [{k:0, x:P[0].x, y:H/2}];
-    case 'text': case 'note': return [];
+    case 'text': case 'note': case 'emoji': case 'brush': case 'marker': return [];
     case 'long': case 'short': { const g = posGeom(d);
       return [{k:0, x:g.x0, y:g.yE}, {k:1, x:g.x0, y:g.ySL}, {k:2, x:g.x0, y:g.yTP}, {k:3, x:g.x1, y:g.yE}]; }
     default: return P.map((p, k) => ({k, ...p}));
@@ -6366,6 +6435,7 @@ function textBox(d, ctx){
   const w = (ctx ? (ctx.font = `${size}px Inter, system-ui, sans-serif`, ctx.measureText(d.text || '').width) : (d.text || '').length*size*0.55) + 12;
   return {x:p.x, y:p.y - size/2 - 5, w, h:size + 10, size};
 }
+const emojiBox = d => { const p = scr(d.pts[0]), s = 24 + ((d.width || 1) - 1)*12; return {x:p.x - s/2 - 3, y:p.y - s/2 - 3, w:s + 6, h:s + 6, s, cx:p.x, cy:p.y}; };
 let measureCtx = document.createElement('canvas').getContext('2d');
 // Qué dibujo hay bajo el ratón. Orden: 1) los puntos (asas) de cualquier dibujo, empezando por el seleccionado;
 // 2) las líneas y bordes; 3) el relleno, y de los rellenos el MÁS PEQUEÑO. Así un canal grande dibujado encima
@@ -6406,6 +6476,12 @@ function hitTest(x, y){
       case 'long': case 'short': { const g = posGeom(d); r = box(Math.min(g.x0, g.x1), Math.max(g.x0, g.x1), Math.min(g.ySL, g.yTP), Math.max(g.ySL, g.yTP));
         if (r && r.edge && Math.abs(y - g.yE) > T && Math.abs(y - g.ySL) > T && Math.abs(y - g.yTP) > T && Math.abs(x - g.x0) > T && Math.abs(x - g.x1) > T) r = {area:Math.max(1, Math.abs(g.x1 - g.x0)*Math.abs(g.yTP - g.ySL))}; break; }
       case 'arrow': E(distSeg(x, y, P[0], P[1]) <= T); break;
+      case 'brush': case 'marker': { const tt = d.type === 'marker' ? T + (d.width || 1)*3 : T; E(P.length === 1 ? Math.hypot(x - P[0].x, y - P[0].y) <= tt : P.some((p, k) => k && distSeg(x, y, P[k - 1], p) <= tt)); break; }
+      case 'emoji': { const b = emojiBox(d); E(x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); break; }
+      case 'ellipse': { const rx = Math.max(1, Math.abs(P[1].x - P[0].x)/2), ry = Math.max(1, Math.abs(P[1].y - P[0].y)/2), m = mid(P[0], P[1]), q = Math.hypot((x - m.x)/rx, (y - m.y)/ry);
+        if (Math.abs(q - 1)*Math.min(rx, ry) <= T) r = {edge:true}; else if (q < 1) r = {area:Math.PI*rx*ry}; break; }
+      case 'triangle': if (P.some((p, k) => distSeg(x, y, p, P[(k + 1) % 3]) <= T)) r = {edge:true}; else if (pointInPoly(x, y, P)) r = {area:Math.max(1, polyArea(P))}; break;
+      case 'xabcd': case 'abcd': case 'hch': case 'tripat': case 'elliott': case 'abc': E(P.some((p, k) => k && distSeg(x, y, P[k - 1], p) <= T)); break;
       case 'arrowUp': E(Math.abs(x - P[0].x) <= 9 && y >= P[0].y - 2 && y <= P[0].y + 26); break;
       case 'arrowDn': E(Math.abs(x - P[0].x) <= 9 && y <= P[0].y + 2 && y >= P[0].y - 26); break;
       case 'prange': case 'drange': r = box(Math.min(P[0].x, P[1].x), Math.max(P[0].x, P[1].x), Math.min(P[0].y, P[1].y), Math.max(P[0].y, P[1].y)); break;
@@ -6497,6 +6573,36 @@ function label(ctx, txt, x, y, color, bg, align = 'left'){
   if (bg){ ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, y - 9, w, 18, 3) : ctx.rect(bx, y - 9, w, 18); ctx.fill(); }
   ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 5, y);
 }
+// Patrones: líneas entre puntos, letra de cada punto y proporciones (como en TradingView)
+function drawPattern(ctx, d, P, W){
+  const c = d.color, w = d.width || 1, L = PTL[d.type], pr = d.pts.map(p => p.p);
+  const n = creating && creating.d === d ? creating.stage + 1 : P.length, q = P.slice(0, n);      // mientras se dibuja, solo los puntos ya puestos
+  const seg = (a, b) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+  const fill = ps => { if (ps.some(p => !p)) return; ctx.fillStyle = hexA(c, .15); ctx.beginPath(); ps.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); };
+  const ratio = (a, b, num, den) => { if (!q[a] || !q[b] || !den) return; ctx.save(); ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.strokeStyle = hexA(c, .7); seg(q[a], q[b]); ctx.restore();
+    const m = mid(q[a], q[b]); label(ctx, (Math.abs(num)/Math.abs(den)).toFixed(3).replace('.', ','), m.x, m.y, '#fff', hexA(c, .85), 'center'); };
+  if (d.type === 'xabcd'){ fill([q[0], q[1], q[2]]); fill([q[2], q[3], q[4]]); }
+  if (d.type === 'hch'){                                        // cuello: pasa por los dos suelos (o techos) que dejan la cabeza en medio
+    if (q[4] && Math.abs(q[4].x - q[2].x) > 1){
+      const at = x => ({x, y:q[2].y + (q[4].y - q[2].y)*(x - q[2].x)/(q[4].x - q[2].x)});
+      const cut = (a, b) => { const fa = a.y - at(a.x).y, fb = b.y - at(b.x).y; if (fa*fb >= 0) return null; const t = fa/(fa - fb); return {x:a.x + (b.x - a.x)*t, y:a.y + (b.y - a.y)*t}; };
+      const l = cut(q[0], q[1]) || at(q[0].x), r = q[6] ? cut(q[5], q[6]) || at(q[6].x) : null;
+      fill([l, q[1], q[2]]); fill([q[2], q[3], q[4]]); if (r) fill([q[4], q[5], r]);
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.lineWidth = 1; seg(l, r || at(q[n - 1].x)); ctx.restore();
+    }
+  }
+  if (d.type === 'tripat' && n === 4){                          // lados A-C y B-D hasta donde se juntan (si se juntan)
+    const [A, B, C, D] = q, dx1 = C.x - A.x, dy1 = C.y - A.y, dx2 = D.x - B.x, dy2 = D.y - B.y, det = dx1*dy2 - dy1*dx2;
+    let e1 = C, e2 = D, k = det ? ((B.x - A.x)*dy2 - (B.y - A.y)*dx2)/det : 0;
+    if (k > 0){ const X = {x:A.x + dx1*k, y:A.y + dy1*k}; if (Math.abs(X.x - A.x) < 4000 && X.x > Math.max(C.x, D.x)) e1 = e2 = X; }
+    fill(e1 === e2 ? [A, B, e1] : [A, B, D, C]); ctx.save(); ctx.lineWidth = thin(w); seg(A, e1); seg(B, e2); ctx.restore();
+  }
+  for (let i = 1; i < n; i++) seg(q[i - 1], q[i]);
+  if (d.type === 'xabcd'){ ratio(0, 2, pr[2] - pr[1], pr[1] - pr[0]); ratio(1, 3, pr[3] - pr[2], pr[2] - pr[1]); ratio(2, 4, pr[4] - pr[3], pr[3] - pr[2]); ratio(0, 4, pr[4] - pr[1], pr[1] - pr[0]); }
+  if (d.type === 'abcd'){ ratio(0, 2, pr[2] - pr[1], pr[1] - pr[0]); ratio(1, 3, pr[3] - pr[2], pr[2] - pr[1]); }
+  q.forEach((p, i) => { if (!L[i]) return; const o = q[i - 1] || q[i + 1], up = o ? p.y <= o.y : true;      // la letra va por fuera del pico
+    label(ctx, L[i], p.x, p.y + (up ? -16 : 16), '#fff', c, 'center'); });
+}
 function drawOne(ctx, d, W, H, selected){
   const P = d.pts.map(scr);
   if (P.some(p => p.x == null || p.y == null)) return;
@@ -6549,6 +6655,28 @@ function drawOne(ctx, d, W, H, selected){
       if (g.reg) label(ctx, `r = ${g.reg.r.toFixed(3).replace('.', ',')} · ±2σ`, g.labelAt.x, g.labelAt.y + 12, c, null, 'right');
       break;
     }
+    case 'brush': case 'marker': {
+      ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.setLineDash([]);
+      if (d.type === 'marker'){ ctx.globalAlpha = .35; ctx.lineWidth = 6 + w*6; } else ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(P[0].x, P[0].y);
+      if (P.length < 3) ctx.lineTo(P[P.length - 1].x + .01, P[P.length - 1].y);
+      else { for (let i = 1; i < P.length - 1; i++){ const m = mid(P[i], P[i + 1]); ctx.quadraticCurveTo(P[i].x, P[i].y, m.x, m.y); } ctx.lineTo(P[P.length - 1].x, P[P.length - 1].y); }
+      ctx.stroke(); ctx.restore();
+      if (selected && !creating) for (const p of [P[0], P[P.length - 1]]){ ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI*2); ctx.fillStyle = '#0f1216'; ctx.fill(); ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.stroke(); }
+      break;
+    }
+    case 'emoji': {
+      const b = emojiBox(d); ctx.setLineDash([]); ctx.font = `${b.s}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = css('--ink'); ctx.fillText(d.text || '⭐', b.cx, b.cy + b.s*.06);
+      if (selected){ ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1; ctx.strokeRect(b.x, b.y, b.w, b.h); }
+      break;
+    }
+    case 'ellipse': { const m = mid(P[0], P[1]); ctx.beginPath(); ctx.ellipse(m.x, m.y, Math.abs(P[1].x - P[0].x)/2, Math.abs(P[1].y - P[0].y)/2, 0, 0, Math.PI*2); ctx.fillStyle = hexA(c, .14); ctx.fill(); ctx.stroke(); break; }
+    case 'triangle': ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fillStyle = hexA(c, .14); ctx.fill(); ctx.stroke(); break;
+    case 'xabcd': case 'abcd': case 'hch': case 'tripat': case 'elliott': case 'abc': drawPattern(ctx, d, P, W); break;
+    case 'zoom': { const xa = Math.min(P[0].x, P[1].x), ya = Math.min(P[0].y, P[1].y), ww = Math.abs(P[1].x - P[0].x), hh = Math.abs(P[1].y - P[0].y);
+      ctx.fillStyle = hexA(c, .12); ctx.fillRect(xa, ya, ww, hh); ctx.setLineDash([4, 3]); ctx.lineWidth = 1; ctx.strokeRect(xa, ya, ww, hh); return; }
+    case 'tramo': { const xa = Math.min(P[0].x, P[1].x), xb = Math.max(P[0].x, P[1].x); ctx.fillStyle = hexA(c, .1); ctx.fillRect(xa, 0, xb - xa, H); ctx.setLineDash([]); ctx.lineWidth = 1; line({x:xa, y:0}, {x:xa, y:H}); line({x:xb, y:0}, {x:xb, y:H}); return; }
     case 'hline': line({x:0, y:P[0].y}, {x:W, y:P[0].y}); ctx.setLineDash([]); break;
     case 'hray': line(P[0], {x:W, y:P[0].y}); ctx.setLineDash([]); break;
     case 'vline': line({x:P[0].x, y:0}, {x:P[0].x, y:H}); break;
@@ -6742,6 +6870,7 @@ class DrawLayer {
       }
       if (creating && !hideDrawings && creating.d.type !== 'measure') drawOne(ctx, creating.d, W, H, true);
       if (measureD) drawMeasure(ctx, measureD);
+      if (tramoD) drawOne(ctx, tramoD, W, H, false);
       if (creating && creating.d.type === 'measure') drawMeasure(ctx, creating.d);
       ctx.restore();
     });
@@ -6754,7 +6883,7 @@ candles.attachPrimitive(drawLayer);
 const dwKey = () => 'graficos.dibujos.' + cfg.symbol;
 function loadDrawings(){
   try{ const v = JSON.parse(localStorage.getItem(dwKey()) || '[]'); drawings = Array.isArray(v) ? v.filter(d => d && Array.isArray(d.pts)) : []; }catch(e){ drawings = []; }
-  selId = null; selLevel = null; creating = null; drag = null; measureD = null; undoStack = []; redoStack = []; syncDtb(); drawLayer.update(); syncUndoBtns();
+  selId = null; selLevel = null; creating = null; drag = null; measureD = null; tramoClose(); zoomReset(); undoStack = []; redoStack = []; syncDtb(); drawLayer.update(); syncUndoBtns();
 }
 function saveDrawings(){ try{ localStorage.setItem(dwKey(), JSON.stringify(drawings)); }catch(e){} }
 // withLevels: guarda también los niveles (solo en cambios hechos sobre un nivel desde el gráfico)
@@ -6828,50 +6957,90 @@ function hitLevel(y){
 const getSel = () => drawings.find(d => d.id === selId) || null;
 
 // --- barra lateral y barra de edición ---------------------------------------
-const svgI = k => `<svg viewBox="0 0 20 20" aria-hidden="true">${ICON[k]}</svg>`;
+const svgI = k => `<svg viewBox="0 0 28 28" aria-hidden="true">${ICON[k]}</svg>`;
 const tipOf = t => t.name + (t.key ? ` (${t.key})` : '');
-const toolBtn = t => `<button data-tool="${t.id}" title="${tipOf(t)}" aria-label="${t.name}" aria-pressed="${t.id === 'cursor'}">${svgI(t.id)}</button>`;
+const toolBtn = id => { const t = TOOLS.find(x => x.id === id); return `<button data-tool="${t.id}" title="${tipOf(t)}" aria-label="${t.name}" aria-pressed="false">${svgI(t.id)}</button>`; };
+const moreBtn = (g, name) => `<button class="tgMore" data-menu="${g}" title="${name}" aria-label="${name}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 8 12"><path d="M2.5 2.5L6 6 2.5 9.5"/></svg></button>`;
 const groupBtn = g => {
   const t = TOOLS.find(x => x.id === GROUPS[g].last);
-  return `<div class="tg"><button data-group="${g}" data-tool="${t.id}" title="${tipOf(t)}" aria-label="${GROUPS[g].name}: ${t.name}" aria-pressed="false">${svgI(t.id)}</button>`
-       + `<button class="tgMore" data-menu="${g}" title="Más ${GROUPS[g].name.toLowerCase()}" aria-label="Más ${GROUPS[g].name.toLowerCase()}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 6 6"><path d="M1 2l2 2 2-2"/></svg></button></div>`;
+  return `<div class="tg"><button data-group="${g}" data-tool="${t.id}" title="${tipOf(t)}" aria-label="${GROUPS[g].name}: ${t.name}" aria-pressed="${t.id === 'cursor'}">${svgI(t.id)}</button>${moreBtn(g, 'Más: ' + GROUPS[g].name.toLowerCase())}</div>`;
 };
-$('tools').innerHTML = toolBtn(TOOLS[0]) + groupBtn('lines') + groupBtn('chan') + groupBtn('fibs')
-  + TOOLS.filter(t => !t.g && t.id !== 'cursor').map(toolBtn).join('')
-  + groupBtn('notes') + groupBtn('meas')
+$('tools').innerHTML = ['cur', 'lines', 'fibs', 'pats', 'fore', 'shapes', 'notes'].map(groupBtn).join('')
+  + `<button id="tEmoji" data-tool="emoji" data-menu="emoji" title="Emojis: elige uno y haz clic en el gráfico" aria-label="Emojis" aria-haspopup="menu" aria-expanded="false" aria-pressed="false">${svgI('emoji')}</button>`
+  + '<hr>' + toolBtn('tramo') + toolBtn('measure') + toolBtn('zoom')
+  + `<button id="tZoomOut" hidden title="Alejar: vuelve a como estaba antes de la lupa" aria-label="Alejar">${svgI('zoomout')}</button>`
   + '<hr>'
-  + `<button id="tMagnet" title="Imán a apertura/máximo/mínimo/cierre" aria-label="Imán" aria-pressed="true">${svgI('magnet')}</button>`
-  + `<button id="tHide" title="Ocultar dibujos" aria-label="Ocultar dibujos" aria-pressed="false">${svgI('eye')}</button>`
-  + `<button id="tHideAll" title="Ocultarlo todo: deja solo las velas, el precio y tus posiciones (Alt + Z). Pulsa otra vez y todo vuelve como estaba" aria-label="Ocultarlo todo" aria-pressed="false">${svgI('hideall')}</button>`
+  + `<div class="tg"><button id="tMagnet" class="tog" aria-label="Imán" aria-pressed="true">${svgI('magnet')}</button>${moreBtn('magnet', 'Imán débil o fuerte')}</div>`
+  + `<button id="tStay" class="tog" title="Seguir dibujando: la herramienta no se suelta al acabar un dibujo (Esc para salir)" aria-label="Seguir dibujando" aria-pressed="false">${svgI('stay')}</button>`
+  + `<button id="tLock" class="tog" aria-label="Bloquear todos los dibujos" aria-pressed="false">${svgI('unlock')}</button>`
+  + `<div class="tg"><button id="tHide" class="tog" title="Ocultar dibujos" aria-label="Ocultar dibujos" aria-pressed="false">${svgI('eye')}</button>${moreBtn('hide', 'Qué ocultar')}</div>`
+  + '<hr>'
   + `<button id="tUndo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer">${svgI('undo')}</button>`
-  + `<button id="tClear" title="Borrar todos los dibujos de este par" aria-label="Borrar todos los dibujos">${svgI('trash')}</button>`;
+  + `<button id="tClear" data-menu="clear" title="Quitar dibujos o indicadores" aria-label="Quitar dibujos o indicadores" aria-haspopup="menu" aria-expanded="false">${svgI('trash')}</button>`;
 function refreshGroupBtn(g){
   const b = $('tools').querySelector(`[data-group="${g}"]`), t = TOOLS.find(x => x.id === GROUPS[g].last);
   b.dataset.tool = t.id; b.title = tipOf(t); b.setAttribute('aria-label', `${GROUPS[g].name}: ${t.name}`); b.innerHTML = svgI(t.id);
 }
 function setTool(id){
   const def = TOOLS.find(t => t.id === id);
-  if (id !== 'cursor' && hideDrawings && !(typeof FOCUS !== 'undefined' && FOCUS.on)){ $('tHide').click(); toast('Dibujos visibles otra vez', 'Estaban ocultos y no verías lo que dibujas', 'info', 3000); }
-  if (def && def.g && GROUPS[def.g].last !== id){
+  if (id !== 'cursor' && !isTemp(id) && hideDrawings && !(typeof FOCUS !== 'undefined' && FOCUS.on)){ $('tHide').click(); toast('Dibujos visibles otra vez', 'Estaban ocultos y no verías lo que dibujas', 'info', 3000); }
+  if (def && def.g && def.g !== 'cur' && GROUPS[def.g].last !== id){
     GROUPS[def.g].last = id; refreshGroupBtn(def.g);
     try{ localStorage.setItem('graficos.grupos', JSON.stringify(Object.fromEntries(Object.entries(GROUPS).map(([k, v]) => [k, v.last])))); }catch(e){}
   }
-  tool = id; creating = null;
+  if (id === 'cursor' || id === 'eraser'){ GROUPS.cur.last = id; refreshGroupBtn('cur'); }
+  tool = id; creating = null; if (id !== 'cursor') tramoClose();
+  { const c = $('wrap').classList; c.toggle('tl-eraser', id === 'eraser'); c.toggle('tl-zoom', id === 'zoom'); c.toggle('tl-draw', !['cursor', 'eraser', 'zoom'].includes(id)); }
   $('tools').querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === id));
   if (id !== 'cursor'){ selId = null; if (selLevel) selectLevel(null); syncDtb(); }
   drawLayer.update();
 }
+// Al acabar un dibujo se vuelve a la cruz, salvo con «Seguir dibujando»
+const endTool = t => setTool(stayDraw && !isTemp(t) ? t : 'cursor');
+const act = (a, ico, name, small, cur, dis) => `<button role="menuitem" data-act="${a}"${cur == null ? '' : ` aria-current="${!!cur}"`}${dis ? ' disabled' : ''}>${svgI(ico)}<span>${name}${small ? `<small>${small}</small>` : ''}</span></button>`;
+const MENUS = {
+  emoji: () => Object.entries(EMOJIS).map(([k, v]) => `<h3>${k}</h3><div class="emo">${v.map(e => `<button role="menuitem" data-emoji="${e}" aria-label="${e}">${e}</button>`).join('')}</div>`).join(''),
+  magnet: () => '<h3>Imán</h3>' + act('mag1', 'magnet', 'Imán débil', 'Se pega a la vela solo si estás cerca', magnet && !magnetStrong) + act('mag2', 'magnet2', 'Imán fuerte', 'Se pega siempre a la apertura, máximo, mínimo o cierre', magnet && magnetStrong) + act('mag0', 'cursor', 'Sin imán', 'El punto queda justo donde haces clic', !magnet),
+  hide: () => { const f = FOCUS.on, n = cfg.inds.length + cfg.scripts.length; return '<h3>Mostrar u ocultar</h3>'
+    + act('hdw', hideDrawings ? 'eye' : 'eyeoff', hideDrawings ? 'Mostrar los dibujos' : 'Ocultar los dibujos', '', null, f)
+    + act('hind', indsAllHidden() ? 'eye' : 'eyeoff', indsAllHidden() ? 'Mostrar los indicadores' : 'Ocultar los indicadores', n ? '' : 'No tienes ninguno puesto', null, f || !n)
+    + act('hall', f ? 'eye' : 'hideall', f ? 'Volver a mostrarlo todo' : 'Ocultarlo todo (Alt + Z)', f ? '' : 'Deja solo las velas, el precio y tus posiciones'); },
+  clear: () => { const n = drawings.length, m = cfg.inds.length + cfg.scripts.length; return '<h3>Quitar de este gráfico</h3>'
+    + act('cdw', 'trash', n ? `Quitar ${n} dibujo${n === 1 ? '' : 's'}` : 'No hay dibujos', n ? 'Ctrl + Z los recupera' : '', null, !n)
+    + act('cind', 'trash', m ? `Quitar ${m} indicador${m === 1 ? '' : 'es'}` : 'No hay indicadores', m ? 'Ctrl + Z los recupera' : '', null, !m); }
+};
+const indsAllHidden = () => cfg.inds.length + cfg.scripts.length > 0 && cfg.inds.every(i => i.hidden) && cfg.scripts.every(s => s.hidden);
+// Ocultar / mostrar indicadores: al volver, los que ya tenías ocultos siguen ocultos
+let indsHidPrev = null;
+function hideInds(on){
+  if (on) indsHidPrev = {i:cfg.inds.filter(i => i.hidden).map(i => i.uid), s:cfg.scripts.filter(s => s.hidden).map(s => s.id)};
+  const p = indsHidPrev || {i:[], s:[]}, n = JSON.parse(JSON.stringify(cfg));
+  n.inds = cfg.inds.map(i => ({...i, hidden:on || p.i.includes(i.uid)})); applyCfgChange(n);
+  for (const s of cfg.scripts) s.hidden = on || p.s.includes(s.id);
+  if (!on) indsHidPrev = null;
+  store.save(cfg); scrMountAll(); scrBarColorsUpdate(); scrMarkersSync(); updateLegend(null);
+}
+function menuAct(a){
+  if (a[0] === 'm') setMagnet(a !== 'mag0', a === 'mag2');
+  if (a === 'hdw') $('tHide').click();
+  if (a === 'hind') hideInds(!indsAllHidden());
+  if (a === 'hall') focusSet(!FOCUS.on);
+  if (a === 'cind') removeAllIndicators(false);
+  if (a === 'cdw' && drawings.length){ const n = drawings.length; snapshot(); drawings = []; selId = null; saveDrawings(); syncDtb(); drawLayer.update(); toast(`${n} dibujo${n === 1 ? '' : 's'} quitado${n === 1 ? '' : 's'}`, 'Ctrl + Z para deshacer', 'info', 4000); }
+}
 function openMenu(g, btn){
   const m = $('tmenu');
   if (m.classList.contains('open') && m.dataset.g === g){ closeMenu(); return; }
-  m.dataset.g = g;
-  m.innerHTML = `<h3>${GROUPS[g].name}</h3>` + TOOLS.filter(t => t.g === g).map(t =>
-    `<button role="menuitem" data-pick="${t.id}" aria-current="${t.id === tool}">${svgI(t.id)}<span>${t.name}</span>${t.key ? `<span class="k">${t.key}</span>` : ''}</button>`).join('');
-  const top = btn.closest('.tg').getBoundingClientRect().top - $('tools').getBoundingClientRect().top;
-  m.classList.add('open');
+  closeMenu(); m.dataset.g = g;
+  if (MENUS[g]) m.innerHTML = MENUS[g]();
+  else { let sec = null; m.innerHTML = TOOLS.filter(t => t.g === g).map(t => {
+    const h = t.s || GROUPS[g].name, head = h !== sec ? `${sec ? '<hr>' : ''}<h3>${h}</h3>` : ''; sec = h;
+    return head + `<button role="menuitem" data-pick="${t.id}" aria-current="${t.id === tool}">${svgI(t.id)}<span>${t.name}</span>${t.key ? `<span class="k">${t.key}</span>` : ''}</button>`; }).join(''); }
+  const top = (btn.closest('.tg') || btn).getBoundingClientRect().top - $('tools').getBoundingClientRect().top;
+  m.classList.add('open'); m.scrollTop = 0;
   m.style.top = Math.max(6, Math.min(top, m.parentElement.clientHeight - m.offsetHeight - 6)) + 'px';
   btn.setAttribute('aria-expanded', 'true');
-  m.querySelector('button').focus({preventScroll:true});
+  const f = m.querySelector('button:not(:disabled)'); if (f) f.focus({preventScroll:true});
 }
 function closeMenu(){
   $('tmenu').classList.remove('open');
@@ -6884,15 +7053,18 @@ $('tools').addEventListener('click', e => {
   if (b.dataset.tool) setTool(b.dataset.tool === tool && tool !== 'cursor' ? 'cursor' : b.dataset.tool);
 });
 $('tools').addEventListener('contextmenu', e => {
-  const b = e.target.closest('[data-group]'); if (!b) return;
-  e.preventDefault(); openMenu(b.dataset.group, b.parentElement.querySelector('[data-menu]'));
+  const b = e.target.closest('.tg'); if (!b) return;
+  e.preventDefault(); const m = b.querySelector('[data-menu]'); openMenu(m.dataset.menu, m);
 });
 $('tmenu').addEventListener('click', e => {
-  const b = e.target.closest('[data-pick]'); if (!b) return;
-  closeMenu(); setTool(b.dataset.pick);
+  const b = e.target.closest('button'); if (!b) return;
+  closeMenu();
+  if (b.dataset.emoji){ emojiSel = b.dataset.emoji; setTool('emoji'); }
+  else if (b.dataset.act) menuAct(b.dataset.act);
+  else if (b.dataset.pick) setTool(b.dataset.pick);
 });
 $('tmenu').addEventListener('keydown', e => {
-  const items = [...$('tmenu').querySelectorAll('button')], i = items.indexOf(document.activeElement);
+  const items = [...$('tmenu').querySelectorAll('button:not(:disabled)')], i = items.indexOf(document.activeElement);
   if (e.key === 'ArrowDown'){ e.preventDefault(); items[(i + 1) % items.length].focus(); }
   if (e.key === 'ArrowUp'){ e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
   if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeMenu(); }
@@ -6900,23 +7072,69 @@ $('tmenu').addEventListener('keydown', e => {
 addEventListener('pointerdown', e => {
   if ($('tmenu').classList.contains('open') && !e.target.closest('#tmenu,[data-menu]')) closeMenu();
 }, true);
-try{ magnet = localStorage.getItem('graficos.iman') !== '0'; }catch(e){}
-$('tMagnet').setAttribute('aria-pressed', magnet);
-$('tMagnet').addEventListener('click', () => { magnet = !magnet; $('tMagnet').setAttribute('aria-pressed', magnet); try{ localStorage.setItem('graficos.iman', magnet ? '1' : '0'); }catch(e){} });
-$('tHide').addEventListener('click', () => { hideDrawings = !hideDrawings; $('tHide').setAttribute('aria-pressed', hideDrawings); $('dwHideChip').hidden = !hideDrawings; if (hideDrawings){ selId = null; syncDtb(); } drawLayer.update(); });
+function setMagnet(on, strong){
+  magnet = on; magnetStrong = strong; try{ localStorage.setItem('graficos.iman', on ? (strong ? '2' : '1') : strong ? '0f' : '0'); }catch(e){}
+  const b = $('tMagnet'); b.setAttribute('aria-pressed', on); b.innerHTML = svgI(strong ? 'magnet2' : 'magnet');
+  b.title = on ? `Imán ${strong ? 'fuerte' : 'débil'} encendido: los puntos se pegan a la apertura, máximo, mínimo o cierre de la vela` : 'Imán apagado: los puntos quedan justo donde haces clic';
+}
+{ let v = '1'; try{ v = localStorage.getItem('graficos.iman') || '1'; }catch(e){} setMagnet(v[0] !== '0', v === '2' || v === '0f'); }
+$('tMagnet').addEventListener('click', () => setMagnet(!magnet, magnetStrong));
+$('tStay').addEventListener('click', () => { stayDraw = !stayDraw; $('tStay').setAttribute('aria-pressed', stayDraw); if (stayDraw) toast('Seguir dibujando', 'La herramienta no se suelta al acabar. Esc vuelve a la cruz.', 'info', 3500); });
+function setLock(on){
+  lockDraw = on; try{ localStorage.setItem('graficos.dibBloq', on ? '1' : '0'); }catch(e){}
+  const b = $('tLock'); b.setAttribute('aria-pressed', on); b.innerHTML = svgI(on ? 'lock' : 'unlock');
+  b.title = on ? 'Dibujos bloqueados: no se mueven ni se borran sin querer. Pulsa para desbloquear' : 'Bloquear todos los dibujos: no se podrán mover ni borrar sin querer';
+}
+{ let v = '0'; try{ v = localStorage.getItem('graficos.dibBloq'); }catch(e){} setLock(v === '1'); }
+$('tLock').addEventListener('click', () => { setLock(!lockDraw); toast(lockDraw ? 'Dibujos bloqueados' : 'Dibujos desbloqueados', lockDraw ? 'No se moverán ni se borrarán sin querer' : 'Ya puedes moverlos y borrarlos', 'info', 2500); });
+const lockedToast = () => toast('Dibujos bloqueados', 'Pulsa el candado de la barra izquierda para desbloquearlos', 'info', 3000);
+$('tHide').addEventListener('click', () => { hideDrawings = !hideDrawings; $('tHide').setAttribute('aria-pressed', hideDrawings); $('tHide').innerHTML = svgI(hideDrawings ? 'eyeoff' : 'eye'); $('tHide').title = hideDrawings ? 'Mostrar dibujos' : 'Ocultar dibujos'; $('dwHideChip').hidden = !hideDrawings; if (hideDrawings){ selId = null; syncDtb(); } drawLayer.update(); });
 $('dwHideChip').addEventListener('click', () => { if (hideDrawings) $('tHide').click(); });
 $('tUndo').addEventListener('click', undo);
-let clearDwArmed = null;
-$('tClear').addEventListener('click', () => {
-  if (!drawings.length) return;
-  if (!clearDwArmed){
-    $('tClear').style.color = 'var(--down)'; $('tClear').title = 'Pulsa otra vez para borrar todos';
-    clearDwArmed = setTimeout(() => { clearDwArmed = null; $('tClear').style.color = ''; $('tClear').title = 'Borrar todos los dibujos de este par'; }, 3000);
-    return;
-  }
-  clearTimeout(clearDwArmed); clearDwArmed = null; $('tClear').style.color = ''; $('tClear').title = 'Borrar todos los dibujos de este par';
-  snapshot(); drawings = []; selId = null; saveDrawings(); syncDtb(); drawLayer.update();
+
+// --- Lupa: amplía la zona arrastrada; «Alejar» vuelve paso a paso -------------
+let zoomStack = [];
+function zoomReset(){ zoomStack = []; const b = document.getElementById('tZoomOut'); if (b) b.hidden = true; }
+function zoomTo(d){
+  const a = scr(d.pts[0]), b = scr(d.pts[1]);
+  if (Math.abs(a.x - b.x) < 12 || Math.abs(a.y - b.y) < 8){ toast('Arrastra un poco más', 'Marca con la lupa un recuadro sobre la zona que quieres ver', 'info', 3000); return; }
+  const ps = chart.priceScale('right'), la = x2l(Math.min(a.x, b.x)), lb = x2l(Math.max(a.x, b.x));
+  zoomStack.push({l:TS().getVisibleLogicalRange(), p:ps.getVisibleRange(), auto:ps.options().autoScale});
+  TS().setVisibleLogicalRange({from:la, to:lb});
+  ps.setVisibleRange({from:Math.min(d.pts[0].p, d.pts[1].p), to:Math.max(d.pts[0].p, d.pts[1].p)});
+  $('tZoomOut').hidden = false;
+}
+$('tZoomOut').addEventListener('click', () => {
+  const z = zoomStack.pop(); if (!zoomStack.length) $('tZoomOut').hidden = true; if (!z) return;
+  const ps = chart.priceScale('right'); if (z.l) TS().setVisibleLogicalRange(z.l);
+  if (z.auto) ps.applyOptions({autoScale:true}); else if (z.p) ps.setVisibleRange(z.p);
 });
+
+// --- Analizar tramo: resumen con las velas que hay entre dos puntos (cuentas propias, sin IA ni servicios de pago) ---
+function tramoClose(){ if (!tramoD) return; tramoD = null; $('tramo').hidden = true; drawLayer.update(); }
+function tramoStats(d){
+  const i0 = Math.max(0, Math.ceil(Math.min(...d.pts.map(p => t2l(p.t))) - 1e-6)), i1 = Math.min(bars.length - 1, Math.floor(Math.max(...d.pts.map(p => t2l(p.t))) + 1e-6));
+  const B = bars.slice(i0, i1 + 1); if (B.length < 2) return null;
+  const hi = B.reduce((m, b) => b.high > m.high ? b : m), lo = B.reduce((m, b) => b.low < m.low ? b : m), vm = B.reduce((m, b) => (b.volume || 0) > (m.volume || 0) ? b : m);
+  const vol = B.reduce((a, b) => a + (+b.volume || 0), 0), all = bars.reduce((a, b) => a + (+b.volume || 0), 0)/bars.length;
+  const wb = B.filter(b => b.buy != null && isFinite(b.buy)), wv = wb.reduce((a, b) => a + b.volume, 0);
+  const pr = vol > 0 ? vpCompute(i0, i1, cfg.vp.rows, cfg.vp.va) : null;
+  return {n:B.length, o:B[0].open, c:B[B.length - 1].close, hi, lo, vm, vol, rel:all ? vol/B.length/all : 0, up:B.filter(b => b.close > b.open).length, dn:B.filter(b => b.close < b.open).length,
+    buy:wb.length === B.length && wv ? wb.reduce((a, b) => a + b.buy, 0)/wv*100 : null, poc:pr ? pr.pocP : null, secs:B[B.length - 1].time - B[0].time + tfSeconds(cfg.tf)};
+}
+function tramoOpen(d){
+  const s = tramoStats(d); if (!s){ toast('Tramo muy corto', 'Arrastra sobre dos velas o más', 'info', 3000); return; }
+  tramoD = d;
+  const ch = pct(s.o, s.c), rng = pct(s.lo.low, s.hi.high), flat = Math.abs(ch) < rng*.15, now = bars[bars.length - 1].close, f1 = v => v.toFixed(1).replace('.', ',');
+  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`, tm = b => fmtTime.format(new Date(b.time*1000)), col = ch >= 0 ? 'var(--up)' : 'var(--down)';
+  const vtx = !s.vol ? '' : s.rel >= 1.3 ? ' con más volumen de lo normal' : s.rel <= .7 ? ' con poco volumen' : ' con volumen normal';
+  $('tramo').innerHTML = `<div class="tmH"><b>Analizar tramo</b><button data-x aria-label="Cerrar">×</button></div>
+    <div class="tmS">${flat ? `Se movió de lado (<span style="color:${col}">${sgn(ch)}</span>)` : `${ch > 0 ? 'Subió' : 'Bajó'} un <span style="color:${col}">${sgn(ch)}</span>`} en ${s.n} velas (${durTxt(s.secs)})${vtx}.</div>
+    <dl>${row('Empezó → acabó', fmt(s.o) + ' → ' + fmt(s.c))}${row('Máximo', fmt(s.hi.high) + '<br>' + tm(s.hi))}${row('Mínimo', fmt(s.lo.low) + '<br>' + tm(s.lo))}${row('De mínimo a máximo', f1(rng) + ' %')}${row('Velas', s.up + ' verdes · ' + s.dn + ' rojas')}${s.vol ? row('Volumen', fmtVol(s.vol)) + row('Volumen por vela', f1(s.rel) + ' × lo normal') + row('Vela con más volumen', tm(s.vm)) : ''}${s.buy != null ? row('Compras / ventas', Math.round(s.buy) + ' % / ' + (100 - Math.round(s.buy)) + ' %') : ''}${s.poc != null ? row('Precio más negociado', fmt(s.poc)) + row('Precio ahora', now >= s.poc ? 'por encima de él' : 'por debajo de él') : ''}</dl>
+    <p><b>¿Para qué sirve?</b> Resume qué pasó en las velas que has marcado. El «precio más negociado» suele hacer de soporte o resistencia si el precio vuelve. Describe el pasado; no predice lo que vendrá.</p>`;
+  $('tramo').hidden = false; drawLayer.update();
+}
+$('tramo').addEventListener('click', e => { if (e.target.closest('[data-x]')) tramoClose(); });
 
 function syncDtb(){
   syncDtbBase(); syncAlertBtn(); $('dtbHide').style.display = selLevel ? '' : 'none';
@@ -6935,10 +7153,12 @@ function syncDtbBase(){
   if (!d) return;
   $('dtbColor').value = d.color; $('dtbWidth').value = d.width || 1; $('dtbStyle').value = d.style || 'solid';
   const pos = d.type === 'long' || d.type === 'short';
-  $('dtbColor').style.display = pos ? 'none' : '';
-  $('dtbStyle').style.display = pos || isTextT(d) || d.type === 'arrowUp' || d.type === 'arrowDn' ? 'none' : '';
+  const emo = d.type === 'emoji', fre = isFree(d);
+  $('dtbColor').style.display = pos || emo ? 'none' : '';
+  $('dtbStyle').style.display = pos || isTextT(d) || emo || fre || d.type === 'arrowUp' || d.type === 'arrowDn' ? 'none' : '';
   $('dtbWidth').style.display = pos ? 'none' : '';
   $('dtbExtL').style.display = d.type === 'rect' || d.type === 'fib' ? '' : 'none';
+  $('dtbCoord').style.display = fre ? 'none' : '';
   $('dtbExt').checked = !!d.ext;
   $('dtbText').style.display = isTextT(d) ? '' : 'none';
   $('dtbSwing').style.display = d.type === 'long' || d.type === 'short' ? '' : 'none';
@@ -6980,6 +7200,7 @@ function deleteSel(){
     return;
   }
   if (!getSel()) return;
+  if (lockDraw){ lockedToast(); return; }
   snapshot(); drawings = drawings.filter(d => d.id !== selId); selId = null; saveDrawings(); syncDtb(); drawLayer.update();
 }
 
@@ -7036,11 +7257,24 @@ function newDrawing(type, a){
   const d = {id: 'd' + (uid++).toString(36), type, pts:[{...a}], color:DEF_COLOR[type] || '#42a5f5', width:1, style:'solid', ext:false};
   const n = TOOLS.find(t => t.id === type).n;
   for (let i = 1; i < n; i++) d.pts.push({...a});
+  if (type === 'emoji') d.text = emojiSel;
+  if (type === 'brush') d.width = 2;
   if (type === 'long' || type === 'short') d.pts.push({...a});
   return d;
 }
+const freePt = (x, y) => ({t:l2t(x2l(x)), p:y2p(y)});       // sin pegarse a las velas ni al imán
+function eraseAt(pt){
+  const h = hitTest(pt.x, pt.y); if (!h) return;
+  if (lockDraw){ lockedToast(); return; }
+  snapshot(); drawings = drawings.filter(d => d.id !== h.d.id); if (selId === h.d.id) selId = null; saveDrawings(); syncDtb(); drawLayer.update();
+}
 function updateCreating(x, y){
-  const d = creating.d, b = anchorAt(x, y);
+  const d = creating.d;
+  if (creating.free){
+    const q = creating.last; if (Math.hypot(x - q.x, y - q.y) < 3) return;
+    creating.last = {x, y}; d.pts.push(freePt(x, y)); drawLayer.update(); return;
+  }
+  const b = isTemp(d.type) && d.type !== 'measure' ? (d.type === 'zoom' ? freePt(x, y) : anchorAt(x, y, false)) : anchorAt(x, y);
   if (d.type === 'long' || d.type === 'short'){
     const e = d.pts[0];
     const endT = b.t > e.t ? b.t : l2t(t2l(e.t) + 20);
@@ -7048,6 +7282,8 @@ function updateCreating(x, y){
     const dir = d.type === 'long' ? 1 : -1;
     d.pts[1] = {t:endT, p:e.p - dir*risk};
     d.pts[2] = {t:endT, p:e.p + dir*2*risk};
+  } else if (PTL[d.type]){
+    for (let i = creating.stage; i < d.pts.length; i++) d.pts[i] = {...b};
   } else if (creating.stage === 1){
     d.pts[1] = b;
     if (d.pts.length === 3) d.pts[2] = d.type === 'disjoint' ? {...d.pts[0]} : {...b};   // 3.er punto provisional: canal sin anchura
@@ -7057,14 +7293,18 @@ function updateCreating(x, y){
   drawLayer.update();
 }
 function finishCreating(){
-  const d = creating.d; creating = null;
+  const d = creating.d, free = creating.free; creating = null;
+  if (free){ snapshot(); drawings.push(d); saveDrawings(); drawLayer.update(); return; }      // el pincel sigue en la mano hasta pulsar Esc
+  if (d.type === 'zoom'){ setTool('cursor'); zoomTo(d); return; }
+  if (d.type === 'tramo'){ setTool('cursor'); tramoOpen(d); return; }
   if (d.type === 'measure'){ measureD = d; drawLayer.update(); setTool('cursor'); return; }
   const a = scr(d.pts[0]), b = scr(d.pts[1]);
-  if (Math.hypot(a.x - b.x, a.y - b.y) < 3 && d.type !== 'long' && d.type !== 'short'){ drawLayer.update(); setTool('cursor'); return; }
+  if (Math.hypot(a.x - b.x, a.y - b.y) < 3 && d.type !== 'long' && d.type !== 'short' && !PTL[d.type]){ drawLayer.update(); endTool(d.type); return; }
   snapshot(); drawings.push(d); selId = d.id; saveDrawings();
-  setTool('cursor'); syncDtb(); drawLayer.update();
+  endTool(d.type); syncDtb(); drawLayer.update();
 }
 
+let erasing = false;
 chartEl.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !bars.length || textEditing) return;
   const pt = local(e);
@@ -7074,6 +7314,7 @@ chartEl.addEventListener('pointerdown', e => {
     take(); const v = y2p(pt.y); if (v != null && v > 0) addLevel(v, 'text'); return;
   }
   if (measureD){ measureD = null; drawLayer.update(); }
+  if (tool === 'eraser'){ take(); erasing = true; eraseAt(pt); return; }
 
   if (creating){                                         // segundo (o tercer) clic
     take(); updateCreating(pt.x, pt.y);
@@ -7084,15 +7325,21 @@ chartEl.addEventListener('pointerdown', e => {
   const useTool = tool !== 'cursor' ? tool : (e.shiftKey ? 'measure' : null);
   if (useTool){
     take();
-    const a = anchorAt(pt.x, pt.y, useTool !== 'measure' && magnet);
+    const fre = useTool === 'brush' || useTool === 'marker';
+    const a = fre || useTool === 'zoom' ? freePt(pt.x, pt.y) : anchorAt(pt.x, pt.y, !isTemp(useTool) && useTool !== 'emoji' && magnet);
     const d = newDrawing(useTool, a);
+    if (fre){ creating = {d, down:pt, last:pt, stage:1, n:0, free:true}; drawLayer.update(); return; }
     const n = TOOLS.find(t => t.id === useTool).n;
-    if (useTool === 'text' || useTool === 'note'){ setTool('cursor'); openTextEditor(d, true); return; }
-    if (n === 1){ snapshot(); drawings.push(d); selId = d.id; saveDrawings(); setTool('cursor'); syncDtb(); drawLayer.update(); return; }
+    if (useTool === 'text' || useTool === 'note'){ endTool(useTool); openTextEditor(d, true); return; }
+    if (n === 1){ snapshot(); drawings.push(d); selId = d.id; saveDrawings(); endTool(useTool); syncDtb(); drawLayer.update(); return; }
     creating = {d, down:pt, stage:1, n}; updateCreating(pt.x, pt.y);
     return;
   }
   const h = hideDrawings ? null : hitTest(pt.x, pt.y);
+  if (h && lockDraw){                                     // bloqueados: se seleccionan, pero al arrastrar se mueve el gráfico
+    if (selLevel) selectLevel(null);
+    selId = h.d.id; syncDtb(); drawLayer.update(); return;
+  }
   if (h){
     take();
     if (selLevel) selectLevel(null);
@@ -7120,6 +7367,7 @@ chartEl.addEventListener('pointerdown', e => {
 }, true);
 
 addEventListener('pointermove', e => {
+  if (erasing){ const pt = local(e); if (inPane(pt)) eraseAt(pt); return; }
   if (!creating && !drag) return;
   const pt = local(e);
   if (creating){ updateCreating(pt.x, pt.y); return; }
@@ -7170,6 +7418,8 @@ addEventListener('pointermove', e => {
   if ((d.type === 'long' || d.type === 'short') && d.id === calcLinkId) calcFromDrawing(d);
 });
 addEventListener('pointerup', e => {
+  if (erasing){ erasing = false; lockChart(false); return; }
+  if (creating && creating.free){ finishCreating(); lockChart(false); return; }
   if (creating){
     const pt = local(e);
     if (Math.hypot(pt.x - creating.down.x, pt.y - creating.down.y) > 6){
@@ -7196,6 +7446,7 @@ addEventListener('pointerup', e => {
 });
 // Si se pierde el «soltar» (ventana cambiada, Alt + Tab, menú del sistema…), no dejar el gráfico bloqueado
 function unstickChart(){
+  erasing = false; if (creating && creating.free) finishCreating();
   if (drag){ if (drag.moved && !drag.alert && !drag.level) saveDrawings(); if (drag.alert && drag.moved){ saveAlerts(); renderAlerts(); } drag = null; }
   lockChart(false);
 }
@@ -7204,7 +7455,10 @@ addEventListener('blur', unstickChart);
 document.addEventListener('visibilitychange', () => { if (document.hidden) unstickChart(); });
 chartEl.addEventListener('dblclick', e => {
   const pt = local(e); if (!inPane(pt)) return;
-  const h = hitTest(pt.x, pt.y);
+  if (tool !== 'cursor') return;
+  const h = hideDrawings ? null : hitTest(pt.x, pt.y);
+  if (h && lockDraw){ e.stopPropagation(); e.preventDefault(); lockedToast(); return; }
+  if (h && isFree(h.d)) return;
   if (h && isTextT(h.d)){ e.stopPropagation(); e.preventDefault(); openTextEditor(h.d, false); return; }
   if (h && h.d){ e.stopPropagation(); e.preventDefault(); selId = h.d.id; syncDtb(); drawLayer.update(); cdOpen(h.d); return; }
   if (!h){ const L = hitLevel(pt.y); if (L){ e.stopPropagation(); e.preventDefault(); selectLevel(L); openLevelText(L); } }
@@ -7215,7 +7469,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape'){
     closeMenu();
     if (creating){ creating = null; }
-    measureD = null; selId = null; if (selLevel) selectLevel(null); setTool('cursor'); syncDtb(); drawLayer.update();
+    tramoClose(); measureD = null; selId = null; if (selLevel) selectLevel(null); setTool('cursor'); syncDtb(); drawLayer.update();
   }
   if ((e.key === 'Delete' || e.key === 'Backspace') && (selId || selLevel)){ e.preventDefault(); deleteSel(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey){ e.preventDefault(); undo(); }
@@ -7862,6 +8116,7 @@ function cdSpec(d){
 }
 const cdLocal = t => { const z = new Date(t*1000), q = v => String(v).padStart(2, '0'); return `${z.getFullYear()}-${q(z.getMonth() + 1)}-${q(z.getDate())}T${q(z.getHours())}:${q(z.getMinutes())}`; };
 function cdOpen(d){
+  if (lockDraw && d){ lockedToast(); return; }
   if (!d || !d.pts || !d.pts.length) return;
   const T = TOOLS.find(x => x.id === d.type), sp = cdSpec(d);
   const ptT = f => f.i === 'end' ? d.pts[1].t : d.pts[f.i].t, ptP = f => d.pts[f.i].p;
@@ -13561,6 +13816,8 @@ function cmdItems(){
   lay('Nombres en la barra derecha', !!cfg.ux.labels, v => uxSet({labels:v}), HELP.uxLabels);
   lay('Colores para daltonismo', !!cfg.ux.cb, v => uxSet({cb:v}), HELP.uxCb);
   lay('Alto contraste', !!cfg.ux.hc, v => uxSet({hc:v}), HELP.uxHc);
+  for (const t of TOOLS){ if (t.id === 'cursor') continue; if (t.id === 'emoji'){ add('Dibujar', 'Emojis', () => openMenu('emoji', $('tEmoji')), {hint:'Pegatinas para marcar el gráfico'}); continue; }
+    const [nm, ...h] = t.name.split(': '); add('Dibujar', nm, () => setTool(t.id), {key:t.key, hint:h.join(': ') || (t.g ? GROUPS[t.g].name : '')}); }
   // Ajustes: abrir una sección
   document.querySelectorAll('#cfg details.sec').forEach(sec => { const nm = sec.querySelector('summary').textContent.trim(); add('Ajustes', nm, () => { openCfg(true); sec.open = true; setTimeout(() => sec.scrollIntoView({block:'start', behavior:'smooth'}), 50); }); });
   // Indicadores: añadir
@@ -13723,7 +13980,7 @@ document.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click
 const TOUR = [
   {sel:'#symbol', t:'Par y mercado', d:'Aquí eliges la moneda (BTCUSDT, ETHUSDT…) y al lado el exchange: Binance futuros o spot, Bitunix, o Yahoo para índices y acciones.'},
   {sel:'#tfs', t:'Temporalidad', d:'Cuánto tiempo vale cada vela, de 1 minuto a 1 semana. Con las flechas <kbd>↑</kbd> <kbd>↓</kbd> subes o bajas de temporalidad.'},
-  {sel:'#tools', t:'Herramientas de dibujo', d:'Líneas, canales, Fibonacci, rectángulos, posiciones largas y cortas y textos. Doble clic en un dibujo para poner su precio exacto; la campana de su barra le pone una alerta. <kbd>Esc</kbd> vuelve al cursor.'},
+  {sel:'#tools', t:'Herramientas de dibujo', d:'Líneas y canales, Fibonacci, patrones, posiciones, pincel y formas, textos y emojis. Pasa el ratón por un icono y pulsa su flechita para ver más. Doble clic en un dibujo para poner su precio exacto; la campana de su barra le pone una alerta. <kbd>Esc</kbd> vuelve al cursor.'},
   {sel:'#cmdBtn', t:'Buscar cualquier cosa', d:'Pulsa <kbd>Ctrl K</kbd> (o esta lupa) y escribe lo que quieras: «RSI», «alertas», «ETH», «tema claro»… Es la forma más rápida de encontrarlo todo.'},
   {sel:'#indBtn', t:'Indicadores', d:'Más de 30 indicadores (medias, RSI, MACD, VWAP…), cada uno con su explicación. Clic en la línea de un indicador para ajustarlo, quitarlo o ponerle una alerta.'},
   {sel:'#vgBtn', t:'Resumen y avisos', d:'Elige qué vigilar (RSI, cruces, barridos, operaciones grandes…) y en qué temporalidades: lo ves en una tabla sobre el gráfico y te avisa. También tiene el Diario de tus operaciones.'},
@@ -13857,9 +14114,8 @@ function focusSet(on, quiet){
   updateLegend(null); focusUI();
   if (!quiet) toast(on ? 'Modo concentración' : 'Modo concentración desactivado', on ? 'Solo velas, precio y tus posiciones. Alt + Z para volver.' : 'Todo vuelve a estar como antes', 'info', 2500);
 }
-function focusUI(){ $('tHideAll').setAttribute('aria-pressed', FOCUS.on); $('focusChip').hidden = !FOCUS.on; document.documentElement.classList.toggle('ux-focus', FOCUS.on); }
+function focusUI(){ $('focusChip').hidden = !FOCUS.on; document.documentElement.classList.toggle('ux-focus', FOCUS.on); }
 $('focusChip').addEventListener('click', () => focusSet(false));
-$('tHideAll').addEventListener('click', () => focusSet(!FOCUS.on));
 addEventListener('keydown', e => { if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'z' && !isTyping(e)){ e.preventDefault(); focusSet(!FOCUS.on); } });
 focusUI();
 
@@ -17163,7 +17419,7 @@ document.addEventListener('keydown', e => {
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), {passive:false});
 // doble toque en el gráfico: vuelve a ajustarlo (en el móvil es difícil recolocarlo con el dedo)
 let lastTap = 0, tapMoves = 0, tapStart = null;
-$('wrap').addEventListener('touchstart', e => { tapMoves = 0; tapStart = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive:true, capture:true});
+$('wrap').addEventListener('touchstart', e => { tapMoves = 0; tapStart = e.touches.length === 1 && tool === 'cursor' && !creating ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive:true, capture:true});
 $('wrap').addEventListener('touchmove', e => { if (tapStart && e.touches.length === 1 && Math.hypot(e.touches[0].clientX - tapStart[0], e.touches[0].clientY - tapStart[1]) > 12) tapMoves++; }, {passive:true, capture:true});
 $('wrap').addEventListener('touchend', e => {
   if (e.touches.length || !tapStart || tapMoves) { lastTap = 0; return; }
