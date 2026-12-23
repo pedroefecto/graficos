@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.113.0">
+<meta name="graficos-version" content="1.114.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1905,7 +1905,7 @@ También sale en **Indicadores → En el gráfico**, con los mismos botones.
 - **Arrastrar**: moverte en el tiempo. **Rueda**: zoom. **Arrastrar el eje de precios**: estirar o encoger en vertical.
 - **Alt + R** o clic derecho → **Restablecer visualización**: vuelve a la vista normal.
 - La **leyenda** (arriba a la izquierda) muestra apertura, máximo, mínimo, cierre, % y volumen de la vela bajo el cursor, y los valores de cada indicador.
-- El **estado** de la cabecera dice si estás en vivo, reconectando o esperando datos. El botón ⟳ recarga el gráfico (Mayús + clic recarga toda la app).
+- El **estado** de la cabecera dice si estás en vivo, reconectando o esperando datos. **Tras un corte o al despertar el PC** el gráfico vuelve solo y rellena las velas que faltan. El botón ⟳ recarga el gráfico (Mayús + clic recarga toda la app).
 
 ### Varios gráficos a la vez
 
@@ -2549,7 +2549,9 @@ La conexión solo funciona dentro de tu ordenador y con una clave que cambia cad
 | Delta o compras/ventas vacíos en Bitunix | Espera unos segundos: se rellena con las operaciones que van llegando |
 | El footprint sale incompleto | Está cargando el historial; espera a que termine |
 | El mapa de calor del libro empieza vacío | Es normal: el libro no tiene historial, se va pintando desde que lo activas |
-| Arriba pone «Reconectando» | Se cortó la conexión; se recupera sola. Si no vuelve, revisa tu internet |
+| Arriba pone «Reconectando» | Se cortó la conexión; se recupera sola, tarde lo que tarde. No hace falta recargar |
+| Arriba pone «Poniendo al día…» | El PC ha estado dormido o hubo un corte: está pidiendo las velas que faltan. Dura un momento |
+| El gráfico no carga y pone que no consigue conectar | Lo sigue intentando sola. Si tu internet funciona en otras páginas, el que falla es el mercado |
 | Las alertas no llegan con el PC apagado | Necesitas el **vigilante** en un servidor (ver Alertas) |
 | Hay algo en el gráfico que no sé qué es | Abre **Objetos** (icono de capas) y quítalo desde ahí |
 | No encuentro una función | **Ctrl + K** y escribe lo que buscas |
@@ -4264,6 +4266,19 @@ const toCandle = k => ({ time:Math.floor(k[0]/1000), open:+k[1], high:+k[2], low
 let clockSkew = 0;
 const serverNow = () => Date.now() + clockSkew;
 
+// Una petición que no contesta se corta a los 15 s (tras dormir el PC podían quedarse colgadas para siempre)
+const netLimit = (ms = 15000) => { try{ return AbortSignal.timeout(ms); }catch(e){ return undefined; } };
+const isNetErr = e => !!e && (e.net || e.name === 'TimeoutError' || e.name === 'AbortError' || /Failed to fetch|Load failed|NetworkError/i.test(e.message || ''));
+const pause = ms => new Promise(res => setTimeout(res, ms));
+// Vuelve a abrir el WebSocket desde cero: el de antes puede parecer abierto y estar muerto (PC dormido, cambio de wifi)
+function feedReopen(f){
+  if (f.dead) return;
+  clearTimeout(f.timer); clearInterval(f.pinger);
+  if (f.ws){ f.ws.onclose = f.ws.onmessage = f.ws.onerror = f.ws.onopen = null; try{ f.ws.close(); }catch(e){} }
+  f.retry = 0; f.connect();
+}
+const feedWake = f => { if (!f.dead && f.ws && (f.ws.readyState > 1 || Date.now() - f.lastMsg > 10000)) feedReopen(f); };
+
 class BinanceFeed {
   constructor({market, symbol, tf, onTick, onStatus}){
     this.ep = ENDPOINTS[market]; this.symbol = symbol; this.tf = tf;
@@ -4277,7 +4292,7 @@ class BinanceFeed {
     u.searchParams.set('interval', this.tf);
     u.searchParams.set('limit', limit || this.ep.limit);
     if (endTime) u.searchParams.set('endTime', endTime);
-    const r = await fetch(u, {cache:'no-store'});
+    const r = await fetch(u, {cache:'no-store', signal:netLimit()});
     if (!r.ok){
       let detail = ''; try{ detail = (await r.json()).msg || ''; }catch(e){}
       throw new Error(r.status === 400 ? `Par no válido: ${this.symbol}` : `Error ${r.status} ${detail}`);
@@ -4286,8 +4301,8 @@ class BinanceFeed {
   }
   connect(){
     if (this.dead) return;
-    this.onStatus('wait', 'Conectando…');
-    this.lastMsg = Date.now();
+    if (!this.polling) this.onStatus('wait', 'Conectando…');
+    this.lastMsg = this.connAt = Date.now();
     const ws = new WebSocket(this.ep.ws + this.symbol.toLowerCase() + '@kline_' + this.tf);
     this.ws = ws;
     ws.onopen = () => { this.retry = 0; if (!this.polling) this.onStatus('wait', 'Esperando datos…'); };
@@ -4310,8 +4325,10 @@ class BinanceFeed {
     // Vigilante: si el WebSocket no trae nada en 15 s, actualizamos por REST
     if (!this.watch) this.watch = setInterval(() => {
       if (!this.dead && !this.polling && Date.now() - this.lastMsg > 15000) this.startPolling();
+      if (!this.dead && this.polling && this.ws && this.ws.readyState < 2 && Date.now() - this.connAt > 60000) feedReopen(this);
     }, 5000);
   }
+  wake(){ feedWake(this); }
   startPolling(){
     this.polling = true;
     this.onStatus('wait', 'REST · cada 3 s');
@@ -4506,12 +4523,31 @@ const BITUNIX = {
   restTf:new Set(['1m','5m','15m','30m','1h','2h','4h','12h','1d','1w'])   // el REST no tiene 3m
 };
 let bitunixVia = APP ? null : 'proxy';   // 'direct' | 'proxy' (se recuerda lo que funcionó); en la web, primero el intermediario
-async function bitunixGet(path, params){
+/* Bitunix admite unas 10 peticiones por segundo; si se pasa, responde «request too frequently» (código 10006).
+   Aquí se reparten (las velas del gráfico pasan delante) y, si aun así rechaza una, se repite sola. */
+let bxStamps = [];
+async function bxTurn(urgent){
+  for (;;){
+    const n = performance.now(); bxStamps = bxStamps.filter(t => n - t < 1000);
+    if (urgent || bxStamps.length < 8){ bxStamps.push(n); return; }
+    await pause(1010 - (n - bxStamps[0]));
+  }
+}
+async function bitunixGet(path, params, urgent){
+  for (let k = 0; ; k++){
+    await bxTurn(urgent);
+    try{ return await bitunixAsk(path, params); }
+    catch(e){ if (e.code !== 10006 || k >= 4) throw e; }
+    await pause(900 + k*500 + Math.random()*500);
+  }
+}
+async function bitunixAsk(path, params){
   const qs = new URLSearchParams(params).toString();
   const call = async base => {
-    const r = await fetch(`${base}${path}?${qs}`, {cache:'no-store'});
-    if (!r.ok) throw Object.assign(new Error(`Bitunix respondió ${r.status}`), {real:true});
+    const r = await fetch(`${base}${path}?${qs}`, {cache:'no-store', signal:netLimit()});
+    if (!r.ok) throw Object.assign(new Error(`Bitunix respondió ${r.status}`), {real:true, code:r.status === 429 ? 10006 : r.status});
     const j = await r.json();
+    if (j.code === 10006) throw Object.assign(new Error('Bitunix está recibiendo demasiadas peticiones'), {real:true, code:10006});
     if (j.code !== 0) throw Object.assign(new Error(j.msg || `Bitunix: código ${j.code}`), {real:true, code:j.code});
     return j.data;
   };
@@ -4519,7 +4555,20 @@ async function bitunixGet(path, params){
     try{ const d = await call(via === 'direct' ? BITUNIX.rest : BITUNIX.proxy); bitunixVia = via; return d; }
     catch(e){ if (e.real) throw e; }          // error de red / CORS → probar la otra vía
   }
-  throw new Error(APP ? 'El navegador no puede conectar con la API de Bitunix (bloqueo CORS). Abre proxy_bitunix.py, déjalo abierto y recarga la página.' : 'No se pudo leer Bitunix a través del intermediario de Cloudflare. Revisa tu conexión y recarga.');
+  throw Object.assign(new Error('No consigo conectar con Bitunix'), {net:true});
+}
+// Último precio de varios pares. Bitunix rechaza la petición entera (código 20015) si uno solo ya no cotiza: ese se aparta 10 min y los demás siguen
+const bxGone = new Map();
+async function bitunixTickers(syms){
+  const get = async q => (await bitunixGet('/api/v1/futures/market/tickers', q)) || [];
+  const ask = syms.filter(s => !(Date.now() - bxGone.get(s) < 600000)); if (!ask.length) return [];
+  try{ return await get({symbols:ask.join(',')}); }
+  catch(e){
+    if (e.code !== 20015) throw e;
+    const all = await get({}), has = new Set(all.map(t => t.symbol));
+    for (const s of ask) if (has.has(s)) bxGone.delete(s); else bxGone.set(s, Date.now());
+    return all.filter(t => ask.includes(t.symbol));
+  }
 }
 
 class BitunixFeed {
@@ -4539,12 +4588,13 @@ class BitunixFeed {
     const tfMs = this.tfS*1000, pages = endTime ? 3 : 5, top = endTime || Math.floor(Date.now()/tfMs)*tfMs + tfMs;
     const ask = k => { const params = {symbol:this.symbol, interval:this.tf, limit:200, type:'LAST_PRICE'};
       if (endTime || k) params.endTime = top - k*190*tfMs;
-      return bitunixGet('/api/v1/futures/market/kline', params); };
+      return bitunixGet('/api/v1/futures/market/kline', params, true); };
     const res = await Promise.allSettled([...Array(pages)].map((_, k) => ask(k)));
     if (res[0].status === 'rejected') throw res[0].reason;
-    let out = [];
+    let out = []; this.short = false;           // short: falta alguna página antigua (se completa después, ver histComplete)
     for (const r of res){
-      if (r.status !== 'fulfilled' || !Array.isArray(r.value) || !r.value.length) break;
+      if (r.status !== 'fulfilled'){ this.short = true; break; }
+      if ( !Array.isArray(r.value) || !r.value.length) break;
       out = out.concat(r.value.map(k => ({time:Math.floor(+k.time/1000), open:+k.open, high:+k.high, low:+k.low, close:+k.close, volume:+k.baseVol, closed:true})));
       if (r.value.length < 200) break;          // ya no hay más historial
     }
@@ -4562,18 +4612,19 @@ class BitunixFeed {
     }
     this.curT = t;
   }
-  async correct(t){
+  async correct(t, n = 0){
     if (this.dead) return;
     try{
       const data = await bitunixGet('/api/v1/futures/market/kline', {symbol:this.symbol, interval:this.tf, limit:2, type:'LAST_PRICE', endTime:(t + this.tfS)*1000});
       const k = (data || []).find(x => Math.floor(+x.time/1000) === t);
       if (k && !this.dead) this.onCorrect({time:t, open:+k.open, high:+k.high, low:+k.low, close:+k.close, volume:+k.baseVol, closed:true});
-    }catch(e){}
+      else if (!k && n < 2) setTimeout(() => this.correct(t, n + 1), 5000);
+    }catch(e){ if (n < 2) setTimeout(() => this.correct(t, n + 1), 10000); }
   }
   connect(){
     if (this.dead) return;
-    this.onStatus('wait', 'Conectando…');
-    this.lastMsg = Date.now();
+    if (!this.polling) this.onStatus('wait', 'Conectando…');
+    this.lastMsg = this.connAt = Date.now();
     const ws = new WebSocket(BITUNIX.ws);
     this.ws = ws;
     ws.onopen = () => {
@@ -4606,8 +4657,10 @@ class BitunixFeed {
     ws.onerror = () => { try{ ws.close(); }catch(e){} };
     if (!this.watch) this.watch = setInterval(() => {
       if (!this.dead && !this.polling && Date.now() - this.lastMsg > 15000) this.startPolling();
+      if (!this.dead && this.polling && this.ws && this.ws.readyState < 2 && Date.now() - this.connAt > 60000) feedReopen(this);
     }, 5000);
   }
+  wake(){ feedWake(this); }
   // Respaldo: último precio del ticker cada 3 s (el volumen de la vela en curso no se actualiza)
   startPolling(){
     this.polling = true;
@@ -8047,7 +8100,7 @@ function fireAlert(title, msg, price, sound, srv, kind, opt = {}){
    Precio, niveles y dibujos. Cada pocos segundos pide el último precio de esos pares (una petición por mercado) y lo compara
    con el anterior. Si el gráfico se queda sin datos, también cubre su par. Las «al cierre de la vela» miran velas cerradas.
    No cubre: indicadores, eventos SMC, el canal de regresión ni, en Yahoo, las líneas inclinadas (necesitan las velas del gráfico). */
-const AW = {busy:false, at:0, bad:new Map(), dec:new Map(), bars:new Map(), ls:new Map(), no:new Map()};
+const AW = {busy:false, at:0, bad:new Map(), dec:new Map(), bars:new Map(), ls:new Map()};
 const AW_MS = APP ? 3000 : 10000, AW_FLAT = new Set(['hline', 'hray', 'rect', 'prange', 'fib', 'fibext', 'long', 'short']);
 const awMaster = () => !EMB || PANE === 0;
 function awStore(kind, sym){                          // niveles o dibujos guardados de un par (solo se releen si han cambiado)
@@ -8100,20 +8153,8 @@ function awPrice(a, prev, price){
   if (!a.once && a.fired && Date.now() - a.fired < 60000) return false;
   awFire(a, `${up ? 'cruza al alza' : 'cruza a la baja'} ${tg.name}`, tg.v, price, true); return true;
 }
-// Bitunix rechaza la petición entera (código 20015) si uno solo de los pares ya no cotiza: ese par se aparta 10 min y los demás siguen
-async function awBitunix(syms){
-  const get = async q => ((await bitunixGet('/api/v1/futures/market/tickers', q)) || []).map(t => [t.symbol, t.lastPrice || t.last]);
-  const ask = syms.filter(s => !(Date.now() - AW.no.get(s) < 600000)); if (!ask.length) return [];
-  try{ return await get({symbols:ask.join(',')}); }
-  catch(e){
-    if (e.code !== 20015) throw e;
-    const all = await get({}), has = new Set(all.map(x => x[0]));
-    for (const s of ask) if (has.has(s)) AW.no.delete(s); else AW.no.set(s, Date.now());
-    return all.filter(x => ask.includes(x[0]));
-  }
-}
 async function awPrices(market, syms){                // → [[par, precio en texto]]
-  if (market === 'bitunix') return awBitunix(syms);
+  if (market === 'bitunix') return (await bitunixTickers(syms)).map(t => [t.symbol, t.lastPrice || t.last]);
   if (market === 'yahoo'){
     if (!APP) return null;
     const out = await Promise.all(syms.map(async sy => { const r = await yahooChart(yahooSym(sy), {interval:'1d', range:'1d'}); return [sy, r.meta && r.meta.regularMarketPrice != null ? String(yRound(r.meta.regularMarketPrice)) : null]; }).map(p => p.catch(e => e)));
@@ -8686,7 +8727,83 @@ function onTick(c){
 // Una vela que llega como "cerrada" ya se ha añadido con push; si el WS manda
 // la misma vela cerrada dos veces, el estado avanzaría dos veces. Lo evitamos:
 const seenClosed = new Set();
+/* --- Ponerse al día: velas que faltan tras dormir el PC o un corte ---
+   Si llega una vela nueva y falta alguna en medio (o la última se quedó a medias), se piden otra vez las velas antes de seguir.
+   Mientras tanto se guarda el último precio, así ni las medias ni las alertas se calculan con un hueco. */
+const GAP = {run:0, k:0, held:null, at:0};
+function gapReset(){ GAP.run = 0; GAP.held = null; GAP.at = Date.now(); }
+function gapNeeds(c){
+  const last = bars[bars.length-1]; if (RP || !last || !feed || c.time <= last.time) return false;
+  if (Date.now() - GAP.at > 40000) return true;                          // el gráfico ha estado parado y ya hay vela nueva
+  if (cfg.market === 'yahoo') return false;                              // en bolsa los huecos de noche y fin de semana son normales
+  return c.time - last.time > tfSeconds(cfg.tf)*1.5 || (cfg.market !== 'bitunix' && !last.closed);
+}
+async function gapFill(){
+  const my = GAP.run = ++GAP.k, f = feed, tfS = tfSeconds(cfg.tf), over = () => GAP.run !== my || f.dead || RP;
+  setStatus('wait', 'Poniendo al día…');
+  for (let k = 0; ; k++){
+    try{
+      const hist = await f.history(); if (over()) break;
+      const c = GAP.held, h = hist[hist.length-1], old = bars;
+      if (!h) throw new Error('sin velas');
+      // la vela recién cerrada tarda un momento en estar en el servidor: se vuelve a pedir unas pocas veces
+      if (k < 4 && ((cfg.market !== 'yahoo' && c.time - h.time > tfS*1.5) || (f.short && hist[0].time > old[old.length-1].time))) throw new Error('faltan velas');
+      if (h.time + tfS > serverNow()/1000) h.closed = false;
+      const joined = hist[0].time <= old[old.length-1].time + tfS, keep = joined ? old.filter(b => b.time < hist[0].time) : [];
+      const range = chart.timeScale().getVisibleLogicalRange(), atEnd = !range || range.to >= old.length - 2;
+      bars = keep.concat(hist); GAP.run = 0; GAP.at = Date.now(); seenClosed.clear(); noMoreHistory = false;
+      if (smcSeenTime !== null) smcSeenTime = Math.max(smcSeenTime, c.time - 4*tfS);      // de lo que pasó mientras no estaba, solo se avisa de lo reciente
+      BUYR.key = '';                                                    // las compras y ventas de las velas nuevas se vuelven a pedir
+      recomputeAll(); renderAll();
+      const shift = atEnd ? bars.length - old.length : bars.findIndex(b => b.time === old[0].time);
+      if (!joined || !range || (!atEnd && shift < 0)) chart.timeScale().setVisibleLogicalRange({from:bars.length - 150, to:bars.length + 8});
+      else chart.timeScale().setVisibleLogicalRange({from:range.from + shift, to:range.to + shift});
+      const last = bars[bars.length-1]; if (!(c.closed && last.closed && last.time === c.time)) onTick(c);
+      buyEnsure(); loadHTF(); if (f.short) histComplete(loadId, f);
+      return;
+    }catch(e){ if (over()) break; await pause(Math.min(15000, 1500*2**k)); if (over()) break; }
+  }
+  if (GAP.run === my) GAP.run = 0;
+}
+// Añade velas antiguas por la izquierda sin mover lo que se está viendo; devuelve cuántas
+function prependBars(older){
+  const fresh = older.filter(b => b.time < bars[0].time); if (!fresh.length) return 0;
+  const range = chart.timeScale().getVisibleLogicalRange();
+  bars = fresh.concat(bars);
+  recomputeAll(); renderAll();
+  buyEnsure();
+  if (range) chart.timeScale().setVisibleLogicalRange({from:range.from + fresh.length, to:range.to + fresh.length});
+  return fresh.length;
+}
+// Si al cargar falló alguna página antigua, se completa sola para que las medias largas salgan bien
+async function histComplete(id, f){
+  for (let k = 0; k < 6; k++){
+    await pause(1500 + k*2500); if (id !== loadId || f.dead || RP) return;
+    if (loadingMore || GAP.run) continue;
+    loadingMore = true;
+    try{
+      const older = await f.history(bars[0].time*1000 - 1); if (id !== loadId || f.dead || RP) return;
+      if (!prependBars(older) || bars.length >= 900) return;
+    }catch(e){}
+    finally{ loadingMore = false; }
+  }
+  if (id === loadId && !RP) toast('Faltan velas antiguas', `Bitunix no las ha dado todas: hay ${bars.length}. Las medias largas pueden salir distintas. Pulsa ⟳ para volver a pedirlas.`, 'info', 12000);
+}
+// Al volver la conexión o despertar el PC (o al volver a la web en el móvil): no se espera al siguiente intento
+function wakeUp(){
+  if (RP) return;
+  if (loadRetryT){ clearTimeout(loadRetryT); loadRetryT = null; load(1); return; }
+  if (feed && feed.wake && barsKey) feed.wake();
+}
+let wakeAt = Date.now();
+setInterval(() => { const n = Date.now(), slept = n - wakeAt > 20000; wakeAt = n; if (slept) wakeUp(); }, 5000);
+addEventListener('online', () => setTimeout(wakeUp, 800));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeUp(); });
+
 function onTickSafe(c){
+  if (GAP.run){ GAP.held = c; $('last').textContent = fmt(c.close); return; }
+  if (gapNeeds(c)){ GAP.held = c; gapFill(); return; }
+  GAP.at = Date.now();
   if (c.closed){
     if (seenClosed.has(c.time)) return;
     seenClosed.add(c.time);
@@ -8722,11 +8839,20 @@ function syncTfAvailability(){
   if (ts){ [...ts.options].forEach(o => { o.disabled = cfg.market === 'bitunix' && !BITUNIX.restTf.has(o.value); }); ts.value = cfg.tf; }
 }
 
+// Qué ha fallado, en claro, y si merece la pena seguir intentándolo (un corte, sí; un par que no existe, no)
+function loadError(e){
+  const m = (e && e.message) || 'Error', who = cfg.market === 'bitunix' ? 'Bitunix' : cfg.market === 'yahoo' ? 'Yahoo Finance' : 'Binance';
+  if (isNetErr(e) || /^Sin conexión/.test(m)) return {keep:true, txt:navigator.onLine === false ? 'No hay conexión a internet.' : `No consigo conectar con ${who}. Puede ser tu internet o que ${who} no responda.`};
+  if (e && e.code === 10006 || /^Error (418|429)/.test(m)) return {keep:true, txt:`${who} está recibiendo demasiadas peticiones y pide esperar un momento.`};
+  if (/^(Error|Bitunix respondió) 5/.test(m)) return {keep:true, txt:`${who} tiene un problema ahora mismo.`};
+  if (e && e.code === 20015) return {keep:false, txt:'Este par ya no cotiza en Bitunix.'};
+  return {keep:false, txt:m};
+}
 async function load(retry = 0){
   barsKey = '';
   // mientras carga el par nuevo no se enseña el precio del anterior
   $('last').textContent = '—'; $('last').className = ''; $('chg').textContent = ''; $('wrap').classList.add('loading');
-  clearTimeout(loadRetryT);
+  clearTimeout(loadRetryT); loadRetryT = null; gapReset();
   if (RP){   // cambio de temporalidad o par durante la repetición: se sigue en el mismo momento
     pendingReplay = {time: bars.length ? bars[bars.length-1].time + tfSeconds(RP.tf) : null, speed: RP.speed};
     stopReplayTimer(); RP = null;
@@ -8735,7 +8861,7 @@ async function load(retry = 0){
   const id = ++loadId;
   if (feed) feed.close();
   seenClosed.clear(); noMoreHistory = false;
-  showMsg('Cargando ' + cfg.symbol + ' · ' + cfg.tf + '…');
+  if (!retry) showMsg('Cargando ' + cfg.symbol + ' · ' + cfg.tf + '…');      // en los reintentos se deja el aviso, sin parpadeos
   setStatus('wait', 'Cargando…');
   document.title = cfg.symbol + ' · ' + cfg.tf;
   $('symbol').setAttribute('list', cfg.market === 'yahoo' ? 'symListY' : 'symList'); $('wlSym').setAttribute('list', cfg.market === 'yahoo' ? 'symListY' : 'symList');
@@ -8753,7 +8879,7 @@ async function load(retry = 0){
 
   const opts = { market:cfg.market, symbol:cfg.symbol, tf:cfg.tf,
     onTick: c => { if (id === loadId) onTickSafe(c); },
-    onStatus: (s, t) => { if (id === loadId) setStatus(s, t); },
+    onStatus: (s, t) => { if (id === loadId && !GAP.run) setStatus(s, t); },
     onCorrect: c => { if (id === loadId) applyCorrection(c); },
     getLast: () => bars[bars.length-1] };
   const f = cfg.market === 'bitunix' ? new BitunixFeed(opts) : cfg.market === 'yahoo' ? new YahooFeed(opts) : new BinanceFeed(opts);
@@ -8782,7 +8908,8 @@ async function load(retry = 0){
     if (window.LQX) LQX.ensure();
     buyEnsure();
     if (pendingReplay){ const pr = pendingReplay; pendingReplay = null; f.close(); feed = null; startReplayAtTime(pr.time, pr.speed); return; }
-    f.connect();
+    gapReset(); f.connect();
+    if (f.short) histComplete(id, f);
   }catch(e){
     if (id !== loadId) return;
     // no dejar en pantalla las velas del par anterior
@@ -8790,9 +8917,10 @@ async function load(retry = 0){
     $('wrap').classList.remove('loading');
     setStatus('off', 'Sin conexión');
     const sym = cfg.symbol, mk = cfg.market;
-    showMsg(`No se han podido cargar las velas de <b>${esc(sym)}</b>: ${esc(e && e.message ? e.message : 'Error')}<br><small>${retry < 3 ? 'Lo vuelvo a intentar en 5 segundos… ' : ''}Comprueba que el par existe en este mercado y tu conexión.</small>`);
+    const L = loadError(e), more = L.keep || retry < 3;
+    showMsg(`No se han podido cargar las velas de <b>${esc(sym)}</b>.<br>${esc(L.txt)}<br><small>${L.keep ? 'Lo sigo intentando solo: el gráfico aparecerá en cuanto se pueda.' : (more ? 'Lo vuelvo a intentar en unos segundos… ' : '') + 'Comprueba que el par existe en este mercado.'}</small>`);
     signalReady();
-    if (retry < 3) loadRetryT = setTimeout(() => { if (id === loadId && cfg.symbol === sym && cfg.market === mk) load(retry + 1); }, 5000);
+    if (more) loadRetryT = setTimeout(() => { loadRetryT = null; if (id === loadId && cfg.symbol === sym && cfg.market === mk) load(retry + 1); }, L.keep ? [3, 5, 5, 10, 15][retry]*1000 || 20000 : 5000);
   }
 }
 // Quita la pantalla de arranque (la de esta ventana o, con varios gráficos, la del contenedor)
@@ -8802,19 +8930,13 @@ function signalReady(){
 
 // Más historial al desplazarse a la izquierda
 chart.timeScale().subscribeVisibleLogicalRangeChange(async r => {
-  if (RP || !r || loadingMore || noMoreHistory || !bars.length || r.from > 30 || !feed) return;
+  if (RP || GAP.run || !r || loadingMore || noMoreHistory || !bars.length || r.from > 30 || !feed) return;
   loadingMore = true;
   const id = loadId, f = feed;
   try{
     const older = await f.history(bars[0].time*1000 - 1);
     if (id !== loadId) return;
-    const fresh = older.filter(b => b.time < bars[0].time);
-    if (!fresh.length){ noMoreHistory = true; return; }
-    const range = chart.timeScale().getVisibleLogicalRange();
-    bars = fresh.concat(bars);
-    recomputeAll(); renderAll();
-    buyEnsure();
-    if (range) chart.timeScale().setVisibleLogicalRange({from:range.from + fresh.length, to:range.to + fresh.length});
+    if (!prependBars(older)) noMoreHistory = true;
   }catch(e){ /* se reintenta en el próximo desplazamiento */ }
   finally{ loadingMore = false; }
 });
@@ -8975,8 +9097,9 @@ chart.subscribeCrosshairMove(p => {
 
 const STATUS_TIP = {
   'En vivo':'Recibiendo velas en tiempo real por WebSocket',
-  'Esperando datos…':'Conectado al WebSocket de Binance, esperando la primera vela',
-  'REST · cada 3 s':'El WebSocket no envía datos: el precio se actualiza pidiéndolo a Binance cada 3 segundos'
+  'Esperando datos…':'Conectado, esperando el primer precio',
+  'Poniendo al día…':'Faltaban velas (el PC ha estado dormido o se cortó la conexión): las estoy pidiendo para que todo cuadre',
+  'REST · cada 3 s':'El mercado no envía el precio en directo: se pide cada 3 segundos'
 };
 function setStatus(s, t){ const el = $('status'); el.className = s; el.querySelector('span').textContent = t; el.title = STATUS_TIP[t] || t; }
 function showMsg(html){ $('msgText').innerHTML = html; $('msg').classList.add('show'); }
@@ -9598,7 +9721,7 @@ class WatchFeed {
       return;
     }
     if (this.market === 'bitunix'){
-      const data = await bitunixGet('/api/v1/futures/market/tickers', {symbols:this.syms.join(',')});
+      const data = await bitunixTickers(this.syms);
       const got = new Set();
       for (const t of data || []){ if (this.dead) return; got.add(t.symbol); wlQuote(t.symbol, t.lastPrice || t.last, t.open, t.lastPrice || t.last); }
       for (const x of this.syms) if (!got.has(x)) wlBad(x);
