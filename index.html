@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.118.0">
+<meta name="graficos-version" content="1.119.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1926,7 +1926,7 @@ También sale en **Indicadores → En el gráfico**, con los mismos botones.
 ### Moverte por el gráfico
 
 - **Arrastrar**: moverte en el tiempo. **Rueda**: zoom. **Arrastrar el eje de precios**: estirar o encoger en vertical.
-- **Alt + R** o clic derecho → **Restablecer visualización**: vuelve a la vista normal.
+- **Alt + R** o clic derecho → **Restablecer visualización**: vuelve a la vista normal. Al cambiar de par o de mercado no hace falta: la escala de precios se ajusta sola a la moneda nueva. Si solo cambias de temporalidad, se queda como la tengas.
 - La **leyenda** (arriba a la izquierda) muestra apertura, máximo, mínimo, cierre, % y volumen de la vela bajo el cursor, y los valores de cada indicador.
 - El **estado** de la cabecera dice si estás en vivo, reconectando o esperando datos. **Tras un corte o al despertar el PC** el gráfico vuelve solo y rellena las velas que faltan. El botón ⟳ recarga el gráfico (Mayús + clic recarga toda la app).
 
@@ -9029,6 +9029,14 @@ function loadError(e){
   if (e && e.code === 20015) return {keep:false, txt:'Este par ya no cotiza en Bitunix.'};
   return {keep:false, txt:m};
 }
+// Al cambiar de par o de mercado, la escala de precios vuelve a ser automática: si la habías movido a mano, se quedaría en los precios del par anterior.
+// Con el mismo par (otra temporalidad, recargar) se respeta como la dejaste.
+let scaleKey = '';
+function autoScaleOnNewPair(){
+  const key = cfg.market + ':' + cfg.symbol; if (key === scaleKey) return;
+  scaleKey = key;
+  chart.panes().forEach((p, k) => { try{ chart.priceScale('right', k).applyOptions({autoScale:true}); }catch(e){} });
+}
 async function load(retry = 0){
   barsKey = '';
   // mientras carga el par nuevo no se enseña el precio del anterior
@@ -9077,6 +9085,7 @@ async function load(retry = 0){
     pricePrec = precisionFor(bars);
     candles.applyOptions({priceFormat:esFmt(pricePrec)}); if (auxSeries) auxSeries.applyOptions({priceFormat:esFmt(pricePrec)});
     applyIndPrecision();
+    autoScaleOnNewPair();
     recomputeAll(); renderAll();
     chart.timeScale().setVisibleLogicalRange({from:bars.length-150, to:bars.length+8});
     loadHTF();
