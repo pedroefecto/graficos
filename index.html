@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.112.0">
+<meta name="graficos-version" content="1.113.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1547,6 +1547,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     <details class="sec" data-sec="alact" open>
       <summary><span class="si"><svg viewBox="0 0 20 20"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.5" cy="5" r=".8"/><circle cx="3.5" cy="10" r=".8"/><circle cx="3.5" cy="15" r=".8"/></svg></span>Activas<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary>
       <div class="sb">
+        <p class="note" id="alWatch" hidden></p>
         <div id="alList"></div>
       </div>
     </details>
@@ -2267,6 +2268,16 @@ Las variables `liq.*` llevan todo esto a tus estrategias (sección 12). Ya tiene
 
 Las alertas te avisan con sonido, notificación y Telegram mientras la app está abierta (también escondida junto al reloj). Con el PC apagado hace falta el vigilante en el servidor.
 
+**¿Se vigilan todos los pares?** Depende del tipo de alerta:
+
+| Alerta | ¿Vigila aunque mires otro par? |
+| --- | --- |
+| Precio, niveles y dibujos | **Sí**, todos los pares a la vez. Puedes tener una en BTC, otra en TAO y mirar ETH |
+| Indicadores (RSI, EMA…) | No: solo con ese par y esa temporalidad abiertos |
+| Eventos SMC, scripts y canal de regresión | No: solo con el par abierto |
+
+En el panel Alertas, cada una dice si «se vigila en segundo plano». Los pares que no están en el gráfico se miran cada 3 segundos (cada 10 en el iPhone, cada 15 en bolsa y forex): un pico más corto que eso se puede escapar. En bolsa y forex, las líneas inclinadas y «al cierre de la vela» necesitan el par abierto.
+
 ### Crear una alerta
 
 | Dónde | Cómo |
@@ -2301,7 +2312,7 @@ La línea se mueve con cada vela y la alerta la sigue. Vigila en la temporalidad
 3. Elige la **condición**:
    - En canales, rectángulos, Fibonacci y posiciones: **Entra en**, **Sale de**, **Sale por arriba**, **Sale por abajo**, **Está dentro** o **Está fuera**.
    - En cada una de sus líneas (la de arriba, la media, la de abajo, cada nivel de Fibonacci, la entrada, el stop o el objetivo): **cruza**, **cruza al alza** o **cruza a la baja**.
-4. Elige **cuándo avisar**: **Solo una vez**, **Una vez por vela**, **Al cierre de la vela** (no salta por una mecha que entra y sale; solo vigila en esa temporalidad) o **Cada vez** (como mucho 1 por minuto).
+4. Elige **cuándo avisar**: **Solo una vez**, **Una vez por vela**, **Al cierre de la vela** (no salta por una mecha que entra y sale; usa las velas de la temporalidad en que la creas) o **Cada vez** (como mucho 1 por minuto).
 5. Si quieres, escribe un mensaje y elige el sonido. Pulsa **Crear alerta**.
 
 Las líneas se alargan solas hacia la derecha, así que la alerta vale aunque el precio ya haya pasado el final del dibujo. Si mueves el dibujo, la alerta se mueve con él. Los dibujos con alerta llevan una **campanita 🔔**. Las alertas salen en el panel Alertas y en Objetos del gráfico, donde se borran.
@@ -4501,7 +4512,7 @@ async function bitunixGet(path, params){
     const r = await fetch(`${base}${path}?${qs}`, {cache:'no-store'});
     if (!r.ok) throw Object.assign(new Error(`Bitunix respondió ${r.status}`), {real:true});
     const j = await r.json();
-    if (j.code !== 0) throw Object.assign(new Error(j.msg || `Bitunix: código ${j.code}`), {real:true});
+    if (j.code !== 0) throw Object.assign(new Error(j.msg || `Bitunix: código ${j.code}`), {real:true, code:j.code});
     return j.data;
   };
   for (const via of bitunixVia === 'proxy' ? ['proxy', 'direct'] : ['direct', 'proxy']){
@@ -7607,7 +7618,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && $('snapMenu').class
             price, ref (id de nivel o dibujo), msg, once, active, created, fired}
    - Precio, niveles y líneas: se comprueban en cada tick (dentro de la vela).
    - Eventos SMC (BOS, CHoCH, OB tocado): al cierre de vela, con el par y temporalidad abiertos.
-   Solo funcionan con la página abierta y vigilan el par cargado.
+   Solo funcionan con la app abierta. Precio, niveles y dibujos se vigilan en todos los pares (ver AW); indicadores y SMC, solo en el que esté abierto.
    ===================================================================== */
 const ALERT_LINE_TYPES = new Set(['hline', 'hray', 'trend', 'ray', 'extended', 'info', 'angle', 'channel', 'flat', 'disjoint', 'regression', 'rect', 'fib', 'fibext', 'long', 'short', 'prange']);
 const COND_TXT = {cross:'Cruza', up:'Cruza al alza', down:'Cruza a la baja', enter:'Entra en', exit:'Sale de', exitUp:'Sale por arriba de', exitDn:'Sale por abajo de', inside:'Está dentro de', outside:'Está fuera de'};
@@ -7618,9 +7629,11 @@ const artTool = t => (/^(Canal|Plano|Rectángulo|Rango|Retroceso|Rayo|Ángulo)/.
 const deTool = t => ('de ' + artTool(t)).replace(/^de el /, 'del ');
 // Lo que vale cada línea de un dibujo en la vela «l» (las líneas se alargan hacia la derecha) y la zona que forman.
 // Devuelve {lines:[{k, name, v}], zone:{lo, hi} | null, tool} o null si el dibujo aún no ha empezado en esa vela.
-function drawAlertGeom(d, l){
-  if (!d || !d.pts || !d.pts.length || !bars.length) return null;
-  const P = d.pts, tl = p => t2l(p.t), on = (A, B) => priceOnLine(A, B, l), lines = [];
+// Con «tfS» (segundos por vela) se calcula sin las velas del gráfico: sirve para vigilar dibujos de otros pares; ahí l = hora/tfS.
+function drawAlertGeom(d, l, tfS){
+  if (!d || !d.pts || !d.pts.length || (!tfS && !bars.length)) return null;
+  const P = d.pts, tl = tfS ? p => p.t/tfS : p => t2l(p.t), lines = [];
+  const at = tfS ? (A, B, x) => { const a = tl(A), b = tl(B); return Math.abs(b - a) < 1e-9 ? A.p : A.p + (B.p - A.p)*(x - a)/(b - a); } : priceOnLine, on = (A, B) => at(A, B, l);
   const T = TOOLS.find(t => t.id === d.type), tool = T ? T.name : 'dibujo';
   const L = (k, name, v) => { if (isFinite(v)) lines.push({k, name, v}); };
   const zone = (a, b, mid) => { const hi = Math.max(a, b), lo = Math.min(a, b);
@@ -7633,10 +7646,10 @@ function drawAlertGeom(d, l){
       if (P.length < 2 || Math.abs(tl(P[1]) - tl(P[0])) < 1e-9) return null;
       if (d.type !== 'extended' && !started()) return null;
       L('main', 'la línea', on(P[0], P[1])); return {lines, zone:null, tool};
-    case 'channel': { if (P.length < 3 || !started()) return null; const v = on(P[0], P[1]), off = P[2].p - priceOnLine(P[0], P[1], tl(P[2])); return zone(v, v + off, true); }
+    case 'channel': { if (P.length < 3 || !started()) return null; const v = on(P[0], P[1]), off = P[2].p - at(P[0], P[1], tl(P[2])); return zone(v, v + off, true); }
     case 'flat': { if (P.length < 3 || !started()) return null; return zone(on(P[0], P[1]), P[2].p, false); }
     case 'disjoint': { if (P.length < 3 || !started()) return null; const v = on(P[0], P[1]); return zone(v, P[2].p - (v - P[0].p), false); }
-    case 'regression': { const r = regressionOf(d); if (!r || l < r.i0) return null; const c = r.a + r.b*(l - r.i0);
+    case 'regression': { if (tfS) return null; const r = regressionOf(d); if (!r || l < r.i0) return null; const c = r.a + r.b*(l - r.i0);
       L('top', 'la línea de arriba', c + 2*r.sd); L('mid', 'la línea media', c); L('bot', 'la línea de abajo', c - 2*r.sd); return {lines, zone:{lo:c - 2*r.sd, hi:c + 2*r.sd}, tool}; }
     case 'rect': if (!started()) return null; return zone(P[0].p, P[1].p, true);
     case 'prange': if (!started()) return null; return zone(P[0].p, P[1].p, false);
@@ -7667,7 +7680,9 @@ function drawAlertHit(a, g0, g1, p0, p1){
   return {txt:(up ? 'cruza al alza ' : 'cruza a la baja ') + nm, v:x1.v};
 }
 let alerts = [], alertLog = [], alertCfg = {sound:true, notif:false, bos:false, choch:false, ob:false, snd:'pitidos', vol:70, reps:1};
-let lastAlertPrice = null, smcSeenTime = null, alertLines = [], crossPrice = null;
+// Último precio visto de cada par (mercado:par). Lo comparten el gráfico y la vigilancia en segundo plano: al cambiar de par no se pierde ningún cruce.
+const alPrev = new Map(), alKey = (m, sy) => m + ':' + sy; let alChartAt = 0;
+let smcSeenTime = null, alertLines = [], crossPrice = null;
 try{ const v = JSON.parse(localStorage.getItem('graficos.alertas') || '[]'); if (Array.isArray(v)) alerts = v; }catch(e){}
 try{ const v = JSON.parse(localStorage.getItem('graficos.alertas.log') || '[]'); if (Array.isArray(v)) alertLog = v; }catch(e){}
 try{ Object.assign(alertCfg, JSON.parse(localStorage.getItem('graficos.alertas.cfg') || '{}')); }catch(e){}
@@ -7693,7 +7708,7 @@ function describeAlert(a){
     const s = a.src === 'price' ? {name:'El precio'} : indRef(a.src), t = a.tgt === 'value' ? fmtNum(a.val) : a.tgt === 'price' ? 'el precio' : indRef(a.tgt);
     return `${s ? s.name : 'indicador quitado'} ${COND_TXT[a.cond].toLowerCase()} ${t ? (t.name || t) : 'indicador quitado'} · ${a.tf}${a.rt ? ' · en tiempo real' : ' · al cierre de la vela'}`;
   }
-  const tg = hereAlert(a) ? alertTarget(a) : null;
+  const here = hereAlert(a) || a.symbol === cfg.symbol && a.market === cfg.market, tg = here ? alertTarget(a) : awTarget(a), fmt = here ? fmtPrice : awFmt(a);
   if (a.kind === 'drawing' && ZONE_CONDS.has(a.cond)) return (`${COND_TXT[a.cond]} ${tg ? `${tg.name} (${fmt(tg.zone.lo)} – ${fmt(tg.zone.hi)} ahora)` : 'un dibujo borrado o fuera de la vista'}`).replace(/ de el /, ' del ');
   const what = a.kind === 'price' ? fmt(a.price) : tg ? `${tg.name} (${fmt(tg.v)} ahora)` : (a.kind === 'level' ? 'nivel borrado' : 'dibujo borrado');
   return `${COND_TXT[a.cond]} ${what}`;
@@ -7708,8 +7723,8 @@ function alertOwner(withTf){
   return i === -1 || i === PANE;
 }
 function checkPriceAlerts(price){
-  if (RP){ lastAlertPrice = null; return; }          // sin alertas durante la repetición
-  const prev = lastAlertPrice; lastAlertPrice = price;
+  if (RP) return;                                    // en la repetición no cuenta el precio del gráfico (el real lo sigue la vigilancia de fondo)
+  const key = alKey(cfg.market, cfg.symbol), prev = alPrev.get(key); alPrev.set(key, price); alChartAt = Date.now();
   if (prev == null || prev === price || !alertOwner(false)) return;
   let changed = false;
   for (const a of alerts){
@@ -7828,7 +7843,7 @@ function aiSync(){
     if (v != null && isFinite(v)) $('aiVal').value = numES(+v, Math.abs(+v) >= 100 ? 2 : 2);
   }
   const now = r ? indValAt(r.inst, r.pl, bars.length - 1) : null;
-  $('aiNote').textContent = r ? `${r.name} ahora: ${now != null ? fmtNum(now) : '—'} · se vigila en ${cfg.symbol} ${cfg.tf}.` : 'Primero añade el indicador al gráfico (botón Indicadores).';
+  $('aiNote').textContent = r ? `${r.name} ahora: ${now != null ? fmtNum(now) : '—'} · solo se vigila mientras tengas abierto ${cfg.symbol} en ${cfg.tf}.` : 'Primero añade el indicador al gráfico (botón Indicadores).';
 }
 function setAlType(t){
   alType = t; $('aiForm').hidden = t !== 'ind'; $('apForm').hidden = t !== 'price';
@@ -7860,7 +7875,7 @@ function checkSmcAlerts(r, B, liq){
   }
   smcSeenTime = lastT;
 }
-function resetAlertsForLoad(){ lastAlertPrice = null; smcSeenTime = null; drawAlertLines(); renderAlerts(); }
+function resetAlertsForLoad(){ alChartAt = 0; smcSeenTime = null; drawAlertLines(); renderAlerts(); }
 
 // --- avisos: mensaje, sonido, notificación ---
 let audioCtx = null;
@@ -7979,17 +7994,32 @@ async function tgPhoto(c, canvas, caption){
   try{ const r = await fetch(`https://api.telegram.org/bot${c.token}/sendPhoto`, {method:'POST', body:fd}); return await r.json(); }
   catch(e){ return {ok:false, description:'sin conexión con Telegram'}; }
 }
-let tgLast = 0;
+let tgNext = 0;                       // turno: como mucho un mensaje cada 1,1 s, también si saltan varios avisos a la vez
 async function tgSend(c, text){
-  const wait = 1100 - (Date.now() - tgLast); if (wait > 0) await new Promise(r => setTimeout(r, wait));
-  tgLast = Date.now();
+  const at = Math.max(Date.now(), tgNext); tgNext = at + 1100;
+  if (at > Date.now()) await new Promise(r => setTimeout(r, at - Date.now()));
   return tgApi(c.token, 'sendMessage', {chat_id:c.chat, text, disable_web_page_preview:true});
+}
+
+// Aviso por Telegram que no se pierde en silencio: si falla, se reintenta durante unos 10 minutos y se dice en pantalla
+const TG_WAITS = [5, 15, 60, 180, 300];
+async function tgNotify(c, text, what){
+  let told = false;
+  for (let i = 0; ; i++){
+    let r; try{ r = await tgSend(c, text); }catch(e){ r = {ok:false, description:e && e.message}; }
+    if (r && r.ok){ if (told) toast('Telegram ya funciona', 'Enviado con retraso: ' + what, 'info', 8000); return true; }
+    const code = r && r.error_code, why = r && r.description || 'sin respuesta';
+    if ([400, 401, 403, 404].includes(code) || i >= TG_WAITS.length){       // clave o chat mal puestos: repetir no lo arregla
+      toast('No se pudo avisar por Telegram', `«${what}» · ${why}. Revisa Alertas › Cómo avisar › Telegram.`, 'alert', 0); return false; }
+    if (i === 1 && !told){ told = true; toast('Telegram no responde', `Sigo intentando enviar «${what}» unos 10 minutos.`, 'info', 15000); }
+    await new Promise(res => setTimeout(res, Math.max(TG_WAITS[i], +(r && r.parameters && r.parameters.retry_after) || 0)*1000));
+  }
 }
 
 let titleFlash = null;
 function fireAlert(title, msg, price, sound, srv, kind, opt = {}){
   const when = new Date(serverNow()), fmt = opt.fmt || fmtPrice;
-  alertLog.unshift({t:when.getTime(), title, msg:msg || '', sym:opt.sym || cfg.symbol, market:cfg.market, price, kind:kind || (/^Bitunix/.test(title) ? 'bx' : /cascada|liquidaci/i.test(title) ? 'liq' : /zona de liquidaci/i.test(title) ? 'zona' : 'alerta')}); alertLog = alertLog.slice(0, 300);
+  alertLog.unshift({t:when.getTime(), title, msg:msg || '', sym:opt.sym || cfg.symbol, market:opt.market || cfg.market, price, kind:kind || (/^Bitunix/.test(title) ? 'bx' : /cascada|liquidaci/i.test(title) ? 'liq' : /zona de liquidaci/i.test(title) ? 'zona' : 'alerta')}); alertLog = alertLog.slice(0, 300);
   const tEl = toast(title, [msg, `${fmtHM.format(when)} · precio ${fmt(price)}`].filter(Boolean).join(' · '), 'alert', opt.strong ? 120000 : 15000);
   if (opt.strong && tEl) tEl.classList.add('strong');
   if (alertCfg.sound) playSound(sound || alertCfg.snd, opt.strong ? {reps:Math.max(3, +alertCfg.reps || 1)} : undefined);
@@ -7999,10 +8029,10 @@ function fireAlert(title, msg, price, sound, srv, kind, opt = {}){
       n.onclick = () => { try{ window.focus(); APP && APP.show(); }catch(e){} n.close(); };
     }catch(e){}
   }
-  if (!RP){
+  if (!RP || opt.real){
     const tg = tgCfg();
     if (!opt.noTg && tg.on && tg.token && tg.chat && !(srv && typeof vigCovers === 'function' && vigCovers()))
-      tgSend(tg, `🔔 ${title}${msg ? '\n' + msg : ''}\nPrecio ${fmt(price)} · ${fmtHM.format(when)}`).catch(() => {});
+      tgNotify(tg, `🔔 ${title}${msg ? '\n' + msg : ''}\nPrecio ${fmt(price)} · ${fmtHM.format(when)}`, title);
   }
   if (document.hidden && !titleFlash){
     const orig = document.title; let on = false;
@@ -8012,6 +8042,170 @@ function fireAlert(title, msg, price, sound, srv, kind, opt = {}){
   }
   saveAlerts(); renderAlertLog();
 }
+
+/* --- Vigilancia en segundo plano: alertas de los pares que NO están en el gráfico ---
+   Precio, niveles y dibujos. Cada pocos segundos pide el último precio de esos pares (una petición por mercado) y lo compara
+   con el anterior. Si el gráfico se queda sin datos, también cubre su par. Las «al cierre de la vela» miran velas cerradas.
+   No cubre: indicadores, eventos SMC, el canal de regresión ni, en Yahoo, las líneas inclinadas (necesitan las velas del gráfico). */
+const AW = {busy:false, at:0, bad:new Map(), dec:new Map(), bars:new Map(), ls:new Map(), no:new Map()};
+const AW_MS = APP ? 3000 : 10000, AW_FLAT = new Set(['hline', 'hray', 'rect', 'prange', 'fib', 'fibext', 'long', 'short']);
+const awMaster = () => !EMB || PANE === 0;
+function awStore(kind, sym){                          // niveles o dibujos guardados de un par (solo se releen si han cambiado)
+  const k = `graficos.${kind}.${sym}`, raw = localStorage.getItem(k) || '[]', c = AW.ls.get(k);
+  if (c && c.raw === raw) return c.v;
+  let v = []; try{ v = JSON.parse(raw); if (!Array.isArray(v)) v = []; }catch(e){}
+  AW.ls.set(k, {raw, v}); return v;
+}
+const awDraw = a => awStore('dibujos', a.symbol).find(x => x && x.id === a.ref);
+function awCan(a){                                    // ¿se puede vigilar sin tener el par abierto?
+  if (a.kind === 'price' || a.kind === 'level') return true;
+  if (a.kind !== 'drawing') return false;
+  const d = awDraw(a); if (!d || d.type === 'regression') return false;
+  return a.market !== 'yahoo' || (AW_FLAT.has(d.type) && alFreq(a) !== 'close');
+}
+function awShown(a){                                  // ¿la vigila ya un gráfico abierto?
+  const same = p => p.symbol === a.symbol && p.market === a.market && (alFreq(a) !== 'close' || p.tf === a.tf);
+  if (!RP && same(cfg)) return Date.now() - alChartAt < 30000;
+  if (!EMB) return false;
+  const L = layoutGet(); return !!L && L.n > 1 && [...Array(L.n)].some((_, i) => i !== PANE && same(paneGet(i) || {}));
+}
+const awDecs = v => { const s = String(v), i = s.indexOf('.'); return i < 0 || /e/i.test(s) ? 0 : s.length - i - 1; };
+function awFmt(a){ const k = alKey(a.market, a.symbol), d = Math.min(8, Math.max(2, AW.dec.get(k) || 0, a.kind === 'price' ? awDecs(a.price) : 0)); return v => v == null ? '—' : numES(v, d); }
+function awGeom(a, t, tfS){ const d = awDraw(a); return d ? drawAlertGeom(d, Math.floor(t/tfS), tfS) : null; }
+function awTarget(a){
+  if (a.kind === 'price') return {v:a.price, name:''};
+  if (a.kind === 'level'){ const l = awStore('niveles', a.symbol).find(x => x.id === a.ref); return l ? {v:l.p, name:l.t ? `nivel «${l.t}»` : 'nivel'} : null; }
+  const g = awGeom(a, serverNow()/1000, tfSeconds(a.tf || cfg.tf)); if (!g) return null;
+  if (ZONE_CONDS.has(a.cond)) return g.zone ? {v:(g.zone.lo + g.zone.hi)/2, name:artTool(g.tool), zone:g.zone} : null;
+  const x = g.lines.find(y => y.k === (a.line || 'main')) || (a.line ? null : g.lines[0]); if (!x) return null;
+  return {v:x.v, name:g.lines.length > 1 ? x.name + ' ' + deTool(g.tool) : artTool(g.tool)};
+}
+function awFire(a, txt, v, price, srv){
+  a.fired = Date.now(); if (alFreq(a) === 'once') a.active = false;
+  const f = awFmt(a), mk = a.market === cfg.market ? '' : ` (${MARKET_LABEL[a.market] || a.market})`;
+  fireAlert(`${a.symbol}${mk}${alFreq(a) === 'close' ? ' ' + a.tf : ''}: ${txt} ${f(v)}`.replace(/\s+/g, ' '), a.msg, price, a.sound, srv, 'alerta', {sym:a.symbol, market:a.market, fmt:f, real:true});
+}
+// Un precio nuevo de un par: mismas reglas que en el gráfico
+function awPrice(a, prev, price){
+  if (a.kind === 'drawing'){
+    const fq = alFreq(a), tfS = tfSeconds(cfg.tf), now = serverNow()/1000, at = Math.floor(now/tfS)*tfS;
+    const g = awGeom(a, now, tfS), h = drawAlertHit(a, g, g, prev, price); if (!h) return false;
+    if ((fq === 'bar' || a.cond === 'inside' || a.cond === 'outside') && a.lastBar === at) return false;
+    if (fq === 'min' && a.fired && Date.now() - a.fired < 60000) return false;
+    a.lastBar = at; awFire(a, h.txt, h.v, price, vigCanDraw(a, awDraw(a))); return true;
+  }
+  const tg = awTarget(a); if (!tg || !isFinite(tg.v)) return false;
+  const up = prev < tg.v && price >= tg.v, down = prev > tg.v && price <= tg.v;
+  if (!(a.cond === 'up' ? up : a.cond === 'down' ? down : (up || down))) return false;
+  if (!a.once && a.fired && Date.now() - a.fired < 60000) return false;
+  awFire(a, `${up ? 'cruza al alza' : 'cruza a la baja'} ${tg.name}`, tg.v, price, true); return true;
+}
+// Bitunix rechaza la petición entera (código 20015) si uno solo de los pares ya no cotiza: ese par se aparta 10 min y los demás siguen
+async function awBitunix(syms){
+  const get = async q => ((await bitunixGet('/api/v1/futures/market/tickers', q)) || []).map(t => [t.symbol, t.lastPrice || t.last]);
+  const ask = syms.filter(s => !(Date.now() - AW.no.get(s) < 600000)); if (!ask.length) return [];
+  try{ return await get({symbols:ask.join(',')}); }
+  catch(e){
+    if (e.code !== 20015) throw e;
+    const all = await get({}), has = new Set(all.map(x => x[0]));
+    for (const s of ask) if (has.has(s)) AW.no.delete(s); else AW.no.set(s, Date.now());
+    return all.filter(x => ask.includes(x[0]));
+  }
+}
+async function awPrices(market, syms){                // → [[par, precio en texto]]
+  if (market === 'bitunix') return awBitunix(syms);
+  if (market === 'yahoo'){
+    if (!APP) return null;
+    const out = await Promise.all(syms.map(async sy => { const r = await yahooChart(yahooSym(sy), {interval:'1d', range:'1d'}); return [sy, r.meta && r.meta.regularMarketPrice != null ? String(yRound(r.meta.regularMarketPrice)) : null]; }).map(p => p.catch(e => e)));
+    if (out.every(x => x instanceof Error)) throw out[0];
+    return out.filter(x => !(x instanceof Error));
+  }
+  const base = market === 'spot' ? 'https://api.binance.com/api/v3/ticker/price' : 'https://fapi.binance.com/fapi/v1/ticker/price';
+  if (syms.length > 2){ const all = await dsJson(base); return all.filter(t => syms.includes(t.symbol)).map(t => [t.symbol, t.price]); }
+  return (await Promise.all(syms.map(async sy => {
+    const r = await fetch(`${base}?symbol=${encodeURIComponent(sy)}`, {cache:'no-store'});
+    if (r.status === 400) return [sy, null];           // ese par no existe en este mercado
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return [sy, (await r.json()).price];
+  })));
+}
+async function awKlines(market, sym, tf, n){          // velas cerradas, de antigua a nueva
+  if (market === 'bitunix') return ((await bitunixGet('/api/v1/futures/market/kline', {symbol:sym, interval:tf, limit:n, type:'LAST_PRICE'})) || []).map(k => ({time:Math.floor(+k.time/1000), close:+k.close})).sort((a, b) => a.time - b.time);
+  const tfS = tfSeconds(tf), now = serverNow()/1000;
+  return (await dsJson(`${ENDPOINTS[market].rest}?symbol=${encodeURIComponent(sym)}&interval=${tf}&limit=${n}`)).map(k => ({time:Math.floor(k[0]/1000), close:+k[4]})).filter(b => b.time + tfS <= now);
+}
+// Alertas «al cierre de la vela»: cierre anterior contra cierre nuevo, con el dibujo en cada una de esas velas
+async function awClose(key, list){
+  const {market, symbol, tf} = list[0], tfS = tfSeconds(tf), now = serverNow()/1000, c = AW.bars.get(key) || {t:0, ask:0};
+  AW.bars.set(key, c);
+  if (Date.now() - c.ask < 10000 || (c.t && now < c.t + 2*tfS + 3)) return false;       // aún no ha cerrado otra vela
+  c.ask = Date.now();
+  const B = await awKlines(market, symbol, tf, c.t ? Math.min(200, Math.ceil((now - c.t)/tfS) + 3) : 3); if (!B.length) return false;
+  const seen = c.t; c.t = Math.max(c.t, B[B.length - 1].time);
+  if (!seen) return false;                             // la primera vez no se avisa de velas ya cerradas
+  let ch = false;
+  for (let i = 1; i < B.length; i++){
+    if (B[i].time <= seen) continue;
+    for (const a of list){
+      if (!a.active || !alerts.includes(a)) continue;
+      const h = drawAlertHit(a, awGeom(a, B[i-1].time, tfS), awGeom(a, B[i].time, tfS), B[i-1].close, B[i].close); if (!h) continue;
+      a.lastBar = B[i].time; awFire(a, h.txt, h.v, B[i].close, false); ch = true;
+    }
+  }
+  return ch;
+}
+async function awTick(){
+  if (AW.busy || !awMaster()) return;
+  const mine = alerts.filter(a => a.active && awCan(a) && !awShown(a)), live = mine.filter(a => alFreq(a) !== 'close');
+  const keys = new Set(live.map(a => alKey(a.market, a.symbol)));
+  for (const k of alPrev.keys()) if (!keys.has(k) && k !== alKey(cfg.market, cfg.symbol)) alPrev.delete(k);     // lo que ya no se vigila no deja un precio viejo
+  AW.n = new Set(mine.map(a => alKey(a.market, a.symbol))).size;
+  if (!mine.length){ awStatus(); return; }
+  AW.busy = true; let ch = false;
+  try{
+    const by = {}; for (const a of live) (by[a.market] = by[a.market] || new Set()).add(a.symbol);
+    const closes = {}; for (const a of mine) if (alFreq(a) === 'close') (closes[alKey(a.market, a.symbol) + ':' + a.tf] = closes[alKey(a.market, a.symbol) + ':' + a.tf] || []).push(a);
+    for (const k of AW.bars.keys()) if (!closes[k]) AW.bars.delete(k);
+    await Promise.all([
+      ...Object.entries(by).map(async ([market, set]) => {
+        if (market === 'yahoo' && Date.now() - (AW.yAt || 0) < 15000) return; if (market === 'yahoo') AW.yAt = Date.now();
+        const got = await awPrices(market, [...set]); if (!got) return;
+        AW.at = Date.now(); const m = new Map(got);
+        for (const sym of set){
+          const key = alKey(market, sym), raw = m.get(sym), price = +raw;
+          if (!(price > 0)){ AW.bad.set(key, true); continue; } AW.bad.delete(key);
+          AW.dec.set(key, Math.max(AW.dec.get(key) || 0, Math.min(8, awDecs(raw))));
+          const L = alerts.filter(a => a.active && a.market === market && a.symbol === sym && a.kind !== 'ind' && alFreq(a) !== 'close' && awCan(a) && !awShown(a));
+          if (!L.length) continue;                     // mientras se pedía el precio, este par se ha abierto en el gráfico
+          const prev = alPrev.get(key); alPrev.set(key, price);
+          if (prev == null) continue;
+          for (const a of L) if ((prev !== price || a.cond === 'inside' || a.cond === 'outside') && awPrice(a, prev, price)) ch = true;
+        }
+      }),
+      ...Object.entries(closes).map(async ([k, L]) => { if (await awClose(k, L)) ch = true; AW.at = Date.now(); })
+    ].map(p => p.catch(() => {})));
+  }finally{ AW.busy = false; }
+  if (ch){ saveAlerts(); drawAlertLines(); renderAlerts(); }
+  awStatus();
+}
+// Línea de estado encima de la lista: que se vea que los demás pares también se vigilan
+function awStatus(){
+  const el = $('alWatch'); if (!el || !$('al').classList.contains('open')) return;
+  el.hidden = !AW.n; if (!AW.n) return;
+  const late = Date.now() - AW.at > 45000;
+  el.className = 'note' + (late ? ' down' : '');
+  el.textContent = late ? 'Sin conexión: ahora mismo no se pueden vigilar los otros pares. Lo sigo intentando.' : `✓ También se ${AW.n === 1 ? 'vigila 1 par que no está' : `vigilan ${AW.n} pares que no están`} en el gráfico.`;
+}
+function awNote(a){                                   // qué se dice de una alerta que no es del gráfico abierto
+  if (!a.active || awShown(a)) return '';
+  if (!awCan(a)){
+    if (a.kind === 'ind') return ` · solo se vigila con ${a.symbol} ${a.tf} abierto`;
+    if (a.kind === 'drawing' && !awDraw(a)) return ' · el dibujo ya no existe';
+    return ` · solo se vigila con ${a.symbol} abierto`; }
+  if (a.market === 'yahoo' && !APP) return ' · solo se vigila en la app del PC';
+  return AW.bad.get(alKey(a.market, a.symbol)) ? ' · no encuentro el precio de este par' : a.symbol === cfg.symbol && a.market === cfg.market ? '' : ' · se vigila en segundo plano';
+}
+setInterval(awTick, AW_MS); setTimeout(awTick, 2500);
 
 // --- líneas de las alertas de precio en el gráfico ---
 function hitAlertLine(y){
@@ -8064,7 +8258,7 @@ function daOpen(d){
     <label>Mensaje (opcional)<input id="daMsg" maxlength="80" placeholder="Por ejemplo: rotura del canal, mirar entrada"></label>
     <label>Sonido<select id="daSnd" class="sel">${$('alSndOne').innerHTML}</select></label>
     <div class="daBtns"><button data-da="x">Cancelar</button><button class="pri" data-da="ok">Crear alerta</button></div></div>`;
-  const fh = () => { $('daFreqHelp').textContent = {once:'Avisa la primera vez y la alerta se apaga.', bar:'Avisa en cuanto pasa, pero como mucho una vez en cada vela.', close:`Espera a que cierre la vela de ${cfg.tf}: no salta por una mecha que entra y sale. Solo vigila con el gráfico en ${cfg.tf}.`, min:'Avisa cada vez que pasa, como mucho una vez por minuto.'}[$('daFreq').value]; };
+  const fh = () => { $('daFreqHelp').textContent = {once:'Avisa la primera vez y la alerta se apaga.', bar:'Avisa en cuanto pasa, pero como mucho una vez en cada vela.', close:`Espera a que cierre la vela de ${cfg.tf}: no salta por una mecha que entra y sale. Se vigila aunque cambies de par o de temporalidad.`, min:'Avisa cada vez que pasa, como mucho una vez por minuto.'}[$('daFreq').value]; };
   $('daFreq').onchange = fh; fh();
   daDlg.classList.add('open'); setTimeout(() => $('daCond').focus(), 30);
 }
@@ -8212,7 +8406,7 @@ addEventListener('keydown', e => {
 function openAlerts(open){
   if (open) closeSides('al');
   $('al').classList.toggle('open', open); $('alBtn').setAttribute('aria-expanded', open);
-  if (open){ renderAlerts(); renderAlertLog(); }
+  if (open){ renderAlerts(); renderAlertLog(); awStatus(); }
 }
 function renderAlerts(){
   try{ drawLayer.update(); }catch(e){}
@@ -8227,9 +8421,9 @@ function renderAlerts(){
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = a.active; cb.setAttribute('aria-label', 'Alerta activa');
     cb.onchange = () => { a.active = cb.checked; if (a.active){ a.fired = 0; a.on = Date.now(); } saveAlerts(); drawAlertLines(); renderAlerts(); };
     const t = document.createElement('div'); t.className = 't';
-    t.textContent = (hereAlert(a) ? '' : `${a.symbol} · `) + describeAlert(a);
+    t.textContent = (a.symbol === cfg.symbol && a.market === cfg.market ? '' : `${a.symbol}${a.market === cfg.market ? '' : ' (' + (MARKET_LABEL[a.market] || a.market) + ')'} · `) + describeAlert(a);
     const sm = document.createElement('small');
-    sm.textContent = ' · ' + (FREQ_TXT[alFreq(a)] || '') + (alFreq(a) === 'close' ? ' ' + (a.tf || '') : '') + (a.sound ? ` · ${(SOUNDS[a.sound] || {}).name || ''}` : '') + (a.msg ? ` · ${a.msg}` : '') + (hereAlert(a) ? '' : ' · otro par: no se vigila ahora') + (!a.active && a.fired ? ' · saltó' : '');
+    sm.textContent = ' · ' + (FREQ_TXT[alFreq(a)] || '') + (alFreq(a) === 'close' ? ' ' + (a.tf || '') : '') + (a.sound ? ` · ${(SOUNDS[a.sound] || {}).name || ''}` : '') + (a.msg ? ` · ${a.msg}` : '') + awNote(a) + (!a.active && a.fired ? ' · saltó' : '');
     t.append(sm);
     const del = document.createElement('button'); del.textContent = '×'; del.setAttribute('aria-label', 'Borrar alerta');
     del.onclick = () => { const i = alerts.indexOf(a); alerts = alerts.filter(x => x !== a); saveAlerts(); drawAlertLines(); renderAlerts();
@@ -10061,8 +10255,8 @@ const HELP = {
   bxNotify:'Te avisa (con el sonido, la notificación de Windows y Telegram que tengas en Alertas) cuando se abre, se cierra o cambia de tamaño una posición, por ejemplo si salta tu SL o tu TP.',
   bxCap:'Pone tu saldo total de Bitunix como capital de la calculadora de riesgo y lo mantiene actualizado, para que el tamaño de posición siempre salga con tu dinero real.',
   calc:'Escribe la <b>entrada</b> y el <b>stop</b> y te dice la <b>cantidad</b> exacta a abrir para perder solo tu % de riesgo si salta el stop. Con el <b>apalancamiento</b> calcula el margen y te avisa si la liquidación queda antes que el stop. El objetivo es opcional: añade la ganancia y el R:R. La liquidación es aproximada (margen aislado, sin comisiones).',
-  alNew:'Te avisa cuando el precio <b>cruza</b> el que pongas. «Cruza al alza» solo salta si llega desde abajo y «a la baja» si llega desde arriba. Puedes ponerle un mensaje para acordarte de por qué la creaste y un sonido propio.',
-  alInd:'Te avisa cuando un indicador cruza un valor, el precio u otro indicador. Ejemplos: <b>RSI 14 cruza a la baja 70</b> (sale de sobrecompra), <b>EMA 20 cruza al alza EMA 50</b> (cruce dorado corto), <b>MACD cruza su señal</b>. Se vigila en el par y la temporalidad en que la creas.',
+  alNew:'Te avisa cuando el precio <b>cruza</b> el que pongas. «Cruza al alza» solo salta si llega desde abajo y «a la baja» si llega desde arriba. Puedes ponerle un mensaje para acordarte de por qué la creaste y un sonido propio. Se vigila <b>aunque cambies a otro par</b>, mientras la app esté abierta.',
+  alInd:'Te avisa cuando un indicador cruza un valor, el precio u otro indicador. Ejemplos: <b>RSI 14 cruza a la baja 70</b> (sale de sobrecompra), <b>EMA 20 cruza al alza EMA 50</b> (cruce dorado corto), <b>MACD cruza su señal</b>. Solo se vigila mientras tengas abiertos ese par y esa temporalidad.',
   alClose:'Activado (recomendado): solo cuenta el cruce cuando la vela cierra, así no salta por un pico que luego se deshace. Desactivado: avisa en el momento en que cruza, aunque la vela no haya cerrado.',
   alOnce:'Activado: la alerta salta una vez y se desactiva. Desactivado: avisa cada vez que cruce, como mucho una vez por minuto.',
   evBos:'Avisa cuando una vela cierra rompiendo estructura a favor de la tendencia (continuación).',
