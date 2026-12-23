@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.121.1">
+<meta name="graficos-version" content="1.122.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -118,7 +118,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 #rpTime{color:var(--dim);font-variant-numeric:tabular-nums;padding:0 4px}
 #rpBar .rpx{color:var(--ink)}
 #rpBar .rpx:hover{color:var(--down);border-color:var(--down)}
-.picking #chart{cursor:crosshair}
+/* sin la flecha del ratón en el centro de la cruz: el puntero también es una cruz (la hereda el gráfico; los ejes y los separadores ponen el suyo) */
+#chart,#wcChart{cursor:crosshair}
 .lay{position:relative}
 #layBtn{width:34px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--dim)}
 #layBtn:hover,#layBtn[aria-expanded=true]{color:var(--accent)}
@@ -998,6 +999,20 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #vgBox{left:4px;bottom:28px;font-size:10px;padding:4px 5px;max-width:calc(100% - 8px)}#vgBox td,#vgBox th{padding:1px 3px}#vgBox td.vgN{max-width:96px}
 #dirBadge{left:auto;right:6px;bottom:auto;top:44px;transform:none;max-width:62%;font-size:10px;padding:4px 7px;text-align:left}
 }
+/* Dibujar con el dedo: barra de abajo con lo que toca hacer, lupa y barra de edición más grande */
+#aimBar{position:absolute;left:0;right:0;bottom:0;height:98px;z-index:6;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 10px;background:var(--panel);border-top:1px solid var(--line)}
+#aimBar[hidden],#aimBar.direct #aimMag,#loupe[hidden]{display:none}
+#aimBar .aimT{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#aimBar .aimT b{color:var(--ink);margin-right:8px}
+#aimBar .aimB{display:flex;gap:8px}#aimBar button{height:46px;min-width:46px;padding:0;display:grid;place-items:center;font-size:17px;border-radius:10px;cursor:pointer;touch-action:manipulation}
+#aimBar button:disabled{opacity:.35}#aimBar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#aimMag[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#aimBar #aimGo{flex:1;background:var(--accent);border-color:var(--accent);color:#111;font-size:15px;font-weight:600}
+#chart,#aimBar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tl-bar #chart{bottom:98px}.tl-bar #legend,.tl-bar #legend *,.tl-bar .plegend,.tl-bar .plegend *{pointer-events:none!important}.tl-bar #vgBox,.tl-bar #fullBar,.tl-bar #dirBadge{display:none!important}
+#loupe{position:absolute;top:8px;width:120px;height:120px;z-index:7;border:2px solid var(--accent);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none}
+@media(pointer:coarse){#dtb select,#dtb button{height:40px;min-width:40px}#dtb input[type=color]{width:40px;height:40px}}
+@media(pointer:coarse) and (max-height:480px){#aimBar{height:58px;flex-direction:row;align-items:center}#aimBar .aimT{flex:1}#aimBar .aimB{flex:1.3}.tl-bar #chart{bottom:58px}}
+@media(max-width:600px){#dtb{top:auto;bottom:34px;left:6px;right:52px;transform:none;flex-wrap:wrap;gap:5px;padding:5px}#dtb select{padding:0 2px}
+.ux-full.ux-draw #tools{display:flex!important}#fullBar #drawBtn{width:46px;height:46px;border-radius:23px;margin-left:-8px;color:var(--ink)}#fullBar #drawBtn svg{width:22px;height:22px}#fullBar #drawBtn[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}}
 /* Pantalla completa: solo el gráfico */
 #chart,#wrap{touch-action:none}
 .ux-full header,.ux-full #tools,.ux-full #rbar{display:none!important}
@@ -1015,7 +1030,7 @@ html,body{touch-action:pan-x pan-y}
 #rbMenuBtn .dot{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:4px;background:var(--accent)}#rbMenuBtn .dot[hidden]{display:none}
 @media(max-width:600px){#rbMenuBtn{display:grid}#rbMenuBtn[aria-expanded=true]{color:var(--accent)}.ux-labels.ux-rbar #rbar{width:72px}.ux-labels.ux-rbar #rbar button{width:64px;height:48px}#rbMore button{height:42px}
 #rbar{display:none}.ux-rbar #rbar{display:flex;position:absolute;right:0;top:0;bottom:0;z-index:9;width:52px;box-shadow:-2px 0 12px rgba(0,0,0,.45)}.ux-rbar #rbar button{width:42px;height:42px}}
-#drawBtn{display:none}@media(max-width:600px){header .snapw{order:-1;display:flex;gap:4px}#drawBtn{display:grid}#drawBtn[aria-pressed=true]{color:var(--accent)}}
+#drawBtn{display:none}@media(max-width:600px){header .snapw{order:-1;display:flex;gap:4px}#drawBtn{display:grid}}
 #drawBtn,#fullBtn{width:34px;height:32px;padding:0;place-items:center;cursor:pointer;color:var(--dim)}#fullBtn{display:grid}#drawBtn svg,#fullBtn svg{width:18px;height:18px;display:block}
 header .snapw{display:flex;align-items:center;gap:4px}
   .bdOpt{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0;font-size:12px;color:var(--mut,#8a94a3)} .bdOpt select{margin-left:4px}
@@ -1097,7 +1112,6 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
   <div id="status" class="wait"><i></i><span>Conectando…</span></div>
   <button id="refreshBtn" title="Actualizar el gráfico (Mayús + clic: recargar todo)" aria-label="Actualizar el gráfico"><svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16.2 3.5v3.2H13"/></svg></button>
   <div class="snapw">
-    <button id="drawBtn" title="Herramientas de dibujo" aria-label="Herramientas de dibujo" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M4 16l1-4 8.5-8.5a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L8 15z M12.5 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
     <button id="fullBtn" title="Pantalla completa: solo el gráfico (F)" aria-label="Pantalla completa" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3.5 8V3.5H8M12 3.5h4.5V8M16.5 12v4.5H12M8 16.5H3.5V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="snapBtn" title="Captura del gráfico (Alt + S)" aria-label="Captura del gráfico" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M3 6.5h3l1.5-2h5l1.5 2h3v9H3z"/><circle cx="10" cy="11" r="3"/></svg></button>
     <div id="snapMenu" role="menu">
@@ -1142,6 +1156,11 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
         <span class="sp"></span><button id="stMin" title="Minimizar / ampliar">▁</button><button id="stClose" title="Cerrar el probador">✕</button></div>
       <div id="stBody"></div></div>
     <div id="msg"><div id="msgText"></div></div>
+    <canvas id="loupe" hidden aria-hidden="true"></canvas>
+    <div id="aimBar" hidden role="toolbar" aria-label="Dibujar con el dedo">
+      <div class="aimT"><b id="aimName"></b><span id="aimTxt"></span></div>
+      <div class="aimB"><button id="aimX" title="Cancelar" aria-label="Cancelar">✕</button><button id="aimBack" aria-label="Atrás"><svg viewBox="0 0 28 28"><path d="M10 7l-5 5 5 5M5 12h12.5a5 5 0 0 1 0 10H12"/></svg></button><button id="aimMag" title="Imán: el punto se pega a la vela" aria-label="Imán"></button><button id="aimGo"></button></div>
+    </div>
     <div id="dtb" role="toolbar" aria-label="Editar dibujo">
       <input type="color" id="dtbColor" aria-label="Color">
       <select id="dtbWidth" aria-label="Grosor"><option value="1">1 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option></select>
@@ -1739,7 +1758,8 @@ Se abre con **F1**, con **Más → Guía de uso** (los tres puntos, abajo en la 
 - El buscador de pares y la paleta de búsqueda sí abren el teclado, porque ahí lo normal es escribir.
 - El gráfico se acerca y se aleja con dos dedos; la página entera no se mueve.
 - **Botón ☰ (arriba a la izquierda):** en el móvil la barra de paneles de la derecha (indicadores, alertas, ajustes, manual…) está escondida para que el gráfico use todo el ancho. Pulsa ☰ para sacarla; al elegir un panel o tocar fuera, se esconde sola. Si sale un **punto amarillo** en ☰, tienes avisos sin leer en la campana.
-- **Barra de arriba:** en el móvil se ve siempre lo importante, en este orden: ☰, el par, la **temporalidad** (toca «15m» y elige otra en la lista) y el **precio** con su cambio en 24 h. El resto (dibujar, pantalla completa, captura, mercado, tipo de gráfico, actualizar) está a la derecha: desliza la barra con el dedo para verlo.
+- **Barra de arriba:** en el móvil se ve siempre lo importante, en este orden: ☰, el par, la **temporalidad** (toca «15m» y elige otra en la lista) y el **precio** con su cambio en 24 h. El resto (pantalla completa, captura, mercado, tipo de gráfico, actualizar) está a la derecha: desliza la barra con el dedo para verlo.
+- **Dibujar con el dedo:** el **lápiz** está abajo a la derecha. Lo tienes explicado en «Dibujar en el móvil» (sección 4).
 - Los menús de **Captura** y **Tipo de gráfico** se abren justo debajo de la barra.
 - **Paneles desde abajo:** en el móvil cada panel (Seguimiento, Alertas, Ajustes, Resumen y avisos…) sube desde abajo, ocupa todo el ancho y deja ver el gráfico arriba. El título con **Cerrar** se queda fijo arriba aunque bajes por el panel. Seguimiento tiene filas más grandes y una × en cada par para quitarlo.
 - **Menos etiquetas SMC:** en el móvil solo se pintan las más recientes: las 4 últimas rupturas (BOS/CHoCH), los 2 últimos barridos y hasta 2 OB y 2 FVG por lado. Así las etiquetas no tapan las velas. Tus ajustes no cambian, y en el PC se sigue viendo todo como lo tengas.
@@ -1954,7 +1974,7 @@ El botón de la cámara (o **Alt + S**) guarda una imagen del gráfico con una c
 
 La barra izquierda sigue el orden de TradingView. Eliges una herramienta y haces clic en el gráfico (uno, dos o más clics según la herramienta). **Esc** vuelve a la cruz.
 
-Cada icono guarda varias herramientas: pasa el ratón por encima y pulsa la **flechita** que sale a su derecha (o clic derecho; en el móvil, toca la flechita). El icono recuerda la última que usaste.
+Cada icono guarda varias herramientas: pasa el ratón por encima y pulsa la **flechita** que sale a su derecha (o clic derecho; en el móvil, toca el icono y sale la lista con los nombres). El icono recuerda la última que usaste.
 
 ### Herramientas, de arriba abajo
 
@@ -1973,6 +1993,19 @@ Cada icono guarda varias herramientas: pasa el ratón por encima y pulsa la **fl
 | Lupa | Ampliar | Arrastra un recuadro y lo ves en grande. Aparece otra lupa con «−» para volver |
 
 El **pincel** y el **resaltador** siguen en la mano para hacer varios trazos; con **Esc** los sueltas.
+
+### Dibujar en el móvil
+
+**¿Para qué sirve?** Para dibujar con precisión en el iPhone. El dedo tapa justo el sitio al que apuntas, así que en vez de tocar el punto exacto mueves una **mira** que siempre ves.
+
+1. Toca el **lápiz** (abajo a la derecha), el icono del grupo y la herramienta. Los canales están en el icono de las líneas.
+2. Sale la mira. **Arrastra el dedo por cualquier parte del gráfico** y la mira se mueve con él, sin quedar debajo. Si tocas un sitio, la mira va allí.
+3. Pulsa **Poner punto**. Abajo pone siempre qué punto toca. Un canal paralelo son tres: principio de la línea, final de la línea y anchura.
+4. La flecha ↶ vuelve al punto anterior y la ✕ cancela. El **imán** hace que el punto se pegue a la vela.
+
+- **Con dos dedos** acercas, alejas o desplazas el gráfico a mitad de un dibujo, sin perderlo. Si llevas la mira al borde, el gráfico también se desplaza.
+- **Para cambiar un dibujo:** tócalo para seleccionarlo y arrastra uno de sus puntos. Una **lupa** arriba enseña ampliado lo que tapa el dedo. Si arrastras un dibujo sin seleccionar, se mueve el gráfico y no el dibujo.
+- Pincel, resaltador, goma, analizar tramo y lupa van directos con el dedo. **Terminar** los suelta.
 
 ### Analizar tramo
 
@@ -2495,7 +2528,7 @@ Sirve para ver tus posiciones y órdenes reales encima del gráfico. Gráficos *
 3. **Posiciones**: tus posiciones abiertas con entrada, tamaño, apalancamiento, precio de liquidación y PnL.
 4. **Órdenes abiertas**: tus órdenes límite, stop y TP pendientes.
 5. **Opciones**:
-   - *Mostrar en el gráfico*: dibuja la entrada, el stop, los objetivos y el precio de liquidación como líneas, cada una con su etiqueta a la derecha, como en Bitunix. En la de entrada ves si es largo o corto, la cantidad y lo que ganas o pierdes en vivo, en USDT y en % de tu margen. Si tu entrada queda fuera de la vista, su etiqueta se queda en el borde con una flecha (↑ o ↓). Solo salen en el par de la posición y con el mercado **Bitunix Futuros**: si estás en otro, pulsa la posición en el panel y se abre.
+   - *Mostrar en el gráfico*: dibuja la entrada, el stop, los objetivos y el precio de liquidación como líneas, cada una con su etiqueta a la derecha, como en Bitunix. En la de entrada ves si es largo o corto, la cantidad y lo que ganas o pierdes en vivo, en USDT y en % de tu margen. Si tu entrada queda fuera de la vista, mueve el gráfico hasta su precio para verla. Solo salen en el par de la posición y con el mercado **Bitunix Futuros**: si estás en otro, pulsa la posición en el panel y se abre.
    - *Avisar al abrir/cerrar*: te manda un aviso cuando se abre o se cierra una posición.
    - *Usar saldo como capital*: la calculadora de riesgo usa tu saldo real.
 
@@ -6545,6 +6578,8 @@ const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 const FIB_COL = ['#8a94a3','#ef5350','#f0b90b','#26a69a','#42a5f5','#ab47bc','#8a94a3'];
 
 let drawings = [], selId = null, tool = 'cursor', creating = null, drag = null, measureD = null;
+let AIM = null;                        // táctil: mira con la que se apunta al dibujar ({x, y} en píxeles del gráfico)
+let tapSel = null;                     // táctil: toque pendiente de ser «seleccionar» (si el dedo se mueve, solo se mueve el gráfico)
 let magnet = true, magnetStrong = false, stayDraw = false, lockDraw = false, tramoD = null, hideDrawings = false, undoStack = [], redoStack = [];
 
 // --- coordenadas -------------------------------------------------------
@@ -6700,11 +6735,21 @@ let measureCtx = document.createElement('canvas').getContext('2d');
 // Qué dibujo hay bajo el ratón. Orden: 1) los puntos (asas) de cualquier dibujo, empezando por el seleccionado;
 // 2) las líneas y bordes; 3) el relleno, y de los rellenos el MÁS PEQUEÑO. Así un canal grande dibujado encima
 // (por ejemplo en 1h) no tapa al canal pequeño de 5m que queda dentro.
-function hitTest(x, y){
-  const W = paneW(), T = 6;
+// Con el dedo (fat) el margen es mayor: primero se busca lo que está justo debajo, luego una línea cercana y al final un relleno.
+// Las asas solo cuentan en el dibujo ya seleccionado, y se coge la más cercana.
+function hitTest(x, y, fat){
+  if (fat){
+    const d = getSel();
+    if (d){ const h = handlesOf(d).map(h => ({k:h.k, r:Math.hypot(h.x - x, h.y - y)})).sort((a, b) => a.r - b.r)[0]; if (h && h.r <= 24) return {d, k:h.k}; }
+    const near = hitScan(x, y, 6, false); return near && near.edge ? near : hitScan(x, y, 14, false);
+  }
+  return hitScan(x, y, 6, true);
+}
+function hitScan(x, y, T, handles){
+  const W = paneW();
   const order = drawings.map((d, i) => i).reverse();
   const si = drawings.findIndex(d => d.id === selId); if (si >= 0){ order.splice(order.indexOf(si), 1); order.unshift(si); }
-  for (const i of order){ const d = drawings[i]; for (const h of handlesOf(d)) if (Math.hypot(h.x - x, h.y - y) <= 8) return {d, k:h.k}; }
+  if (handles) for (const i of order){ const d = drawings[i]; for (const h of handlesOf(d)) if (Math.hypot(h.x - x, h.y - y) <= 8) return {d, k:h.k}; }
   const polyArea = P => Math.abs(P.reduce((a, p, k) => { const q = P[(k + 1) % P.length]; return a + p.x*q.y - q.x*p.y; }, 0))/2;
   const box = (xa, xb, ya, yb) => {                          // borde del rectángulo o dentro
     const inside = x >= xa - T && x <= xb + T && y >= ya - T && y <= yb + T; if (!inside) return null;
@@ -6751,7 +6796,7 @@ function hitTest(x, y){
       case 'text': { const b = textBox(d, measureCtx); E(x >= b.x - 4 && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); break; }
     }
     if (!r) continue;
-    if (r.edge) return {d, k:-1};                            // una línea o un borde: ese dibujo
+    if (r.edge) return {d, k:-1, edge:true};                            // una línea o un borde: ese dibujo
     if (!best || r.area < best.area) best = {d, area:r.area}; // dentro de un relleno: el más pequeño
   }
   return best ? {d:best.d, k:-1} : null;
@@ -7046,9 +7091,10 @@ function drawOne(ctx, d, W, H, selected){
     }
   }
   ctx.setLineDash([]);
-  if (selected) for (const h of handlesOf(d)){
-    ctx.beginPath(); ctx.arc(h.x, h.y, 4.5, 0, Math.PI*2);
-    ctx.fillStyle = '#0f1216'; ctx.fill(); ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.stroke();
+  if (selected && !(AIM && creating)) for (const h of handlesOf(d)){
+    const hot = window.TOUCH && drag && drag.d === d && drag.k === h.k;      // la que se arrastra con el dedo va hueca, para ver la vela de debajo
+    ctx.beginPath(); ctx.arc(h.x, h.y, window.TOUCH ? 7.5 : 4.5, 0, Math.PI*2);
+    ctx.fillStyle = '#0f1216'; if (!hot) ctx.fill(); ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.stroke();
   }
 }
 // Tamaño de posición con el capital y el % de riesgo de Ajustes
@@ -7089,7 +7135,7 @@ class DrawLayer {
   detached(){ this._req = null; }
   updateAllViews(){}
   paneViews(){ return this._views; }
-  update(){ if (this._req) this._req(); if (typeof countdown !== 'undefined') countdown.update(); }
+  update(){ if (this._req) this._req(); if (AIM) aimSync(); if (typeof countdown !== 'undefined') countdown.update(); }
   _draw(target){
     if (!bars.length || !spacing()) return;
     target.useMediaCoordinateSpace(({context:ctx, mediaSize}) => {
@@ -7132,6 +7178,7 @@ class DrawLayer {
       if (measureD) drawMeasure(ctx, measureD);
       if (tramoD) drawOne(ctx, tramoD, W, H, false);
       if (creating && creating.d.type === 'measure') drawMeasure(ctx, creating.d);
+      if (AIM) aimDraw(ctx, W, H);
       ctx.restore();
     });
   }
@@ -7253,6 +7300,7 @@ function setTool(id){
   { const c = $('wrap').classList; c.toggle('tl-eraser', id === 'eraser'); c.toggle('tl-zoom', id === 'zoom'); c.toggle('tl-draw', !['cursor', 'eraser', 'zoom'].includes(id)); }
   $('tools').querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === id));
   if (id !== 'cursor'){ selId = null; if (selLevel) selectLevel(null); syncDtb(); }
+  touchTool(id);
   drawLayer.update();
 }
 // Al acabar un dibujo se vuelve a la cruz, salvo con «Seguir dibujando»
@@ -7309,6 +7357,7 @@ function closeMenu(){
 $('tools').addEventListener('click', e => {
   const m = e.target.closest('[data-menu]'); if (m){ openMenu(m.dataset.menu, m); return; }
   const b = e.target.closest('button'); if (!b) return;
+  if (window.TOUCH && b.dataset.group){ openMenu(b.dataset.group, b); return; }      // con el dedo, el icono abre la lista con los nombres
   closeMenu();
   if (b.dataset.tool) setTool(b.dataset.tool === tool && tool !== 'cursor' ? 'cursor' : b.dataset.tool);
 });
@@ -7339,7 +7388,7 @@ function setMagnet(on, strong){
 }
 { let v = '1'; try{ v = localStorage.getItem('graficos.iman') || '1'; }catch(e){} setMagnet(v[0] !== '0', v === '2' || v === '0f'); }
 $('tMagnet').addEventListener('click', () => setMagnet(!magnet, magnetStrong));
-$('tStay').addEventListener('click', () => { stayDraw = !stayDraw; $('tStay').setAttribute('aria-pressed', stayDraw); if (stayDraw) toast('Seguir dibujando', 'La herramienta no se suelta al acabar. Esc vuelve a la cruz.', 'info', 3500); });
+$('tStay').addEventListener('click', () => { stayDraw = !stayDraw; $('tStay').setAttribute('aria-pressed', stayDraw); if (stayDraw) toast('Seguir dibujando', `La herramienta no se suelta al acabar. ${window.TOUCH ? 'La ✕ de abajo' : 'Esc'} vuelve a la cruz.`, 'info', 3500); });
 function setLock(on){
   lockDraw = on; try{ localStorage.setItem('graficos.dibBloq', on ? '1' : '0'); }catch(e){}
   const b = $('tLock'); b.setAttribute('aria-pressed', on); b.innerHTML = svgI(on ? 'lock' : 'unlock');
@@ -7466,12 +7515,16 @@ function deleteSel(){
 
 // --- editor de texto en línea -------------------------------------------------
 let textEditing = null;
-function openTextEditor(d, isNew){
-  const p = scr(d.pts[0]); const ed = $('txtEd');
-  textEditing = {d, isNew};
-  ed.value = d.text || '';
+function placeTextEditor(d){
+  const p = scr(d.pts[0]), ed = $('txtEd');
   ed.style.left = Math.max(4, Math.min(p.x, paneW() - 170)) + 'px';
   ed.style.top = Math.max(4, p.y - 15) + 'px';
+}
+function openTextEditor(d, isNew){
+  const ed = $('txtEd');
+  textEditing = {d, isNew};
+  ed.value = d.text || '';
+  placeTextEditor(d);
   ed.style.display = 'block'; ed.focus(); ed.select();
 }
 function openLevelText(l){
@@ -7524,7 +7577,7 @@ function newDrawing(type, a){
 }
 const freePt = (x, y) => ({t:l2t(x2l(x)), p:y2p(y)});       // sin pegarse a las velas ni al imán
 function eraseAt(pt){
-  const h = hitTest(pt.x, pt.y); if (!h) return;
+  const h = hitTest(pt.x, pt.y, window.TOUCH); if (!h) return;
   if (lockDraw){ lockedToast(); return; }
   snapshot(); drawings = drawings.filter(d => d.id !== h.d.id); if (selId === h.d.id) selId = null; saveDrawings(); syncDtb(); drawLayer.update();
 }
@@ -7564,10 +7617,26 @@ function finishCreating(){
   endTool(d.type); syncDtb(); drawLayer.update();
 }
 
+// Primer punto de un dibujo
+function beginDrawing(useTool, pt){
+  const fre = useTool === 'brush' || useTool === 'marker';
+  const a = fre || useTool === 'zoom' ? freePt(pt.x, pt.y) : anchorAt(pt.x, pt.y, !isTemp(useTool) && useTool !== 'emoji' && magnet);
+  const d = newDrawing(useTool, a);
+  if (fre){ creating = {d, down:pt, last:pt, stage:1, n:0, free:true}; drawLayer.update(); return; }
+  const n = TOOLS.find(t => t.id === useTool).n;
+  if (useTool === 'text' || useTool === 'note'){ endTool(useTool); openTextEditor(d, true); return; }
+  if (n === 1){ snapshot(); drawings.push(d); selId = d.id; saveDrawings(); endTool(useTool); syncDtb(); drawLayer.update(); return; }
+  creating = {d, down:pt, stage:1, n}; updateCreating(pt.x, pt.y);
+}
+
 let erasing = false;
 chartEl.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !bars.length || textEditing) return;
   const pt = local(e);
+  if (e.pointerType === 'touch' && !e.isPrimary && (drag || tapSel)){      // segundo dedo: era un pellizco, no un arrastre
+    tapSel = null; if (drag && drag.d){ if (drag.moved){ drag.d.pts = drag.orig; undoStack.pop(); syncUndoBtns(); } drag = null; loupeOff(); lockChart(false); drawLayer.update(); return; }
+  }
+  if (AIM && inPane(pt)){ e.preventDefault(); e.stopPropagation(); aimDown(e, pt); return; }
   if (!inPane(pt)){ const o = tool === 'cursor' && !creating && indAt(pt); if (o) selectInd(o, pt); else clearSelInd(); return; }
   const take = () => { e.preventDefault(); e.stopPropagation(); lockChart(true); };
   if (e.altKey && !creating && tool === 'cursor'){         // Alt + clic = nivel de precio
@@ -7583,19 +7652,11 @@ chartEl.addEventListener('pointerdown', e => {
     return;
   }
   const useTool = tool !== 'cursor' ? tool : (e.shiftKey ? 'measure' : null);
-  if (useTool){
-    take();
-    const fre = useTool === 'brush' || useTool === 'marker';
-    const a = fre || useTool === 'zoom' ? freePt(pt.x, pt.y) : anchorAt(pt.x, pt.y, !isTemp(useTool) && useTool !== 'emoji' && magnet);
-    const d = newDrawing(useTool, a);
-    if (fre){ creating = {d, down:pt, last:pt, stage:1, n:0, free:true}; drawLayer.update(); return; }
-    const n = TOOLS.find(t => t.id === useTool).n;
-    if (useTool === 'text' || useTool === 'note'){ endTool(useTool); openTextEditor(d, true); return; }
-    if (n === 1){ snapshot(); drawings.push(d); selId = d.id; saveDrawings(); endTool(useTool); syncDtb(); drawLayer.update(); return; }
-    creating = {d, down:pt, stage:1, n}; updateCreating(pt.x, pt.y);
-    return;
+  if (useTool){ take(); beginDrawing(useTool, pt); return; }
+  const finger = e.pointerType === 'touch', h = hideDrawings ? null : hitTest(pt.x, pt.y, finger);
+  if (finger && !(h && h.d.id === selId)){                // con el dedo, tocar selecciona y arrastrar mueve el gráfico: así no se mueve un dibujo sin querer
+    if (h || selId){ tapSel = {id:h ? h.d.id : null, pid:e.pointerId, pt}; if (h) return; }
   }
-  const h = hideDrawings ? null : hitTest(pt.x, pt.y);
   if (h && lockDraw){                                     // bloqueados: se seleccionan, pero al arrastrar se mueve el gráfico
     if (selLevel) selectLevel(null);
     selId = h.d.id; syncDtb(); drawLayer.update(); return;
@@ -7604,7 +7665,8 @@ chartEl.addEventListener('pointerdown', e => {
     take();
     if (selLevel) selectLevel(null);
     selId = h.d.id; syncDtb();
-    drag = {d:h.d, k:h.k, start:pt, orig:JSON.parse(JSON.stringify(h.d.pts)), moved:false};
+    drag = {d:h.d, k:h.k, start:pt, orig:JSON.parse(JSON.stringify(h.d.pts)), moved:false, pid:e.pointerId};
+    if (finger && h.k !== -1){ const q = handlesOf(h.d).find(o => o.k === h.k); if (q){ drag.off = {x:pt.x - q.x, y:pt.y - q.y}; drag.start = {x:q.x, y:q.y}; } }   // el punto no salta hasta el dedo
     drawLayer.update();
     return;
   }
@@ -7623,13 +7685,16 @@ chartEl.addEventListener('pointerdown', e => {
     drag = {level:L, start:pt, moved:false, origP:L.p};
     return;
   }
-  if (selId || selLevel){ selId = null; if (selLevel) selectLevel(null); syncDtb(); drawLayer.update(); }
+  if ((selId && !tapSel) || selLevel){ if (!tapSel) selId = null; if (selLevel) selectLevel(null); syncDtb(); drawLayer.update(); }
 }, true);
 
 addEventListener('pointermove', e => {
   if (erasing){ const pt = local(e); if (inPane(pt)) eraseAt(pt); return; }
+  if (tapSel && e.pointerId === tapSel.pid){ const q = local(e); if (Math.hypot(q.x - tapSel.pt.x, q.y - tapSel.pt.y) > 8) tapSel = null; }
+  if (AIM){ aimMove(e); return; }
   if (!creating && !drag) return;
-  const pt = local(e);
+  if (drag && drag.pid != null && e.pointerId !== drag.pid) return;
+  const pt = local(e), fing = {...pt}; if (drag && drag.off){ pt.x -= drag.off.x; pt.y -= drag.off.y; }
   if (creating){ updateCreating(pt.x, pt.y); return; }
   if (!drag.moved && Math.hypot(pt.x - drag.start.x, pt.y - drag.start.y) < 3) return;
   if (drag.alert){
@@ -7675,9 +7740,15 @@ addEventListener('pointermove', e => {
     else d.pts[drag.k] = a;
   }
   drawLayer.update();
+  if (drag.off) loupeAt(d, drag.k, fing);
   if ((d.type === 'long' || d.type === 'short') && d.id === calcLinkId) calcFromDrawing(d);
 });
 addEventListener('pointerup', e => {
+  loupeOff();
+  if (drag) tapSel = null;
+  if (tapSel && e.pointerId === tapSel.pid){              // toque sin mover: seleccionar ese dibujo (o quitar la selección si se tocó fuera)
+    if (selLevel) selectLevel(null); selId = tapSel.id; tapSel = null; syncDtb(); drawLayer.update(); return; }
+  if (AIM){ aimUp(e); return; }
   if (erasing){ erasing = false; lockChart(false); return; }
   if (creating && creating.free){ finishCreating(); lockChart(false); return; }
   if (creating){
@@ -7706,6 +7777,7 @@ addEventListener('pointerup', e => {
 });
 // Si se pierde el «soltar» (ventana cambiada, Alt + Tab, menú del sistema…), no dejar el gráfico bloqueado
 function unstickChart(){
+  tapSel = null; loupeOff(); aimPtrs.clear(); aimG = null;
   erasing = false; if (creating && creating.free) finishCreating();
   if (drag){ if (drag.moved && !drag.alert && !drag.level) saveDrawings(); if (drag.alert && drag.moved){ saveAlerts(); renderAlerts(); } drag = null; }
   lockChart(false);
@@ -7713,6 +7785,135 @@ function unstickChart(){
 addEventListener('pointercancel', unstickChart);
 addEventListener('blur', unstickChart);
 document.addEventListener('visibilitychange', () => { if (document.hidden) unstickChart(); });
+/* --- Dibujar con el dedo ---------------------------------------------------
+   El dedo tapa justo el sitio al que se apunta. Por eso, en pantallas táctiles, al elegir una herramienta sale una mira:
+   se mueve arrastrando el dedo por cualquier parte del gráfico (o tocando el sitio) y el punto se pone con un botón.
+   Con dos dedos se acerca, se aleja y se desplaza el gráfico sin perder lo dibujado. */
+const DIRECT = {brush:'Dibuja con el dedo', marker:'Pinta con el dedo', eraser:'Toca los dibujos que quieras borrar', zoom:'Arrastra un recuadro sobre la zona', tramo:'Arrastra el dedo sobre las velas'};
+const STEPS = {channel:['principio de la primera línea', 'final de la primera línea', 'anchura: sube o baja la mira'], flat:['principio de la línea inclinada', 'final de la línea inclinada', 'precio de la línea plana'],
+  disjoint:['principio de la primera línea', 'final de la primera línea', 'principio de la segunda línea'], regression:['primera vela', 'última vela'], fib:['principio del movimiento', 'final del movimiento'],
+  fibext:['principio del impulso', 'final del impulso', 'final del retroceso'], long:['precio de entrada', 'precio del stop'], short:['precio de entrada', 'precio del stop'], rect:['una esquina', 'la esquina contraria'], ellipse:['una esquina', 'la esquina contraria'],
+  triangle:['primera esquina', 'segunda esquina', 'tercera esquina'], vprof:['primera vela', 'última vela'], prange:['desde este precio', 'hasta este precio'], drange:['desde esta vela', 'hasta esta vela'], measure:['desde aquí', 'hasta aquí'],
+  arrow:['principio de la flecha', 'punta de la flecha'], hline:['precio de la línea'], hray:['principio de la línea'], vline:['vela de la línea'], cross:['centro del cruce'], text:['sitio del texto'], note:['sitio de la nota'], emoji:['sitio del emoji'], arrowUp:['sitio de la flecha'], arrowDn:['sitio de la flecha']};
+const aimStep = () => creating ? creating.stage : 0;
+const aimText = () => { const k = aimStep(); if (PTL[tool]) return PTL[tool][k] ? `punto ${PTL[tool][k]}` : `punto ${k + 1}`; return (STEPS[tool] || ['principio', 'final'])[k] || ''; };
+const aimPt = () => anchorAt(AIM.x, AIM.y, !isTemp(tool) && tool !== 'emoji' && magnet);
+const aimPtrs = new Map(); let aimG = null, aimKey = '';
+function touchTool(id){
+  document.documentElement.classList.remove('ux-draw'); $('drawBtn') && $('drawBtn').setAttribute('aria-pressed', false);
+  if (!window.TOUCH) return;
+  aimPtrs.clear(); aimG = null; aimKey = '';
+  AIM = id === 'cursor' || DIRECT[id] ? null : AIM || {x:paneW()*.5, y:paneH()*.5, hint:'Arrastra el dedo para moverme'};
+  const bar = $('aimBar'); bar.hidden = id === 'cursor'; $('wrap').classList.toggle('tl-bar', id !== 'cursor');
+  if (id === 'cursor') return;
+  bar.classList.toggle('direct', !AIM);
+  $('aimName').textContent = TOOLS.find(t => t.id === id).name.split(/[:(]/)[0].trim();
+  if (AIM) aimSync(); else { $('aimTxt').textContent = DIRECT[id]; $('aimBack').disabled = id === 'zoom' || id === 'tramo'; $('aimBack').title = 'Deshacer'; $('aimGo').textContent = 'Terminar'; }
+}
+function aimSync(){
+  const n = TOOLS.find(t => t.id === tool).n, k = aimStep(), key = [tool, k, magnet, magnetStrong].join(); if (key === aimKey) return; aimKey = key;
+  $('aimTxt').textContent = aimText();
+  $('aimBack').disabled = !k; $('aimBack').title = 'Volver al punto anterior';
+  $('aimMag').setAttribute('aria-pressed', magnet); $('aimMag').innerHTML = svgI(magnetStrong ? 'magnet2' : 'magnet');
+  $('aimGo').textContent = n === 1 ? 'Poner aquí' : `Poner punto ${k + 1} de ${n}`;
+}
+function aimDown(e, pt){
+  aimPtrs.set(e.pointerId, pt); lockChart(true);
+  if (aimPtrs.size === 1) aimG = {x:pt.x, y:pt.y, ax:AIM.x, ay:AIM.y, moved:false};
+  else if (aimPtrs.size === 2) aimG = {two:aimTwo()};
+}
+const aimTwo = () => { const [a, b] = [...aimPtrs.values()]; return {x:(a.x + b.x)/2, d:Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), r:TS().getVisibleLogicalRange()}; };
+function aimMove(e){
+  if (!aimPtrs.has(e.pointerId) || !aimG) return;
+  const pt = local(e); aimPtrs.set(e.pointerId, pt);
+  if (aimG.two){                                          // dos dedos: acercar, alejar y desplazar
+    if (aimPtrs.size !== 2) return;
+    const o = aimG.two, n = aimTwo(), W = paneW(); if (!o.r) return;
+    const span = Math.min(W/.5, Math.max(W/60, (o.r.to - o.r.from)*o.d/n.d)), at = o.r.from + o.x/W*(o.r.to - o.r.from), from = at - n.x/W*span;
+    TS().setVisibleLogicalRange({from, to:from + span}); return;
+  }
+  const dx = pt.x - aimG.x, dy = pt.y - aimG.y;
+  if (!aimG.moved && Math.hypot(dx, dy) < 6) return;
+  aimG.moved = true;
+  const W = paneW(), x = aimG.ax + dx, y = aimG.ay + dy, cx = Math.max(0, Math.min(W, x));
+  if (x !== cx){                                          // la mira llega al borde: el gráfico se desplaza para seguir
+    const r = TS().getVisibleLogicalRange(), s = spacing(); aimG.ax -= x - cx;
+    if (r && s) TS().setVisibleLogicalRange({from:r.from + (x - cx)/s.sp, to:r.to + (x - cx)/s.sp});
+  }
+  aimTo(cx, y);
+}
+function aimTo(x, y){
+  if (Math.hypot(x - AIM.x, y - AIM.y) > 1) AIM.hint = '';
+  AIM.x = Math.max(0, Math.min(paneW(), x)); AIM.y = Math.max(0, Math.min(paneH(), y));
+  if (creating) updateCreating(AIM.x, AIM.y); else drawLayer.update();
+}
+function aimUp(e){
+  if (!aimPtrs.delete(e.pointerId)) return;
+  if (aimG && !aimG.two && !aimG.moved) aimTo(aimG.x, aimG.y);     // toque: la mira va a ese sitio
+  aimG = null; if (!aimPtrs.size) lockChart(false);
+}
+function aimPut(){
+  if (!AIM){ setTool('cursor'); return; }
+  if (!bars.length) return;
+  aimTo(AIM.x, AIM.y);
+  if (!creating){
+    beginDrawing(tool, AIM);
+    if (textEditing) setTimeout(() => { if (textEditing && textEditing.d) placeTextEditor(textEditing.d); }, 120);      // el gráfico recupera su altura al irse la barra
+    return;
+  }
+  const d = creating.d, k = creating.stage, q = scr(aimPt()), a = scr(d.pts[k - 1]);
+  const off = d.type === 'channel' && k === 2 ? Math.abs(p2y(priceOnLine(d.pts[0], d.pts[1], t2l(d.pts[2].t))) - q.y) : d.type === 'disjoint' && k === 2 ? Math.abs(p2y(d.pts[0].p) - q.y)
+    : d.type === 'long' || d.type === 'short' ? Math.abs(a.y - q.y) : Math.hypot(a.x - q.x, a.y - q.y);
+  if (off < 4){ AIM.hint = 'Muéveme antes al siguiente punto'; drawLayer.update(); return; }
+  if (k < creating.n - 1){ creating.stage++; updateCreating(AIM.x, AIM.y); } else finishCreating();
+}
+function aimBack(){
+  if (!AIM){ undo(); return; }
+  if (!creating) return;
+  const p = scr(creating.d.pts[creating.stage - 1]);
+  if (creating.stage > 1) creating.stage--; else creating = null;
+  aimTo(p.x, p.y);
+}
+function aimDraw(ctx, W, H){
+  const p = aimPt(), q = scr(p); if (q.x == null || q.y == null) return;
+  const c = css('--accent');
+  ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.globalAlpha = .75;
+  for (const [x1, y1, x2, y2] of [[0, q.y, q.x - 14, q.y], [q.x + 14, q.y, W, q.y], [q.x, 0, q.x, q.y - 14], [q.x, q.y + 14, q.x, H]]){ ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(q.x, q.y, 11, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(q.x, q.y, 2, 0, Math.PI*2); ctx.fillStyle = c; ctx.fill();
+  if (creating) for (const a of creating.d.pts.slice(0, creating.stage).map(scr)){ ctx.beginPath(); ctx.arc(a.x, a.y, 5, 0, Math.PI*2); ctx.fillStyle = c; ctx.fill(); }      // puntos ya puestos
+  if (AIM.hint) label(ctx, AIM.hint, Math.max(110, Math.min(W - 110, q.x)), q.y + (q.y > H - 50 ? -28 : 28), css('--ink'), 'rgba(22,26,32,.94)', 'center');
+  label(ctx, fmt(p.p), W - 2, Math.max(10, Math.min(H - 10, q.y + (q.y > 30 ? -13 : 13))), '#111', c, 'right');
+  ctx.restore();
+}
+$('aimGo').addEventListener('click', aimPut);
+$('aimBack').addEventListener('click', aimBack);
+$('aimMag').addEventListener('click', () => { setMagnet(!magnet, magnetStrong); if (AIM) aimTo(AIM.x, AIM.y); });
+$('aimX').addEventListener('click', () => { creating = null; setTool('cursor'); });
+TS().subscribeVisibleLogicalRangeChange(() => { if (AIM && creating) updateCreating(AIM.x, AIM.y); });
+// Mientras se apunta o se arrastra un dibujo, el gráfico no recibe el dedo (ni se mueve ni saca su propia cruz)
+chartEl.addEventListener('touchstart', e => {
+  if ((AIM && inPane(local(e.changedTouches[0]))) || (drag && e.touches.length === 1)){ e.stopPropagation(); if (e.cancelable) e.preventDefault(); }
+}, {capture:true, passive:false});
+/* Lupa: al arrastrar un punto con el dedo, enseña ampliado lo que el dedo tapa */
+let loupeReq = 0;
+function loupeOff(){ cancelAnimationFrame(loupeReq); loupeReq = 0; $('loupe').hidden = true; }
+function loupeAt(d, k, f){
+  const box = $('loupe'), h = handlesOf(d).find(o => o.k === k); if (!h) return;
+  box.hidden = false; box.style.left = f.x > paneW()/2 ? '8px' : paneW() - 128 + 'px';
+  cancelAnimationFrame(loupeReq);
+  loupeReq = requestAnimationFrame(() => {
+    const S = 120, Z = 2, k = window.devicePixelRatio || 1, g = box.getContext('2d'), hr = chartEl.getBoundingClientRect(), w = S/Z;
+    if (box.width !== S*k) box.width = box.height = S*k;
+    g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = css('--bg'); g.fillRect(0, 0, S, S);
+    for (const cv of chartEl.querySelectorAll('canvas')){
+      const r = cv.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      g.drawImage(cv, (r.left - hr.left - h.x + w/2)*Z, (r.top - hr.top - h.y + w/2)*Z, r.width*Z, r.height*Z);
+    }
+  });
+}
+
 chartEl.addEventListener('dblclick', e => {
   const pt = local(e); if (!inPane(pt)) return;
   if (tool !== 'cursor') return;
@@ -10877,7 +11078,7 @@ function bxDrawLines(){
 function bxPosTitle(p){ const {pnl, roe} = bxLivePnl(p); return `${bxSideTxt(bxSide(p))} ${bxQty(p.qty)} · ${sgnUSDT(pnl)} USDT (${(roe >= 0 ? '+' : '−') + numES(Math.abs(roe), 2)} %)`; }
 // Etiqueta sobre cada línea, a la derecha y con el estilo de Bitunix: [Corto 0,0061 | +0,23 (+2,31 %)], pequeñas para no tapar velas.
 // La librería no pinta el título de una línea si su precio en el eje lo dibujamos nosotros (axisLabelVisible:false),
-// así que se dibuja aquí. Si tu entrada queda fuera de la vista, su etiqueta se queda en el borde con una flecha.
+// así que se dibuja aquí. Lo que queda fuera de la vista no se dibuja.
 class BxLabelsPrim {
   constructor(){ this._req = null; this._v = [{zOrder:() => 'top', renderer:() => ({draw:t => this.draw(t)})}]; }
   attached(p){ this._req = p.requestUpdate; } detached(){ this._req = null; }
@@ -10896,13 +11097,13 @@ class BxLabelsPrim {
       const H = 15, G = H + 2, list = [];
       for (const l of bxLines){
         const o = l.line.options(), y0 = candles.priceToCoordinate(o.price); if (y0 == null) continue;
-        const pos = l.kind === 'pos', out = y0 < 0 ? -1 : y0 > M.height ? 1 : 0;
-        if (out && !pos) continue;
+        if (y0 < 0 || y0 > M.height) continue;
+        const pos = l.kind === 'pos';
         let tag, val, vc = o.color;
         if (pos){
           const {pnl, roe} = bxLivePnl(l.ref);
-          tag = `${out < 0 ? '↑ ' : out > 0 ? '↓ ' : ''}${bxSideTxt(bxSide(l.ref))} ${bxQty(l.ref.qty)}`;
-          val = `${sgnUSDT(pnl)} (${sgnUSDT(roe)} %)${out ? ' · entrada ' + fmt(o.price) : ''}`; vc = pnl >= 0 ? '#26a69a' : '#ef5350';
+          tag = `${bxSideTxt(bxSide(l.ref))} ${bxQty(l.ref.qty)}`;
+          val = `${sgnUSDT(pnl)} (${sgnUSDT(roe)} %)`; vc = pnl >= 0 ? '#26a69a' : '#ef5350';
         } else {
           const i = o.title.indexOf(' · ');                      // «TP · +3,28 USDT»; las demás llevan su precio
           tag = i < 0 ? o.title : o.title.slice(0, i); val = i < 0 ? fmt(o.price) : o.title.slice(i + 3).replace(' USDT', '');
@@ -18220,7 +18421,7 @@ Graficos.dj = {bxTick:djBx, get bx(){ return bx; }, open:djOpen, close:djClose, 
 // tampoco se ven las barras de Safari. Gestos: pellizcar sobre el gráfico hace zoom al GRÁFICO, no a la página.
 const FULL = {on:false};
 const fullBar = document.createElement('div'); fullBar.id = 'fullBar'; fullBar.hidden = true;
-fullBar.innerHTML = `<button id="fullFit" title="Ver las últimas velas a tamaño normal" aria-label="Ajustar gráfico">⟲</button><button id="fullExit" title="Salir de pantalla completa (Esc)" aria-label="Salir de pantalla completa">✕</button>`;
+fullBar.innerHTML = `<button id="fullFit" title="Ver las últimas velas a tamaño normal" aria-label="Ajustar gráfico">⟲</button><button id="fullExit" title="Salir de pantalla completa (Esc)" aria-label="Salir de pantalla completa">✕</button><button id="drawBtn" title="Herramientas de dibujo" aria-label="Herramientas de dibujo" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M4 16l1-4 8.5-8.5a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L8 15z M12.5 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>`;
 $('wrap').append(fullBar);
 function setFull(on){
   FULL.on = on; document.documentElement.classList.toggle('ux-full', on);
@@ -18246,7 +18447,7 @@ document.addEventListener('keydown', e => {
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), {passive:false});
 // doble toque en el gráfico: vuelve a ajustarlo (en el móvil es difícil recolocarlo con el dedo)
 let lastTap = 0, tapMoves = 0, tapStart = null;
-$('wrap').addEventListener('touchstart', e => { tapMoves = 0; tapStart = e.touches.length === 1 && tool === 'cursor' && !creating ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive:true, capture:true});
+$('wrap').addEventListener('touchstart', e => { tapMoves = 0; tapStart = e.touches.length === 1 && tool === 'cursor' && !creating && !drag && !(tapSel && tapSel.id) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive:true, capture:true});
 $('wrap').addEventListener('touchmove', e => { if (tapStart && e.touches.length === 1 && Math.hypot(e.touches[0].clientX - tapStart[0], e.touches[0].clientY - tapStart[1]) > 12) tapMoves++; }, {passive:true, capture:true});
 $('wrap').addEventListener('touchend', e => {
   if (e.touches.length || !tapStart || tapMoves) { lastTap = 0; return; }
@@ -18260,7 +18461,7 @@ mq.addEventListener ? mq.addEventListener('change', fitShow) : mq.addListener(fi
 try{ chart.timeScale().applyOptions({minBarSpacing:0.5, maxBarSpacing:60}); }catch(e){}
 try{ chart.applyOptions({handleScale:{pinch:true, mouseWheel:true, axisPressedMouseMove:true, axisDoubleClickReset:true}, handleScroll:{mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true}}); }catch(e){}
 fitShow();
-// Móvil: la barra de dibujo va escondida para ganar sitio; el lápiz de la cabecera la saca y la vuelve a esconder
+// Móvil: la barra de dibujo va escondida para ganar sitio; el lápiz de abajo a la derecha la saca y la vuelve a esconder
 /* Móvil: botón ☰ que saca la barra de paneles; al elegir un panel o tocar fuera, se vuelve a esconder */
 (function(){
   const btn = $('rbMenuBtn'), bar = $('rbar'), root = document.documentElement;
@@ -18274,6 +18475,7 @@ fitShow();
   const mo = new MutationObserver(upd); marks.forEach(m => mo.observe(m, {childList:true, characterData:true, subtree:true, attributes:true})); upd();
 })();
 $('drawBtn').addEventListener('click', () => { const on = !document.documentElement.classList.contains('ux-draw'); document.documentElement.classList.toggle('ux-draw', on); $('drawBtn').setAttribute('aria-pressed', on); });
+$('chart').addEventListener('pointerdown', () => { if (document.documentElement.classList.contains('ux-draw')) $('drawBtn').click(); }, true);
 Graficos.full = {set:setFull, fit:fitChart, get on(){ return FULL.on; }};
 
 // ---------- Ajustes > Puerta para Claude ----------
