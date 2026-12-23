@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.122.0">
+<meta name="graficos-version" content="1.122.1">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1000,17 +1000,15 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #dirBadge{left:auto;right:6px;bottom:auto;top:44px;transform:none;max-width:62%;font-size:10px;padding:4px 7px;text-align:left}
 }
 /* Dibujar con el dedo: barra de abajo con lo que toca hacer, lupa y barra de edición más grande */
-#aimBar{position:absolute;left:0;right:0;bottom:0;height:98px;z-index:6;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 10px;background:var(--panel);border-top:1px solid var(--line)}
+#aimBar{position:absolute;left:0;right:0;bottom:0;height:62px;z-index:6;display:flex;align-items:center;gap:10px;padding:0 10px;background:var(--panel);border-top:1px solid var(--line)}
 #aimBar[hidden],#aimBar.direct #aimMag,#loupe[hidden]{display:none}
-#aimBar .aimT{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#aimBar .aimT b{color:var(--ink);margin-right:8px}
+#aimBar .aimT{flex:1;min-width:0;font-size:13px;line-height:1.4;color:var(--dim)}#aimBar .aimT b,#aimBar .aimT span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#aimBar .aimT b{color:var(--ink);font-size:14px}
 #aimBar .aimB{display:flex;gap:8px}#aimBar button{height:46px;min-width:46px;padding:0;display:grid;place-items:center;font-size:17px;border-radius:10px;cursor:pointer;touch-action:manipulation}
 #aimBar button:disabled{opacity:.35}#aimBar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #aimMag[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
-#aimBar #aimGo{flex:1;background:var(--accent);border-color:var(--accent);color:#111;font-size:15px;font-weight:600}
-#chart,#aimBar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tl-bar #chart{bottom:98px}.tl-bar #legend,.tl-bar #legend *,.tl-bar .plegend,.tl-bar .plegend *{pointer-events:none!important}.tl-bar #vgBox,.tl-bar #fullBar,.tl-bar #dirBadge{display:none!important}
+#chart,#aimBar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tl-bar #chart{bottom:62px}.tl-bar #legend,.tl-bar #legend *,.tl-bar .plegend,.tl-bar .plegend *{pointer-events:none!important}.tl-bar #vgBox,.tl-bar #fullBar,.tl-bar #dirBadge{display:none!important}
 #loupe{position:absolute;top:8px;width:120px;height:120px;z-index:7;border:2px solid var(--accent);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none}
 @media(pointer:coarse){#dtb select,#dtb button{height:40px;min-width:40px}#dtb input[type=color]{width:40px;height:40px}}
-@media(pointer:coarse) and (max-height:480px){#aimBar{height:58px;flex-direction:row;align-items:center}#aimBar .aimT{flex:1}#aimBar .aimB{flex:1.3}.tl-bar #chart{bottom:58px}}
 @media(max-width:600px){#dtb{top:auto;bottom:34px;left:6px;right:52px;transform:none;flex-wrap:wrap;gap:5px;padding:5px}#dtb select{padding:0 2px}
 .ux-full.ux-draw #tools{display:flex!important}#fullBar #drawBtn{width:46px;height:46px;border-radius:23px;margin-left:-8px;color:var(--ink)}#fullBar #drawBtn svg{width:22px;height:22px}#fullBar #drawBtn[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}}
 /* Pantalla completa: solo el gráfico */
@@ -1159,7 +1157,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     <canvas id="loupe" hidden aria-hidden="true"></canvas>
     <div id="aimBar" hidden role="toolbar" aria-label="Dibujar con el dedo">
       <div class="aimT"><b id="aimName"></b><span id="aimTxt"></span></div>
-      <div class="aimB"><button id="aimX" title="Cancelar" aria-label="Cancelar">✕</button><button id="aimBack" aria-label="Atrás"><svg viewBox="0 0 28 28"><path d="M10 7l-5 5 5 5M5 12h12.5a5 5 0 0 1 0 10H12"/></svg></button><button id="aimMag" title="Imán: el punto se pega a la vela" aria-label="Imán"></button><button id="aimGo"></button></div>
+      <div class="aimB"><button id="aimX" title="Cancelar" aria-label="Cancelar">✕</button><button id="aimBack" aria-label="Atrás"><svg viewBox="0 0 28 28"><path d="M10 7l-5 5 5 5M5 12h12.5a5 5 0 0 1 0 10H12"/></svg></button><button id="aimMag" title="Imán: el punto se pega a la vela" aria-label="Imán"></button></div>
     </div>
     <div id="dtb" role="toolbar" aria-label="Editar dibujo">
       <input type="color" id="dtbColor" aria-label="Color">
@@ -1999,13 +1997,14 @@ El **pincel** y el **resaltador** siguen en la mano para hacer varios trazos; co
 **¿Para qué sirve?** Para dibujar con precisión en el iPhone. El dedo tapa justo el sitio al que apuntas, así que en vez de tocar el punto exacto mueves una **mira** que siempre ves.
 
 1. Toca el **lápiz** (abajo a la derecha), el icono del grupo y la herramienta. Los canales están en el icono de las líneas.
-2. Sale la mira. **Arrastra el dedo por cualquier parte del gráfico** y la mira se mueve con él, sin quedar debajo. Si tocas un sitio, la mira va allí.
-3. Pulsa **Poner punto**. Abajo pone siempre qué punto toca. Un canal paralelo son tres: principio de la línea, final de la línea y anchura.
+2. Sale la mira. **Arrastra el dedo por cualquier parte del gráfico** y la mira se mueve con él, sin quedar debajo.
+3. Cuando esté donde quieres, **toca la pantalla** en cualquier parte y el punto se pone donde está la mira. Abajo pone siempre qué punto toca. Un canal paralelo son tres: principio de la línea, final de la línea y anchura.
 4. La flecha ↶ vuelve al punto anterior y la ✕ cancela. El **imán** hace que el punto se pegue a la vela.
 
+- **Para afinar**, deja el dedo apoyado un momento y muévelo despacio. Si tocas sin haber movido la mira, la mira va a donde has tocado.
 - **Con dos dedos** acercas, alejas o desplazas el gráfico a mitad de un dibujo, sin perderlo. Si llevas la mira al borde, el gráfico también se desplaza.
 - **Para cambiar un dibujo:** tócalo para seleccionarlo y arrastra uno de sus puntos. Una **lupa** arriba enseña ampliado lo que tapa el dedo. Si arrastras un dibujo sin seleccionar, se mueve el gráfico y no el dibujo.
-- Pincel, resaltador, goma, analizar tramo y lupa van directos con el dedo. **Terminar** los suelta.
+- Pincel, resaltador, goma, analizar tramo y lupa van directos con el dedo. La ✕ los suelta.
 
 ### Analizar tramo
 
@@ -7787,7 +7786,8 @@ addEventListener('blur', unstickChart);
 document.addEventListener('visibilitychange', () => { if (document.hidden) unstickChart(); });
 /* --- Dibujar con el dedo ---------------------------------------------------
    El dedo tapa justo el sitio al que se apunta. Por eso, en pantallas táctiles, al elegir una herramienta sale una mira:
-   se mueve arrastrando el dedo por cualquier parte del gráfico (o tocando el sitio) y el punto se pone con un botón.
+   se mueve arrastrando el dedo por cualquier parte del gráfico, y un toque en cualquier sitio pone el punto donde está la mira.
+   Si la mira aún no se ha movido desde el último punto, el toque la lleva a ese sitio (y el siguiente ya pone el punto).
    Con dos dedos se acerca, se aleja y se desplaza el gráfico sin perder lo dibujado. */
 const DIRECT = {brush:'Dibuja con el dedo', marker:'Pinta con el dedo', eraser:'Toca los dibujos que quieras borrar', zoom:'Arrastra un recuadro sobre la zona', tramo:'Arrastra el dedo sobre las velas'};
 const STEPS = {channel:['principio de la primera línea', 'final de la primera línea', 'anchura: sube o baja la mira'], flat:['principio de la línea inclinada', 'final de la línea inclinada', 'precio de la línea plana'],
@@ -7798,28 +7798,29 @@ const STEPS = {channel:['principio de la primera línea', 'final de la primera l
 const aimStep = () => creating ? creating.stage : 0;
 const aimText = () => { const k = aimStep(); if (PTL[tool]) return PTL[tool][k] ? `punto ${PTL[tool][k]}` : `punto ${k + 1}`; return (STEPS[tool] || ['principio', 'final'])[k] || ''; };
 const aimPt = () => anchorAt(AIM.x, AIM.y, !isTemp(tool) && tool !== 'emoji' && magnet);
-const aimPtrs = new Map(); let aimG = null, aimKey = '';
+const aimPtrs = new Map(); let aimG = null, aimKey = '', aimTap = false, aimLast = 0;
 function touchTool(id){
   document.documentElement.classList.remove('ux-draw'); $('drawBtn') && $('drawBtn').setAttribute('aria-pressed', false);
   if (!window.TOUCH) return;
-  aimPtrs.clear(); aimG = null; aimKey = '';
-  AIM = id === 'cursor' || DIRECT[id] ? null : AIM || {x:paneW()*.5, y:paneH()*.5, hint:'Arrastra el dedo para moverme'};
+  aimPtrs.clear(); aimG = null; aimKey = ''; aimTap = false;
+  AIM = id === 'cursor' || DIRECT[id] ? null : AIM || {x:paneW()*.5, y:paneH()*.5};
+  if (AIM){ AIM.hint = 'Arrastra el dedo para moverme'; AIM.ready = false; }
   const bar = $('aimBar'); bar.hidden = id === 'cursor'; $('wrap').classList.toggle('tl-bar', id !== 'cursor');
   if (id === 'cursor') return;
   bar.classList.toggle('direct', !AIM);
   $('aimName').textContent = TOOLS.find(t => t.id === id).name.split(/[:(]/)[0].trim();
-  if (AIM) aimSync(); else { $('aimTxt').textContent = DIRECT[id]; $('aimBack').disabled = id === 'zoom' || id === 'tramo'; $('aimBack').title = 'Deshacer'; $('aimGo').textContent = 'Terminar'; }
+  if (AIM) aimSync(); else { $('aimTxt').textContent = DIRECT[id]; $('aimBack').disabled = id === 'zoom' || id === 'tramo'; $('aimBack').title = 'Deshacer'; }
 }
 function aimSync(){
   const n = TOOLS.find(t => t.id === tool).n, k = aimStep(), key = [tool, k, magnet, magnetStrong].join(); if (key === aimKey) return; aimKey = key;
+  $('aimName').textContent = TOOLS.find(t => t.id === tool).name.split(/[:(]/)[0].trim() + (n > 1 ? ` · ${k + 1} de ${n}` : '');
   $('aimTxt').textContent = aimText();
   $('aimBack').disabled = !k; $('aimBack').title = 'Volver al punto anterior';
   $('aimMag').setAttribute('aria-pressed', magnet); $('aimMag').innerHTML = svgI(magnetStrong ? 'magnet2' : 'magnet');
-  $('aimGo').textContent = n === 1 ? 'Poner aquí' : `Poner punto ${k + 1} de ${n}`;
 }
 function aimDown(e, pt){
   aimPtrs.set(e.pointerId, pt); lockChart(true);
-  if (aimPtrs.size === 1) aimG = {x:pt.x, y:pt.y, ax:AIM.x, ay:AIM.y, moved:false};
+  if (aimPtrs.size === 1) aimG = {x:pt.x, y:pt.y, ax:AIM.x, ay:AIM.y, moved:false, t:Date.now()};
   else if (aimPtrs.size === 2) aimG = {two:aimTwo()};
 }
 const aimTwo = () => { const [a, b] = [...aimPtrs.values()]; return {x:(a.x + b.x)/2, d:Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), r:TS().getVisibleLogicalRange()}; };
@@ -7833,7 +7834,7 @@ function aimMove(e){
     TS().setVisibleLogicalRange({from, to:from + span}); return;
   }
   const dx = pt.x - aimG.x, dy = pt.y - aimG.y;
-  if (!aimG.moved && Math.hypot(dx, dy) < 6) return;
+  if (!aimG.moved && Math.hypot(dx, dy) < (Date.now() - aimG.t > 250 ? 1 : 8)) return;      // con el dedo apoyado un momento se afina píxel a píxel
   aimG.moved = true;
   const W = paneW(), x = aimG.ax + dx, y = aimG.ay + dy, cx = Math.max(0, Math.min(W, x));
   if (x !== cx){                                          // la mira llega al borde: el gráfico se desplaza para seguir
@@ -7843,29 +7844,31 @@ function aimMove(e){
   aimTo(cx, y);
 }
 function aimTo(x, y){
-  if (Math.hypot(x - AIM.x, y - AIM.y) > 1) AIM.hint = '';
+  if (Math.hypot(x - AIM.x, y - AIM.y) > .5){ AIM.hint = creating ? '' : 'Toca la pantalla para poner el punto'; AIM.ready = true; }
   AIM.x = Math.max(0, Math.min(paneW(), x)); AIM.y = Math.max(0, Math.min(paneH(), y));
   if (creating) updateCreating(AIM.x, AIM.y); else drawLayer.update();
 }
 function aimUp(e){
   if (!aimPtrs.delete(e.pointerId)) return;
-  if (aimG && !aimG.two && !aimG.moved) aimTo(aimG.x, aimG.y);     // toque: la mira va a ese sitio
-  aimG = null; if (!aimPtrs.size) lockChart(false);
+  const g = aimG, now = Date.now(); aimG = null; if (!aimPtrs.size) lockChart(false);
+  if (!g || g.two || g.moved || now - g.t > 400 || now - aimLast < 300) return;      // ni arrastre, ni dedo apoyado, ni doble toque sin querer
+  if (!AIM.ready){ aimTo(g.x, g.y); return; }                 // la mira sigue en el punto anterior: va a donde se toca
+  if (e.pointerType === 'touch') aimTap = true; else aimPut();       // con el dedo se pone en «touchend»: es donde el iPhone deja abrir el teclado (textos)
 }
+chartEl.addEventListener('touchend', () => { if (aimTap){ aimTap = false; aimPut(); } }, true);
 function aimPut(){
-  if (!AIM){ setTool('cursor'); return; }
-  if (!bars.length) return;
-  aimTo(AIM.x, AIM.y);
+  if (!AIM || !bars.length) return;
+  aimLast = Date.now(); aimTo(AIM.x, AIM.y); AIM.hint = '';
   if (!creating){
-    beginDrawing(tool, AIM);
+    AIM.ready = false; beginDrawing(tool, AIM);
     if (textEditing) setTimeout(() => { if (textEditing && textEditing.d) placeTextEditor(textEditing.d); }, 120);      // el gráfico recupera su altura al irse la barra
     return;
   }
   const d = creating.d, k = creating.stage, q = scr(aimPt()), a = scr(d.pts[k - 1]);
   const off = d.type === 'channel' && k === 2 ? Math.abs(p2y(priceOnLine(d.pts[0], d.pts[1], t2l(d.pts[2].t))) - q.y) : d.type === 'disjoint' && k === 2 ? Math.abs(p2y(d.pts[0].p) - q.y)
     : d.type === 'long' || d.type === 'short' ? Math.abs(a.y - q.y) : Math.hypot(a.x - q.x, a.y - q.y);
-  if (off < 4){ AIM.hint = 'Muéveme antes al siguiente punto'; drawLayer.update(); return; }
-  if (k < creating.n - 1){ creating.stage++; updateCreating(AIM.x, AIM.y); } else finishCreating();
+  if (off < 4){ AIM.hint = 'Muéveme un poco más'; drawLayer.update(); return; }
+  if (k < creating.n - 1){ creating.stage++; AIM.ready = false; updateCreating(AIM.x, AIM.y); } else finishCreating();
 }
 function aimBack(){
   if (!AIM){ undo(); return; }
@@ -7887,7 +7890,6 @@ function aimDraw(ctx, W, H){
   label(ctx, fmt(p.p), W - 2, Math.max(10, Math.min(H - 10, q.y + (q.y > 30 ? -13 : 13))), '#111', c, 'right');
   ctx.restore();
 }
-$('aimGo').addEventListener('click', aimPut);
 $('aimBack').addEventListener('click', aimBack);
 $('aimMag').addEventListener('click', () => { setMagnet(!magnet, magnetStrong); if (AIM) aimTo(AIM.x, AIM.y); });
 $('aimX').addEventListener('click', () => { creating = null; setTool('cursor'); });
