@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.111.1">
+<meta name="graficos-version" content="1.112.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -52,7 +52,15 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 1
 .sym{display:flex;gap:6px;align-items:center}
 input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;height:32px;padding:0 10px}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-#symbol{width:112px;text-transform:uppercase;font-weight:600}
+/* Par y mercado: un solo botón que abre el buscador (el <select id="market"> sigue, oculto, como dato) */
+#symBtn{display:flex;align-items:center;gap:7px;flex:none;height:32px;padding:0 9px 0 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
+#symBtn:hover{border-color:var(--dim)}
+#symBtn:has(#symbol:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+#symBtn #symbol{width:88px;field-sizing:content;min-width:40px;max-width:150px;height:auto;padding:0;border:0;border-radius:0;outline:none;background:transparent;text-transform:uppercase;font-weight:600;text-overflow:ellipsis;cursor:pointer}
+#symBtn #symbol::-webkit-calendar-picker-indicator{display:none!important}
+@supports (field-sizing:content){#symBtn #symbol{width:auto}}
+#mktName{font-size:12.5px;color:var(--dim)}
+#symBtn svg{width:10px;height:6px;flex:none;fill:none;stroke:var(--dim);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .tfs{display:flex;gap:1px;flex-wrap:wrap}
 .tfs button{padding:0 6px;height:28px;font-size:12px;border-color:transparent;background:transparent;color:var(--dim);cursor:pointer}
 .tfs button:hover{color:var(--ink)}
@@ -83,16 +91,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .spacer{flex:1}
 /* Cabecera compacta cuando el gráfico está dentro de un diseño de varios */
 .emb header{padding:4px 8px;gap:4px 8px;flex-wrap:nowrap}
-.emb #symbol{width:96px;height:28px}
-.emb #market{max-width:120px;height:28px;padding:0 4px}
+.emb #symBtn{height:28px;gap:6px;padding:0 7px}
 .emb .tfs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .emb .tfs button{padding:0 5px;height:28px;font-size:12px}
 .emb #last{font-size:15px}
 .emb #chg{display:none}
 .tfsel{display:none;height:28px;padding:0 4px;font-size:12.5px;font-weight:600;color:var(--accent)}
-.emb #symbol,.emb #market,.emb .price,.emb .tfsel{flex:none}
+.emb .price,.emb .tfsel{flex:none}
 @media(max-width:900px){.emb .tfs,.emb .tfMoreBtn{display:none}.emb .tfsel{display:block}}
-@media(max-width:700px){.emb #market{max-width:92px}.emb #symbol{width:92px;font-size:13px;padding:0 6px}.emb #status{display:none}}
+@media(max-width:700px){.emb #mktName{font-size:11px}.emb #symbol{font-size:13px}.emb #status{display:none}}
 @media(max-width:560px){.emb #snapBtn,.emb #refreshBtn{display:none}}
 .emb #status span{display:none}
 .emb #status{min-width:0}
@@ -619,15 +626,17 @@ body:has(#wl.open) #toasts{right:250px}
 #symEsc{position:absolute;right:12px;top:50%;transform:translateY(-50%);height:28px;padding:0 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--dim);font-family:inherit;font-weight:600;font-size:12px;line-height:1;cursor:pointer}
 #symEsc:hover{color:var(--ink)}
 .symBar{display:flex;flex:none;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.symBar>div{display:flex;gap:4px}.symBar>div[hidden],#symCats[hidden]{display:none}
+.symBar>div{display:flex;gap:4px}.symBar>div[hidden],#symCats[hidden],#symMk[hidden]{display:none}
 .symBar button{height:36px;padding:0 13px;border-radius:9px;border:1px solid transparent;background:transparent;color:#b4bcc8;font-family:inherit;font-weight:600;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap}
 .symBar button:hover{color:#fff}
 .symBar button[aria-pressed=true],.th-claro .symBar button[aria-pressed=true]{background:var(--panel);border-color:var(--line);color:var(--ink)}
 .symBar button i{font-style:normal;color:var(--accent);margin-right:3px}
 #symBox{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.5);overflow:hidden}
-#symCats{display:flex;gap:4px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
-#symCats button{flex:none;height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:12.5px;cursor:pointer}
-#symCats button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
+#symCats,#symMk{display:flex;align-items:center;gap:4px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
+#symMk span{flex:none;margin-right:4px;color:var(--dim);font-size:12.5px}
+#symCats button,#symMk button{flex:none;height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:12.5px;cursor:pointer}
+#symMk button:hover,#symCats button:hover{color:var(--ink)}
+#symCats button[aria-pressed=true],#symMk button[aria-pressed=true]{color:var(--ink);border-color:var(--accent)}
 #symCap{padding:12px 20px 0;font-size:13px;color:var(--dim)}
 #symErr{padding:4px 20px 0;font-size:12px;color:var(--down)}#symErr:empty{display:none}
 .shead,.srow{display:grid;grid-template-columns:34px minmax(0,1fr) auto 78px 30px;align-items:center;column-gap:12px}
@@ -650,8 +659,7 @@ body:has(#wl.open) #toasts{right:250px}
 .sres .empty{padding:20px 12px;color:var(--dim);font-size:13px}
 .sft{padding:8px 20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim)}
 .sft summary{cursor:pointer}.sft p{margin:6px 0 2px;line-height:1.45}
-@media (max-width:600px){#symDlg .card{height:100%}.symBar button{padding:0 10px}.shead,.srow{column-gap:9px;grid-template-columns:34px minmax(0,1fr) auto 70px 34px}.srow .sfav{width:34px;height:40px}.sft .kbd{display:none}}
-#symbol{cursor:pointer}
+@media (max-width:600px){#symDlg .card{height:100%}#symMk span{display:none}#symMk button{height:32px;padding:0 10px}.symBar button{padding:0 10px}.shead,.srow{column-gap:9px;grid-template-columns:34px minmax(0,1fr) auto 70px 34px}.srow .sfav{width:34px;height:40px}.sft .kbd{display:none}}
 .lname{color:var(--dim);font-weight:400}
 .lname b{color:var(--ink);font-weight:600}
 #kbDlg{position:fixed;inset:0;z-index:61;display:none;align-items:flex-start;justify-content:center;padding:7vh 12px 12px;background:rgba(0,0,0,.55)}
@@ -837,7 +845,7 @@ kbd{display:inline-block;min-width:20px;padding:2px 6px;border:1px solid #3a414c
 #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:4;color:var(--dim);text-align:center;padding:20px}
 #msg.show{display:flex}
 #msg div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 20px;max-width:420px}
-@media(max-width:600px){#symbol{width:110px}#last{font-size:16px}.hide-s{display:none}}
+@media(max-width:600px){#last{font-size:16px}.hide-s{display:none}}
 /* Guía de uso */
 #guiaDlg{position:fixed;inset:0;z-index:79;display:none;align-items:center;justify-content:center;padding:3vh 12px;background:rgba(0,0,0,.55)}
 #guiaDlg.open{display:flex}
@@ -970,7 +978,6 @@ html.has-appbar #bm,html.has-appbar #guiaDlg{top:32px}
 input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
 header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 6px;gap:6px}header::-webkit-scrollbar{display:none}
 header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!important}
-#symbol{width:108px;font-size:14px;padding:0 6px}#market{max-width:118px}
 #tools{display:none}
 .ux-draw #tools{display:flex;position:absolute;left:0;top:0;bottom:0;z-index:8;box-shadow:2px 0 10px rgba(0,0,0,.35)}
 #rbar{width:40px;gap:2px;padding:4px 0;overflow-y:auto;scrollbar-width:none}#rbar::-webkit-scrollbar{display:none}#rbar button{width:34px;height:34px;flex:none}
@@ -1004,10 +1011,12 @@ header .snapw{display:flex;align-items:center;gap:4px}
 /* Móvil: lo importante primero en la barra de arriba (☰, par, temporalidad y precio); el resto se ve deslizando */
 @media(max-width:600px){
 header .sym{display:contents}
-#rbMenuBtn{order:-10}#symbol{order:-9;width:112px!important;flex:none;padding:0 5px!important}.chg24{display:none}
+#rbMenuBtn{order:-10}#symBtn{order:-9;display:grid;grid-template-columns:auto auto;gap:1px 6px;height:36px;padding:0 7px;align-content:center}
+#symBtn #symbol{grid-column:1;line-height:17px;max-width:128px}#mktName{grid-column:1;grid-row:2;font-size:10.5px;line-height:12px}#symBtn svg{grid-column:2;grid-row:1/3;align-self:center}
+.chg24{display:none}
 header .tfs,header .tfMoreBtn{display:none}header .tfsel{display:block;order:-8;flex:none;height:32px;padding:0 2px;color:var(--accent);font-weight:600}
 header .price{order:-7;margin-left:0;padding-left:6px;gap:5px}#last{font-size:15px}#chg{font-size:11px}
-header .snapw{order:-6}#market{order:-5;flex:none}#dayStats{order:-4;gap:12px;padding:0 4px}
+header .snapw{order:-6}#dayStats{order:-4;gap:12px;padding:0 4px}
 /* Paneles: hoja que sube desde abajo, a todo el ancho; el título con «Cerrar» se queda fijo arriba al desplazar */
 #nc,#ob,#lv,#al,#cfg,#bk,aside#wl,#bx,#cf,#vg,#ps{width:auto!important;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.45)}
 #nc h2,#ob h2,#lv h2,#al h2,#cfg h2,#bk h2,#wl h2,#bx h2,#cf h2,#vg h2,#ps h2{position:sticky;top:-12px;z-index:2;margin:-12px -12px 0;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
@@ -1037,7 +1046,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
 <header>
   <button id="rbMenuBtn" title="Paneles: indicadores, alertas, ajustes, manual…" aria-label="Paneles" aria-expanded="false" aria-controls="rbar"><svg viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="dot" id="rbMenuDot" hidden></span></button>
   <div class="sym">
-    <input id="symbol" list="symList" value="BTCUSDT" aria-label="Par" spellcheck="false" autocomplete="off">
+    <div id="symBtn"><input id="symbol" list="symList" value="BTCUSDT" role="button" aria-haspopup="dialog" aria-label="Par y mercado" spellcheck="false" autocomplete="off"><span id="mktName" aria-hidden="true"></span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></div>
     <datalist id="symList">
       <option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option>
       <option>XRPUSDT</option><option>DOGEUSDT</option><option>ADAUSDT</option><option>AVAXUSDT</option>
@@ -1046,7 +1055,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     <datalist id="symListY">
       <option value="SPX">S&P 500</option><option value="NDX">Nasdaq 100</option><option value="DJI">Dow Jones</option><option value="RUT">Russell 2000</option><option value="VIX">Volatilidad VIX</option><option value="DXY">Índice dólar</option><option value="US10Y">Bono EE. UU. 10 años</option><option value="GOLD">Oro</option><option value="SILVER">Plata</option><option value="OIL">Petróleo WTI</option><option value="BRENT">Petróleo Brent</option><option value="EURUSD">Euro / dólar</option><option value="GBPUSD">Libra / dólar</option><option value="USDJPY">Dólar / yen</option><option value="DAX">DAX</option><option value="IBEX">IBEX 35</option><option value="FTSE">FTSE 100</option><option value="NIKKEI">Nikkei 225</option><option value="AAPL">Apple</option><option value="MSFT">Microsoft</option><option value="NVDA">Nvidia</option><option value="TSLA">Tesla</option><option value="AMZN">Amazon</option><option value="META">Meta</option><option value="COIN">Coinbase</option><option value="MSTR">Strategy (MicroStrategy)</option>
     </datalist>
-    <select id="market" aria-label="Mercado">
+    <select id="market" aria-label="Mercado" hidden>
       <option value="bitunix">Bitunix Futuros</option>
       <option value="futures">Binance Futuros</option>
       <option value="spot">Binance Spot</option>
@@ -1641,11 +1650,12 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     <div class="sq"><input id="symQ" placeholder="Busca un par: BTC, ETH, SOL…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="symRes" aria-label="Buscar un par"><button id="symEsc" aria-label="Cerrar" title="Cerrar">Esc</button></div>
     <div class="symBar"><div id="symTabs" role="group" aria-label="Qué pares ver"></div><div id="symSorts" role="group" aria-label="Ordenar"></div></div>
     <div id="symBox">
+      <div id="symMk" role="group" aria-label="Mercado"></div>
       <div id="symCats" role="group" aria-label="Tipo de activo" hidden></div>
       <div id="symCap"></div><div id="symErr" role="status"></div>
       <div class="shead" aria-hidden="true"><span>Par</span><span>Precio</span><span id="symPer">24 h</span><span></span></div>
       <div class="sres" id="symRes" role="listbox" aria-label="Pares"></div>
-      <details class="sft"><summary>¿Para qué sirve?<span class="kbd"> · ↑ ↓ para moverte, Enter para abrir</span></summary><p>Para cambiar de par y ver de un vistazo cómo va el mercado: precio, cuánto ha subido o bajado en 24 h y cuánto dinero se ha movido. Pulsa la estrella para tener un par en Favoritos (son los mismos que ves en Seguimiento). Escribe para buscar entre todos.</p></details>
+      <details class="sft"><summary>¿Para qué sirve?<span class="kbd"> · ↑ ↓ para moverte, Enter para abrir</span></summary><p>Para cambiar de par y ver de un vistazo cómo va el mercado: precio, cuánto ha subido o bajado en 24 h y cuánto dinero se ha movido. En «Mercado» eliges de dónde salen los datos: al pulsarlo, el gráfico cambia a ese mercado con el mismo par. Pulsa la estrella para tener un par en Favoritos (son los mismos que ves en Seguimiento). Escribe para buscar entre todos.</p></details>
     </div>
   </div>
 </div>
@@ -1821,7 +1831,9 @@ Arriba eliges qué ves (par, mercado, temporalidad y tipo de gráfico); en el ce
 
 ### Par y mercado
 
-1. Pulsa el **nombre del par** (arriba a la izquierda): se abre el buscador.
+El par y el mercado están juntos en **un solo botón**, arriba a la izquierda (por ejemplo «BTCUSDT Bitunix Futuros»).
+
+1. Púlsalo: se abre el buscador.
 2. Se abre en **Favoritos**. Escribe el símbolo o el nombre («ETH», «oro», «SPX», «Apple») para buscar entre todos.
 3. Intro o clic para abrirlo. **Esc** cierra el buscador.
 
@@ -1837,7 +1849,9 @@ Arriba eliges qué ves (par, mercado, temporalidad y tipo de gráfico); en el ce
 
 Mientras está abierto cambian los números pero **las filas no se mueven**, para que no se te escape el par al ir a pulsarlo. Para reordenar, pulsa otra vez el orden que quieras. Los pares que no están en el mercado elegido salen con «No está en…».
 
-En el desplegable de **mercado** eliges: Binance Futuros, Binance Spot, Bitunix (tu exchange) o Yahoo (índices, acciones, divisas).
+**Cambiar de mercado.** En la fila **Mercado** del buscador eliges **Bitunix Futuros** (tu exchange), **Binance Futuros** o **Binance Spot**. El gráfico cambia al momento con el mismo par y la lista pasa a los precios de ese mercado; cierra con **Esc** o elige otro par. Para índices, acciones y divisas (Yahoo) pulsa **Bolsa y forex** y elige uno. Si estás viendo bolsa, la fila Mercado solo cambia la lista: el gráfico cambia cuando elijas un par.
+
+**¿Para qué sirve cambiar de mercado?** Para ver el mismo par con los datos de otro sitio: por ejemplo, comparar el precio y el volumen de Bitunix con los de Binance, que mueve más dinero.
 
 ### Datos del día (junto al precio)
 
@@ -8531,7 +8545,9 @@ async function load(retry = 0){
   setStatus('wait', 'Cargando…');
   document.title = cfg.symbol + ' · ' + cfg.tf;
   $('symbol').setAttribute('list', cfg.market === 'yahoo' ? 'symListY' : 'symList'); $('wlSym').setAttribute('list', cfg.market === 'yahoo' ? 'symListY' : 'symList');
-  $('symbol').title = cfg.market === 'yahoo' ? (yahooName(cfg.symbol) ? yahooName(cfg.symbol) + ' · ' : '') + yahooSym(cfg.symbol) : '';
+  const mkT = ($('market').selectedOptions[0] || {}).text || '';
+  $('mktName').textContent = mkT; $('symbol').setAttribute('aria-label', `Par y mercado: ${cfg.symbol}, ${mkT}`);
+  $('symBtn').title = (cfg.market === 'yahoo' ? (yahooName(cfg.symbol) ? yahooName(cfg.symbol) + ' · ' : '') + yahooSym(cfg.symbol) + '\n' : '') + 'Cambiar de par o de mercado';
   loadLevels(); drawLevels(); if ($('lv').classList.contains('open')) renderLevelList();
   loadDrawings();
   overlay.set([]);
@@ -8714,7 +8730,7 @@ function dsPaint(){
 // Que la barra de arriba no se parta en dos filas por estos datos: se aprieta solo lo necesario
 function dsFit(){
   const hd = document.querySelector('header'), R = document.documentElement.classList, L = ['ds1', 'ds2', 'ds3'];
-  const k = [innerWidth, $('dayStats').textContent.length, $('last').textContent.length, $('chg').textContent.length, $('status').textContent.length, $('tfs').textContent, $('tfs').querySelectorAll('.tfHide').length].join('|');
+  const k = [innerWidth, $('symbol').value, $('mktName').textContent, $('dayStats').textContent.length, $('last').textContent.length, $('chg').textContent.length, $('status').textContent.length, $('tfs').textContent, $('tfs').querySelectorAll('.tfHide').length].join('|');
   if (k === DS.fit) return; DS.fit = k;
   R.remove(...L); if ($('dayStats').hidden || innerWidth <= 600) return;
   const kids = [...hd.children], two = () => { const v = kids.filter(e => e.offsetHeight), m = e => e.offsetTop + e.offsetHeight/2; return v.some(e => Math.abs(m(e) - m(v[0])) > 14); };
@@ -10472,7 +10488,7 @@ function symSearch(q){
   return L.sort((a, b) => a.z - b.z || b.v - a.v).slice(0, 60).map(x => x.it);
 }
 function symHead(){
-  const q = $('symQ').value.trim(), mk = MARKET_LABEL[symMk()], by = {vol:'por volumen de 24 h', up:'primero los que más suben en 24 h', down:'primero los que más bajan en 24 h'}[symSortK()];
+  const q = $('symQ').value.trim(), mk = MARKET_LABEL[symMk()], by = {vol:'por volumen de 24\u00a0h', up:'primero los que más suben en 24\u00a0h', down:'primero los que más bajan en 24\u00a0h'}[symSortK()];
   const bol = symTab === 'yah' && !q;
   $('symCap').textContent = q ? `Resultados en ${mk}${APP ? ' y en bolsa y forex' : ''}`
     : bol ? `${SYM_TABS.find(t => t[0] === symCat)[1]}: ${{vol:'los más habituales', up:'primero los que más suben hoy', down:'primero los que más bajan hoy'}[symSortK()]}`
@@ -10483,6 +10499,9 @@ function symHead(){
     .map(([k, n]) => `<button data-k="${k}" aria-pressed="${!q && k === symTab}">${n}</button>`).join('');
   $('symSorts').innerHTML = SYM_SORTS.map(([k, n]) => `<button data-o="${k}" aria-pressed="${k === symSortK()}">${bol && k === 'vol' ? 'Habituales' : n}</button>`).join('');
   $('symSorts').hidden = !!q;
+  $('symMk').hidden = bol;
+  $('symMk').innerHTML = '<span>Mercado</span>' + [...$('market').options].filter(o => o.value !== 'yahoo')
+    .map(o => `<button data-m="${o.value}" aria-pressed="${o.value === symMk()}">${esc(o.text)}</button>`).join('');
   $('symCats').hidden = !bol;
   $('symCats').innerHTML = SYM_TABS.filter(t => t[0] !== 'all' && t[0] !== 'cry').map(([k, n]) => `<button data-c="${k}" aria-pressed="${k === symCat}">${n}</button>`).join('');
 }
@@ -10515,7 +10534,7 @@ function symRender(keep, noLoad){
       i++;
     }
   }
-  if (!symItems.length) h = `<div class="empty">${q ? `«${esc($('symQ').value.trim())}» no está en ${esc(MARKET_LABEL[symMk()])}${APP ? ' ni en bolsa y forex' : ''}. Prueba con otro nombre o cambia de mercado arriba.`
+  if (!symItems.length) h = `<div class="empty">${q ? `«${esc($('symQ').value.trim())}» no está en ${esc(MARKET_LABEL[symMk()])}${APP ? ' ni en bolsa y forex' : ''}. Prueba con otro nombre o con otro mercado de los de arriba.`
     : 'Aún no tienes favoritos. Entra en <b>Cripto</b> y pulsa la estrella ☆ de los pares que más mires.'}</div>`;
   box.innerHTML = h;
   symPaint(); symMark(!keep); if (keep) box.scrollTop = top;
@@ -10583,6 +10602,14 @@ function openSym(open, initial){
   symPoll(true); if (initial) symRemote();
 }
 $('symTabs').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; symTab = b.dataset.k; $('symQ').value = ''; symRem = []; symReq++; $('symRes').scrollTop = 0; symRender(); deskFocus($('symQ')); });
+// Mercado: con cripto en el gráfico, lo cambia al momento con el mismo par; con bolsa, solo cambia la lista hasta que elijas un par
+$('symMk').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  const mk = b.dataset.m; deskFocus($('symQ')); if (mk === symMk()) return;
+  if (cfg.market === 'yahoo'){ cfg.lastCryptoMarket = mk; store.save(cfg); }
+  else { $('market').value = mk; $('market').dispatchEvent(new Event('change')); }
+  $('symRes').scrollTop = 0; symRender(); symPoll(true);
+});
 $('symCats').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; symCat = b.dataset.c; $('symRes').scrollTop = 0; symRender(); deskFocus($('symQ')); });
 $('symSorts').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; cfg.symSort = b.dataset.o; store.save(cfg); symRender(true); $('symRes').scrollTop = 0; symSel = 0; symMark(); deskFocus($('symQ')); });
 $('symRes').addEventListener('click', e => { const r = e.target.closest('.srow'); if (!r) return; if (e.target.closest('.sfav')){ symFav(r); deskFocus($('symQ')); } else symPick(symItems[+r.dataset.i]); });
@@ -10596,7 +10623,7 @@ $('symEsc').addEventListener('click', () => openSym(false));
 $('symDlg').addEventListener('click', e => { if (e.target === $('symDlg') || e.target.classList.contains('card') && e.target.parentNode === $('symDlg')) openSym(false); });
 // el campo del par abre el buscador; también escribir una letra sobre el gráfico (como en TradingView)
 $('symbol').readOnly = true;
-$('symbol').addEventListener('mousedown', e => { e.preventDefault(); openSym(true); });
+$('symBtn').addEventListener('mousedown', e => { e.preventDefault(); openSym(true); });
 $('symbol').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openSym(true); } });
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.altKey || e.metaKey || isTyping(e) || document.querySelector('[role=dialog].open') || $('symDlg').classList.contains('open')) return;
@@ -13790,7 +13817,7 @@ function cmdItems(){
   add('Ayuda', 'Guía de bienvenida', () => tourStart(), {hint:'Recorrido de un minuto por la app'});
   for (const w of wsAll()) add('Espacio de trabajo', w.name, () => wsApply(w.id, cfg.wsTf !== false), {on:cfg.ws === w.id, hint:obShort(w.desc, 90)});
   for (const [t, n] of [['oscuro', 'Tema oscuro'], ['claro', 'Tema claro'], ['medianoche', 'Tema medianoche']]) add('Tema', n, () => themeSet(t), {on:(cfg.theme || 'oscuro') === t});
-  add('Gráfico', 'Buscar par', () => $('symbol').click(), {hint:'Cambiar de moneda'});
+  add('Gráfico', 'Buscar par', () => openSym(true), {hint:'Cambiar de moneda o de mercado (Bitunix, Binance)'});
   for (const [ct, nm] of [['velas', 'Velas'], ['huecas', 'Velas huecas'], ['ha', 'Heikin Ashi'], ['barras', 'Barras'], ['linea', 'Línea'], ['area', 'Área'], ['fp', 'Footprint']])
     add('Tipo de gráfico', nm, () => setChartType(ct), {on:cfg.ctype === ct});
   // Temporalidades
@@ -13978,7 +14005,7 @@ document.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click
 
 /* ---------- 3. Guía de bienvenida ---------- */
 const TOUR = [
-  {sel:'#symbol', t:'Par y mercado', d:'Aquí eliges la moneda (BTCUSDT, ETHUSDT…) y al lado el exchange: Binance futuros o spot, Bitunix, o Yahoo para índices y acciones.'},
+  {sel:'#symBtn', t:'Par y mercado', d:'Pulsa aquí para abrir el buscador. Dentro eliges la moneda (BTCUSDT, ETHUSDT…) y el mercado: Bitunix, Binance futuros o Binance spot. Los índices y las acciones están en «Bolsa y forex».'},
   {sel:'#tfs', t:'Temporalidad', d:'Cuánto tiempo vale cada vela, de 1 minuto a 1 semana. Con las flechas <kbd>↑</kbd> <kbd>↓</kbd> subes o bajas de temporalidad.'},
   {sel:'#tools', t:'Herramientas de dibujo', d:'Líneas y canales, Fibonacci, patrones, posiciones, pincel y formas, textos y emojis. Pasa el ratón por un icono y pulsa su flechita para ver más. Doble clic en un dibujo para poner su precio exacto; la campana de su barra le pone una alerta. <kbd>Esc</kbd> vuelve al cursor.'},
   {sel:'#cmdBtn', t:'Buscar cualquier cosa', d:'Pulsa <kbd>Ctrl K</kbd> (o esta lupa) y escribe lo que quieras: «RSI», «alertas», «ETH», «tema claro»… Es la forma más rápida de encontrarlo todo.'},
