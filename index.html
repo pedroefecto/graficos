@@ -4531,7 +4531,7 @@ let bxStamps = [];
 async function bxTurn(urgent){
   for (;;){
     const n = performance.now(); bxStamps = bxStamps.filter(t => n - t < 1000);
-    if (urgent || bxStamps.length < 8){ bxStamps.push(n); return; }
+    if (urgent || bxStamps.length < 5){ bxStamps.push(n); return; }      // se deja sitio para las velas del gráfico, que van de 5 en 5
     await pause(1010 - (n - bxStamps[0]));
   }
 }
