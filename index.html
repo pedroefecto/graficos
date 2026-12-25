@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.123.0">
+<meta name="graficos-version" content="1.124.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -82,11 +82,20 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 #last{font-size:18px;font-weight:700}
 .up{color:var(--up)}.down{color:var(--down)}
 #dayStats{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums;white-space:nowrap}#dayStats[hidden],.emb #dayStats{display:none}
-#dayStats>span{display:flex;flex-direction:column;line-height:1.25;cursor:help}#dayStats small{font-size:10.5px;color:var(--dim)}#dayStats b{font-size:12.5px;font-weight:600}#dayStats .s{display:none}
+#dayStats>span,#dayStats>button{display:flex;flex-direction:column;line-height:1.25;cursor:help}#dayStats>button{height:auto;padding:0;border:0;background:none;text-align:left;cursor:pointer}#dayStats>button small::after{content:' ▾'}#dayStats>button:hover small,#dayStats>button[aria-expanded=true] small{color:var(--ink)}#dayStats small{font-size:10.5px;color:var(--dim)}#dayStats b{font-size:12.5px;font-weight:600}#dayStats .s{display:none}
 /* si no cabe en una sola fila, se aprieta por pasos (dsFit): dos líneas con el nombre corto, el estado solo con su punto y sin los detalles */
+/* Últimas 10 tasas de financiación (se abre al pulsar «Financiación») */
+#frPop{position:fixed;z-index:60;width:330px;max-width:calc(100vw - 16px);max-height:calc(100vh - 70px);overflow:auto;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:12.5px;font-variant-numeric:tabular-nums}
+#frPop[hidden]{display:none}#frPop p{margin:8px 0 0;line-height:1.4}#frPop .mut{color:var(--dim);font-size:11.5px}
+#frPop .frH{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px}#frPop .frH small{font-weight:400;font-size:11.5px;color:var(--dim)}#frPop .frH button{margin-left:auto;width:28px;height:28px;padding:0;border:0;background:none;color:var(--dim);font-size:18px;cursor:pointer}#frPop .frH button:hover{color:var(--ink)}
+#frPop .frT b{display:block;font-size:14px}
+#frPop .frC{position:relative;height:64px;margin-top:10px}#frPop .frC i{position:absolute;border-radius:2px;background:var(--up)}#frPop .frC i.n{background:var(--down)}#frPop .frC u{position:absolute;left:0;right:0;height:1px;background:var(--dim);opacity:.6}
+#frPop .frX{display:flex;justify-content:space-between;color:var(--dim);font-size:11px;margin-top:3px}
+#frPop table{width:100%;margin-top:8px;border-collapse:collapse}#frPop td{padding:3px 0;border-top:1px solid var(--line)}#frPop td:nth-child(2){text-align:right;font-weight:600}#frPop td:last-child{text-align:right;color:var(--dim);font-size:11.5px}
+#frPop .frGo{height:30px;margin-top:8px;cursor:pointer}
 @media(min-width:601px){
 .ds1 #dayStats{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:0 12px}.ds1 #dayStats[hidden]{display:none}
-.ds1 #dayStats>span{flex-direction:row;align-items:baseline;gap:5px}.ds1 #dayStats .l{display:none}.ds1 #dayStats .s{display:inline}.ds1 #dayStats b{font-size:11.5px}
+.ds1 #dayStats>span,.ds1 #dayStats>button{flex-direction:row;align-items:baseline;gap:5px}.ds1 #dayStats .l{display:none}.ds1 #dayStats .s{display:inline}.ds1 #dayStats b{font-size:11.5px}
 .ds2 #status span{display:none}.ds3 #dayStats .x{display:none}}
 .spacer{flex:1}
 /* Cabecera compacta cuando el gráfico está dentro de un diseño de varios */
@@ -1907,6 +1916,16 @@ Mientras está abierto cambian los números pero **las filas no se mueven**, par
 | Máx. 24 h y Mín. 24 h | El precio más alto y más bajo de las últimas 24 horas |
 | Volumen 24 h | Dinero negociado en esas 24 horas en el mercado que tengas elegido. «M» son millones y «mil M», miles de millones |
 | Financiación | La tasa de financiación (funding) y el tiempo que falta para el próximo cobro. **Positiva** (verde): los largos pagan a los cortos. **Negativa** (roja): los cortos pagan a los largos |
+
+**Últimas 10 tasas de financiación.** Pulsa **Financiación** (o «Financ.») y se abre un cuadro con los 10 últimos cobros. ¿Para qué sirve? Para ver hacia qué lado se está cargando la gente y cuánto cuesta mantener la posición:
+
+- Arriba pone la tendencia: **↗ Subiendo**, **↘ Bajando** o **→ Estable**, y quién paga. Compara la media de los 5 últimos cobros con la de los 5 anteriores; si el cambio es pequeño, dice «Estable».
+- Las barras van de la más antigua (izquierda) a la más nueva (derecha): verdes y hacia arriba si pagan los largos, rojas y hacia abajo si pagan los cortos.
+- Debajo está la lista con su fecha, la del próximo cobro (que aún puede cambiar) y lo que habría pagado o cobrado una posición de 1.000 USDT.
+- Muy positiva y subiendo: hay muchos largos y mantenerlos sale caro. Negativa y bajando: lo mismo con los cortos. **Por sí sola no dice hacia dónde irá el precio.**
+- Se cierra con **Esc**, con la × o pulsando fuera. En el iPhone con Bitunix, si no se puede leer su historial, salen las de Binance Futuros y lo avisa.
+
+**Sobre los datos del día:**
 
 - Son las **últimas 24 horas**, como en Bitunix y Binance, no desde medianoche.
 - El **%** que va junto al precio es el cambio en esas mismas 24 horas. Sale igual en todas las temporalidades.
@@ -9460,7 +9479,7 @@ function dsPaint(){
   // en la repetición no se enseñan (serían datos del futuro); con más de 2 min sin respuesta tampoco (serían viejos)
   if (cfg.dayStats !== false && !EMB && !RP && barsKey && d && last && Date.now() - d.at < 120000){
     const per = yh ? 'hoy' : '24 h', when = yh ? 'en la sesión de hoy' : 'en las últimas 24 horas', q = yh ? '' : dsQuote(cfg.symbol);
-    const it = (name, short, val, tip, cls) => { h += `<span title="${esc(tip)}"><small><span class="l">${name}</span><span class="s">${short}</span></small><b${cls ? ` class="${cls}"` : ''}>${val}</b></span>`; };
+    const it = (name, short, val, tip, cls, btn) => { h += `<${btn ? `button type="button" id="dsFund" aria-haspopup="dialog" aria-expanded="${FR.open}"` : 'span'} title="${esc(tip)}"><small><span class="l">${name}</span><span class="s">${short}</span></small><b${cls ? ` class="${cls}"` : ''}>${val}</b></${btn ? 'button' : 'span'}>`; };
     if (d.hi) it('Máx. ' + per, `Máx.<span class="x"> ${per}</span>`, fmt(yh ? d.hi : Math.max(d.hi, last.close)), `Precio más alto ${when}.`);
     if (d.lo) it('Mín. ' + per, `Mín.<span class="x"> ${per}</span>`, fmt(yh ? d.lo : Math.min(d.lo, last.close)), `Precio más bajo ${when}.`);
     if (d.vol) it('Volumen ' + per, `Vol.<span class="x"> ${per}</span>`, dsMoney(d.vol) + (q ? `<span class="l"> ${q}</span>` : ''), yh ? 'Títulos o contratos negociados en la sesión de hoy.' : `Dinero negociado ${when} en ${MARKET_LABEL[cfg.market]}. «M» = millones; «mil M» = miles de millones.`);
@@ -9468,11 +9487,11 @@ function dsPaint(){
       const f = d.fund, z = Math.abs(f.pct) < 0.00005, left = f.next ? Math.floor((f.next - serverNow())/60000) : -1;
       const cd = left >= 0 ? ` · ${left >= 60 ? Math.floor(left/60) + ' h ' : ''}${left % 60} min` : '';
       it((f.paid ? 'Último cobro financ.' : 'Financiación') + cd, `Financ.<span class="x">${cd}</span>`, (z ? '' : f.pct > 0 ? '+' : '−') + numES(Math.abs(f.pct), 4) + ' %',
-        (f.paid ? 'La del último cobro. ' : '') + `Tasa de financiación (funding): lo que se pagan entre sí largos y cortos${f.hours ? ` cada ${f.hours} h` : ''}. ` + (z ? 'Ahora nadie paga.' : f.pct > 0 ? 'Positiva: los largos pagan a los cortos.' : 'Negativa: los cortos pagan a los largos.') + (cd ? ` Próximo cobro en ${cd.slice(3)}.` : ''),
-        z ? '' : f.pct > 0 ? 'up' : 'down');
+        (f.paid ? 'La del último cobro. ' : '') + `Tasa de financiación (funding): lo que se pagan entre sí largos y cortos${f.hours ? ` cada ${f.hours} h` : ''}. ` + (z ? 'Ahora nadie paga.' : f.pct > 0 ? 'Positiva: los largos pagan a los cortos.' : 'Negativa: los cortos pagan a los largos.') + (cd ? ` Próximo cobro en ${cd.slice(3)}.` : '') + ' Pulsa para ver las últimas 10 y su tendencia.',
+        z ? '' : f.pct > 0 ? 'up' : 'down', true);
     }
   }
-  if (h !== DS.html){ DS.html = h; el.innerHTML = h; el.hidden = !h; }
+  if (h !== DS.html){ const foc = document.activeElement && document.activeElement.id === 'dsFund'; DS.html = h; el.innerHTML = h; el.hidden = !h; if (foc && $('dsFund')) $('dsFund').focus({preventScroll:true}); }
   dsFit();
 }
 // Que la barra de arriba no se parta en dos filas por estos datos: se aprieta solo lo necesario
@@ -9484,8 +9503,91 @@ function dsFit(){
   const kids = [...hd.children], two = () => { const v = kids.filter(e => e.offsetHeight), m = e => e.offsetTop + e.offsetHeight/2; return v.some(e => Math.abs(m(e) - m(v[0])) > 14); };
   for (const c of L){ if (!two()) break; R.add(c); }
 }
-function dsSet(on){ cfg.dayStats = on; store.save(cfg); $('dayStatsOn').checked = on; DS.t = 0; dsLoad(); dsPaint(); }
-setInterval(() => { dsLoad(); dsPaint(); }, 1000);
+/* Últimas 10 tasas de financiación: se abren al pulsar «Financiación» y dicen si va subiendo o bajando.
+   Todo en %: el historial de Bitunix ya viene así (0.01 = 0,01 %); el de Binance viene en tanto por uno. */
+const FR = {open:false, key:'', list:null, src:'', err:false, t:0, html:''};
+const frZero = v => Math.abs(v) < 0.00005, frPct = v => (frZero(v) ? '' : v > 0 ? '+' : '−') + numES(Math.abs(v), 4) + ' %';
+async function frBinance(sym){
+  const d = await dsJson('https://fapi.binance.com/fapi/v1/fundingRate?limit=10&symbol=' + encodeURIComponent(sym));
+  return (Array.isArray(d) ? d : []).map(x => ({t:+x.fundingTime, v:x.fundingRate*100}));
+}
+async function frFetch(market, sym){            // → {src, list} con lo más nuevo primero
+  let list, src = market;
+  if (market === 'bitunix'){
+    try{ list = ((await bitunixGet('/api/v1/futures/market/get_funding_rate_history', {symbol:sym, limit:10})) || []).map(x => ({t:+x.fundingTime, v:+x.fundingRate})); }
+    catch(e){ if (APP) throw e; list = await frBinance(sym); src = 'futures'; }      // web: si el intermediario no deja leerlo, las de Binance (y se avisa)
+  } else list = await frBinance(sym);
+  return {src, list:list.filter(x => x.t > 0 && isFinite(x.v)).sort((a, b) => b.t - a.t).slice(0, 10)};
+}
+// Tendencia: media de la mitad más nueva contra la de la mitad más vieja. Cambios pequeños (menos del 20 % de lo normal) no cuentan
+function frTrend(list){
+  const h = Math.floor(list.length/2), avg = a => a.reduce((s, x) => s + x.v, 0)/a.length; if (h < 2) return null;
+  const now = avg(list.slice(0, h)), old = avg(list.slice(-h)), d = now - old, thr = Math.max(0.0005, 0.2*avg(list.map(x => ({v:Math.abs(x.v)}))));
+  const who = now > 0 ? 'los largos' : 'los cortos';
+  let t, x;
+  if (Math.abs(d) < thr){ t = '→ Estable'; x = Math.abs(now) < 0.0005 ? 'Está casi a cero: nadie paga apenas.' : `No sube ni baja con claridad. De media pagan ${who}.`; }
+  else {
+    t = d > 0 ? '↗ Subiendo' : '↘ Bajando';
+    if (now > 0 !== old > 0) x = now > 0 ? 'Ha pasado de negativa a positiva: antes pagaban los cortos y ahora los largos.' : 'Ha pasado de positiva a negativa: antes pagaban los largos y ahora los cortos.';
+    else x = Math.abs(now) > Math.abs(old) ? `${who[0].toUpperCase() + who.slice(1)} pagan cada vez más.` : `Va hacia cero: ${who} pagan cada vez menos.`;
+  }
+  return {t, x, now, old, h};
+}
+const frPop = document.createElement('div');
+frPop.id = 'frPop'; frPop.setAttribute('role', 'dialog'); frPop.setAttribute('aria-label', 'Últimas tasas de financiación'); frPop.hidden = true; document.body.append(frPop);
+function frRender(){
+  const L = FR.list, sym = FR.key.split(':')[1], f = DS.key === FR.key && DS.d && DS.d.fund;
+  const cls = v => frZero(v) ? '' : v > 0 ? 'up' : 'down', pays = v => frZero(v) ? 'nadie paga' : v > 0 ? 'pagan los largos' : 'pagan los cortos';
+  let h = `<div class="frH"><span>Financiación <small>${esc(sym)}${FR.src ? ' · ' + MARKET_LABEL[FR.src] : ''}</small></span><button type="button" data-fr="x" aria-label="Cerrar">×</button></div>`;
+  if (!L) h += FR.err ? '<p>No se ha podido leer el historial de este par.</p><button type="button" class="frGo" data-fr="go">Reintentar</button>' : '<p class="mut">Cargando las últimas tasas…</p>';
+  else if (!L.length) h += '<p>Este par todavía no tiene cobros de financiación.</p>';
+  else {
+    const T = frTrend(L), n = L.length, day = t => new Date(t).toLocaleString('es-ES', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+    if (FR.src !== FR.key.split(':')[0]) h += '<p class="mut">Desde la web no se puede leer el historial de Bitunix: estas son las de <b>Binance Futuros</b>, que pueden ser distintas.</p>';
+    h += T ? `<p class="frT"><b>${T.t}</b>${T.x}</p><p class="mut">Media de los ${T.h} últimos cobros: ${frPct(T.now)}. De los ${T.h} ${n % 2 ? 'primeros' : 'anteriores'}: ${frPct(T.old)}.</p>` : '<p class="mut">Hay muy pocos cobros para ver una tendencia.</p>';
+    const up = Math.max(0, ...L.map(x => x.v)), dn = Math.max(0, ...L.map(x => -x.v)), all = up + dn || 1, z = up/all*100;
+    h += '<div class="frC" aria-hidden="true">' + [...L].reverse().map((x, i) => { const p = Math.max(1.5, Math.abs(x.v)/all*100); return `<i${x.v < 0 ? ' class="n"' : ''} title="${day(x.t)}: ${frPct(x.v)}" style="left:${i*100/n + 1}%;width:${100/n - 2}%;height:${p}%;top:${x.v < 0 ? z : z - p}%"></i>`; }).join('') + `<u style="top:${z}%"></u></div><div class="frX"><span>Más antigua</span><span>Más nueva</span></div>`;
+    h += '<table>';
+    if (f && !f.paid && f.next > serverNow()) h += `<tr><td>Próximo cobro</td><td class="${cls(f.pct)}">${frPct(f.pct)}</td><td>aún puede cambiar</td></tr>`;
+    h += L.map(x => `<tr><td>${day(x.t)}</td><td class="${cls(x.v)}">${frPct(x.v)}</td><td>${pays(x.v)}</td></tr>`).join('') + '</table>';
+    const sum = L.reduce((s, x) => s + x.v, 0), usd = numES(Math.abs(sum)*10, 2);
+    if (Math.abs(sum)*10 >= 0.005) h += `<p>Sumando ${n === 1 ? 'este cobro' : `estos ${n} cobros`}, una posición de 1.000 USDT <b>en largo</b> habría ${sum > 0 ? 'pagado' : 'cobrado'} unos ${usd} USDT (y en corto, ${sum > 0 ? 'cobrado' : 'pagado'} lo mismo).</p>`;
+    h += '<p class="mut"><b>¿Para qué sirve?</b> Para ver hacia qué lado se carga la gente. Muy positiva y subiendo: hay muchos largos y mantenerlos sale caro. Negativa y bajando: lo mismo con los cortos. No dice por sí sola hacia dónde irá el precio.</p>';
+  }
+  if (h !== FR.html){ const y = frPop.scrollTop; FR.html = h; frPop.innerHTML = h; frPop.scrollTop = y; }
+}
+function frPlace(){
+  const b = $('dsFund'); if (!b || frPop.hidden) return;
+  const r = b.getBoundingClientRect(), top = Math.max(8, Math.min(r.bottom + 6, innerHeight - 200));
+  frPop.style.left = Math.max(8, Math.min(r.left - 12, innerWidth - frPop.offsetWidth - 8)) + 'px';
+  frPop.style.top = top + 'px'; frPop.style.maxHeight = innerHeight - top - 8 + 'px';
+}
+async function frLoad(){
+  const key = FR.key; FR.t = Date.now(); FR.err = false;
+  try{ const d = await frFetch(...key.split(':')); if (FR.key !== key) return; FR.list = d.list; FR.src = d.src; }
+  catch(e){ if (FR.key !== key) return; FR.err = true; }        // si ya había una lista buena, se queda
+  if (FR.open){ frRender(); frPlace(); }
+}
+function frOpen(on){
+  FR.open = on; frPop.hidden = !on;
+  if (on){
+    if (FR.key !== dsKey()){ FR.key = dsKey(); FR.list = null; FR.src = ''; }
+    FR.html = ''; frLoad(); frRender(); frPlace();
+  }
+  dsPaint();
+}
+function frTick(){                               // abierta: se pone al día sola cada minuto; al cambiar de par o entrar en la repetición se cierra
+  if (!FR.open) return;
+  if (FR.key !== dsKey() || RP || EMB) return frOpen(false);
+  if (!document.hidden && Date.now() - FR.t > 60000) frLoad(); else frRender();
+}
+$('dayStats').addEventListener('click', e => { if (e.target.closest('#dsFund')) frOpen(!FR.open); });
+frPop.addEventListener('click', e => { const b = e.target.closest('[data-fr]'); if (!b) return; if (b.dataset.fr === 'x') frOpen(false); else { FR.html = ''; frLoad(); frRender(); } });
+addEventListener('pointerdown', e => { if (FR.open && !frPop.contains(e.target) && !(e.target.closest && e.target.closest('#dsFund'))) frOpen(false); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && FR.open){ e.stopImmediatePropagation(); e.preventDefault(); frOpen(false); if ($('dsFund')) $('dsFund').focus(); } }, true);
+addEventListener('resize', frPlace);
+function dsSet(on){ if (!on && FR.open) frOpen(false); cfg.dayStats = on; store.save(cfg); $('dayStatsOn').checked = on; DS.t = 0; dsLoad(); dsPaint(); }
+setInterval(() => { dsLoad(); dsPaint(); frTick(); }, 1000);
 function barAt(t){
   // búsqueda binaria de la vela con time <= t
   let lo = 0, hi = bars.length-1, res = null;
@@ -10795,7 +10897,7 @@ const HELP = {
   prevD:'Máximo y mínimo del día anterior (<b>PDH / PDL</b>). Son niveles de liquidez muy vigilados: el precio suele reaccionar en ellos o ir a barrerlos.',
   prevW:'Máximo y mínimo de la semana anterior (<b>PWH / PWL</b>). Como los de ayer, pero a más largo plazo y con más peso.',
   vol:'Barras de volumen: cuánto se negoció en cada vela. Un volumen alto confirma los movimientos.',
-  dayStats:'¿Para qué sirve? Pone arriba, al lado del precio, el máximo, el mínimo y el volumen de las últimas 24 horas y la tasa de financiación con el tiempo que falta para el próximo cobro. Así sabes de un vistazo si el precio está cerca del techo o del suelo del día, si hay movimiento y quién paga por mantener la posición. En Bolsa y forex son los datos de la sesión de hoy y no hay financiación.',
+  dayStats:'¿Para qué sirve? Pone arriba, al lado del precio, el máximo, el mínimo y el volumen de las últimas 24 horas y la tasa de financiación con el tiempo que falta para el próximo cobro. Así sabes de un vistazo si el precio está cerca del techo o del suelo del día, si hay movimiento y quién paga por mantener la posición. Pulsa «Financiación» para ver las últimas 10 tasas y si van subiendo o bajando. En Bolsa y forex son los datos de la sesión de hoy y no hay financiación.',
   volPane:'¿Para qué sirve? Pone el volumen en un panel aparte, justo debajo de las velas, con su propia escala. Así no lo tapan el mapa de calor del libro, las zonas ni las velas, y se lee mucho mejor. Apágalo para volver a verlo en la parte baja del gráfico, como antes.',
   cd:'Tiempo que falta para que cierre la vela actual, debajo del precio en el eje.',
   tplTf:'Si lo activas, la plantilla guarda también la temporalidad y, al cargarla, el gráfico cambia a ella.',
