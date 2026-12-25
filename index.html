@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.122.1">
+<meta name="graficos-version" content="1.122.2">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1009,15 +1009,18 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #chart,#aimBar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tl-bar #chart{bottom:62px}.tl-bar #legend,.tl-bar #legend *,.tl-bar .plegend,.tl-bar .plegend *{pointer-events:none!important}.tl-bar #vgBox,.tl-bar #fullBar,.tl-bar #dirBadge{display:none!important}
 #loupe{position:absolute;top:8px;width:120px;height:120px;z-index:7;border:2px solid var(--accent);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none}
 @media(pointer:coarse){#dtb select,#dtb button{height:40px;min-width:40px}#dtb input[type=color]{width:40px;height:40px}}
-@media(max-width:600px){#dtb{top:auto;bottom:34px;left:6px;right:52px;transform:none;flex-wrap:wrap;gap:5px;padding:5px}#dtb select{padding:0 2px}
-.ux-full.ux-draw #tools{display:flex!important}#fullBar #drawBtn{width:46px;height:46px;border-radius:23px;margin-left:-8px;color:var(--ink)}#fullBar #drawBtn svg{width:22px;height:22px}#fullBar #drawBtn[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}}
+@media(max-width:600px){#dtb{top:auto;bottom:34px;left:6px;right:auto;max-width:calc(100% - 12px);transform:none;flex-wrap:wrap;gap:5px;padding:5px}#dtb select{padding:0 2px}
+.ux-full.ux-draw #tools{display:flex!important}}
 /* Pantalla completa: solo el gráfico */
 #chart,#wrap{touch-action:none}
 .ux-full header,.ux-full #tools,.ux-full #rbar{display:none!important}
 .ux-full #vgBox table{display:none}.ux-full #vgBox{bottom:28px}
 #fullBar{position:absolute;top:6px;right:72px;z-index:7;display:flex;gap:6px}#fullBar[hidden]{display:none}
 #fullBar button{width:38px;height:38px;border-radius:19px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-@media(max-width:600px){#fullBar{right:6px;top:auto;bottom:34px;flex-direction:column-reverse}#vgBox{max-width:calc(100% - 54px);overflow-x:auto;font-size:9.5px}#vgBox td.vgN{max-width:76px}#vgBox td,#vgBox th{padding:1px 2px}}
+/* Móvil: el lápiz y ⟲ van en la esquina vacía entre la escala de precios y la de tiempo, para no tapar el RSI ni ningún indicador */
+@media(max-width:600px){#fullBar{right:0;top:auto;bottom:0;gap:0}#fullBar button{position:relative;width:39px;height:28px;padding:0;border:0;border-radius:0;box-shadow:none;background:var(--bg);color:var(--ink);display:grid;place-items:center}
+#fullBar button[hidden]{display:none}#fullBar button::before{content:'';position:absolute;inset:-10px 0 0}#fullBar #drawBtn{order:1}#fullBar #fullFit{order:2}#fullBar #drawBtn svg{width:20px;height:20px}#fullBar #drawBtn[aria-pressed=true]{color:var(--accent)}
+#vgBox{max-width:calc(100% - 8px);overflow-x:auto;font-size:9.5px}#vgBox td.vgN{max-width:76px}#vgBox td,#vgBox th{padding:1px 2px}}
 #fullBtn[aria-pressed=true]{color:var(--accent)}
 /* el navegador no hace zoom a la página: lo hace el gráfico */
 html,body{touch-action:pan-x pan-y}
@@ -1757,7 +1760,7 @@ Se abre con **F1**, con **Más → Guía de uso** (los tres puntos, abajo en la 
 - El gráfico se acerca y se aleja con dos dedos; la página entera no se mueve.
 - **Botón ☰ (arriba a la izquierda):** en el móvil la barra de paneles de la derecha (indicadores, alertas, ajustes, manual…) está escondida para que el gráfico use todo el ancho. Pulsa ☰ para sacarla; al elegir un panel o tocar fuera, se esconde sola. Si sale un **punto amarillo** en ☰, tienes avisos sin leer en la campana.
 - **Barra de arriba:** en el móvil se ve siempre lo importante, en este orden: ☰, el par, la **temporalidad** (toca «15m» y elige otra en la lista) y el **precio** con su cambio en 24 h. El resto (pantalla completa, captura, mercado, tipo de gráfico, actualizar) está a la derecha: desliza la barra con el dedo para verlo.
-- **Dibujar con el dedo:** el **lápiz** está abajo a la derecha. Lo tienes explicado en «Dibujar en el móvil» (sección 4).
+- **Dibujar con el dedo:** el **lápiz** está en la esquina de abajo a la derecha, al lado de ⟲. Van en el hueco que queda entre los precios y las horas, así no tapan el RSI ni ningún indicador. Lo tienes explicado en «Dibujar en el móvil» (sección 4).
 - Los menús de **Captura** y **Tipo de gráfico** se abren justo debajo de la barra.
 - **Paneles desde abajo:** en el móvil cada panel (Seguimiento, Alertas, Ajustes, Resumen y avisos…) sube desde abajo, ocupa todo el ancho y deja ver el gráfico arriba. El título con **Cerrar** se queda fijo arriba aunque bajes por el panel. Seguimiento tiene filas más grandes y una × en cada par para quitarlo.
 - **Menos etiquetas SMC:** en el móvil solo se pintan las más recientes: las 4 últimas rupturas (BOS/CHoCH), los 2 últimos barridos y hasta 2 OB y 2 FVG por lado. Así las etiquetas no tapan las velas. Tus ajustes no cambian, y en el PC se sigue viendo todo como lo tengas.
@@ -18463,7 +18466,7 @@ mq.addEventListener ? mq.addEventListener('change', fitShow) : mq.addListener(fi
 try{ chart.timeScale().applyOptions({minBarSpacing:0.5, maxBarSpacing:60}); }catch(e){}
 try{ chart.applyOptions({handleScale:{pinch:true, mouseWheel:true, axisPressedMouseMove:true, axisDoubleClickReset:true}, handleScroll:{mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true}}); }catch(e){}
 fitShow();
-// Móvil: la barra de dibujo va escondida para ganar sitio; el lápiz de abajo a la derecha la saca y la vuelve a esconder
+// Móvil: la barra de dibujo va escondida para ganar sitio; el lápiz de la esquina de abajo la saca y la vuelve a esconder
 /* Móvil: botón ☰ que saca la barra de paneles; al elegir un panel o tocar fuera, se vuelve a esconder */
 (function(){
   const btn = $('rbMenuBtn'), bar = $('rbar'), root = document.documentElement;
