@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.122.2">
+<meta name="graficos-version" content="1.123.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -2061,6 +2061,12 @@ Hay 37 indicadores, y todos tienen su botón **ⓘ** con la explicación.
 5. Al pasar el ratón por su línea de la leyenda salen los botones: ocultar (ojo), información (ⓘ), ajustes y quitar (×). También puedes hacer clic en la línea del indicador y pulsar **Supr**.
 
 Como máximo puedes tener 30 a la vez, y no se repite uno idéntico.
+
+### La zona 30-70 del RSI
+
+**¿Para qué sirve?** Para ver de un vistazo si el RSI está en su zona normal o en un extremo. El fondo entre 30 y 70 va de otro color, muy suave: si la línea sale por arriba hay sobrecompra, y si sale por abajo, sobreventa.
+
+Para cambiarla, abre los ajustes del RSI (la ruedita, o clic en su nombre): **Zona 30-70**, en «Estilo», elige el color y **Colorear la zona 30-70** la quita o la pone.
 
 ### Qué hace cada indicador
 
@@ -5077,7 +5083,7 @@ const IND_DEFS = [
   // ---------- Osciladores ----------
   {id:'rsi', name:'Índice de fuerza relativa (RSI)', cat:'osc', pane:'new', short:p => `RSI ${p.len}`,
    inputs:[inLen('len', 'Periodo', 14, 2), inSrc()], plots:[{k:'rsi', name:'RSI', color:'#7e57c2', width:1.5}],
-   levels:[{v:70}, {v:50, dim:true}, {v:30}], range:[0, 100], fmt:OSC_FMT,
+   levels:[{v:70}, {v:50, dim:true}, {v:30}], band:{k:'band', name:'Zona 30-70', hi:70, lo:30, color:'#7e57c2'}, range:[0, 100], fmt:OSC_FMT,
    calc:(B, p) => ({rsi: TA.rsi(TA.src(B, p.src), p.len)})},
   {id:'stoch', name:'Estocástico', cat:'osc', pane:'new', short:p => `Stoch ${p.k} ${p.ks} ${p.d}`,
    inputs:[inLen('k', 'Periodo %K', 14), inLen('ks', 'Suavizado %K', 1), inLen('d', 'Suavizado %D', 3)],
@@ -5262,7 +5268,7 @@ const IND_INFO = {
     ojo:'Muchas rupturas fallan, sobre todo en lateral.'},
   rsi:{es:'Un número de 0 a 100 que compara la fuerza de las subidas con la de las bajadas.',
     para:'Para saber si el precio ha subido o bajado demasiado deprisa y puede estar cansado.',
-    leer:['Por encima de 70: sobrecompra (ha subido mucho). Por debajo de 30: sobreventa (ha bajado mucho).', 'Cerca de 50: equilibrio.', 'Divergencia, lo más útil: si el precio hace un máximo más alto y el RSI uno más bajo, la subida se agota. Al revés en los mínimos.'],
+    leer:['Por encima de 70: sobrecompra (ha subido mucho). Por debajo de 30: sobreventa (ha bajado mucho).', 'La zona coloreada del centro va de 30 a 70: es la zona normal. Si la línea se sale, el precio está en un extremo.', 'Cerca de 50: equilibrio.', 'Divergencia, lo más útil: si el precio hace un máximo más alto y el RSI uno más bajo, la subida se agota. Al revés en los mínimos.'],
     ojo:'Sobrecompra no quiere decir que vaya a caer ya: en una tendencia fuerte puede quedarse arriba mucho tiempo.'},
   stoch:{es:'Un número de 0 a 100 que dice en qué parte del rango reciente ha cerrado el precio: 100 es el máximo de las últimas velas y 0 el mínimo.',
     para:'Para buscar giros cortos, sobre todo cuando el mercado va lateral.',
@@ -5487,6 +5493,17 @@ function volToPane(on){
     VOLP.on = on;
   }catch(e){ VOLP.on = false; }
 }
+// 1.123.0: fondo suave entre dos niveles del panel (def.band), como la zona 30-70 del RSI
+class IndBandPrim {
+  constructor(inst, def, host){ this.inst = inst; this.def = def; this.host = host; this._req = null; this._v = [{zOrder:() => 'bottom', renderer:() => ({draw:t => this.draw(t)})}]; }
+  attached(p){ this._req = p.requestUpdate; } detached(){ this._req = null; }
+  update(){ if (this._req) this._req(); } updateAllViews(){} paneViews(){ return this._v; }
+  draw(target){
+    const b = this.def.band; if (this.inst.hidden || this.inst.band === false) return;
+    const y1 = this.host.priceToCoordinate(b.hi), y2 = this.host.priceToCoordinate(b.lo); if (y1 == null || y2 == null) return;
+    target.useMediaCoordinateSpace(({context:ctx, mediaSize}) => { ctx.fillStyle = hexA(indColor(this.inst, b), .14); ctx.fillRect(0, y1, mediaSize.width, y2 - y1); });
+  }
+}
 function rebuildIndSeries(){
   for (const rt of indRt.values()) for (const s of Object.values(rt.series)) chart.removeSeries(s);
   indRt.clear();
@@ -5512,6 +5529,7 @@ function rebuildIndSeries(){
     if (pi > 0 && def.levels){
       const s0 = rt.series[def.plots[def.plots.length - 1].k];
       for (const l of def.levels) s0.createPriceLine({price:l.v, color:l.dim ? '#2c333d' : '#4a5260', lineWidth:1, lineStyle:LW.LineStyle.Dashed, axisLabelVisible:false});
+      if (def.band){ rt.band = new IndBandPrim(inst, def, s0); s0.attachPrimitive(rt.band); }
     }
     indRt.set(inst.uid, rt);
   }
@@ -5922,7 +5940,8 @@ function openIndSettings(uid){
     return `<label>${i.label}<input type="number" data-in="${i.k}" value="${p[i.k]}" min="${i.min}" max="${i.max}" step="${i.type === 'int' ? 1 : i.step}"></label>`;
   };
   $('indDlgBody').innerHTML = `<details class="iaD"><summary>¿Qué es y para qué sirve?</summary>${indInfoHtml(def.id)}</details>` + `<div class="iform">${def.inputs.length ? def.inputs.map(field).join('') : '<p class="hint">Este indicador no tiene parámetros.</p>'}</div>
-    <h3>Estilo</h3><div class="iform">${def.plots.map(pl => `<label class="icol"><input type="color" data-col="${pl.k}" value="${indColor(inst, pl)}">${esc(pl.name)}</label>`).join('')}</div>
+    <h3>Estilo</h3><div class="iform">${def.plots.map(pl => `<label class="icol"><input type="color" data-col="${pl.k}" value="${indColor(inst, pl)}">${esc(pl.name)}</label>`).join('')}${def.band ? `<label class="icol"><input type="color" data-col="${def.band.k}" value="${indColor(inst, def.band)}">${def.band.name}</label>` : ''}</div>
+    ${def.band ? `<label class="icol" style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="indBand" style="width:16px;height:16px;accent-color:var(--accent)"${inst.band !== false ? ' checked' : ''}>Colorear la ${def.band.name.toLowerCase()}</label>` : ''}
     <label class="icol" style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="indAxis" style="width:16px;height:16px;accent-color:var(--accent)"${inst.axis !== false ? ' checked' : ''}>Mostrar el valor en el eje de precios</label>
     <div class="ibtns"><button id="indBack">← Biblioteca</button><button id="indReset">Valores por defecto</button><span></span><button id="indDel" class="danger">Quitar</button><button id="indOk" class="ok">Aceptar</button></div>`;
   const body = $('indDlgBody');
@@ -5941,7 +5960,9 @@ function openIndSettings(uid){
   }));
   body.querySelectorAll('[data-col]').forEach(el => el.addEventListener('input', () => {
     inst.c = {...(inst.c || {}), [el.dataset.col]:el.value};
-    const rt = indRt.get(inst.uid); if (rt && !def.plots.find(x => x.k === el.dataset.col).colorFn) rt.series[el.dataset.col].applyOptions({color:el.value});
+    const rt = indRt.get(inst.uid), pl = def.plots.find(x => x.k === el.dataset.col);
+    if (rt && !pl){ if (rt.band) rt.band.update(); }
+    else if (rt && !pl.colorFn) rt.series[el.dataset.col].applyOptions({color:el.value});
     saveInds(); updateLegend(null);
   }));
   $('indAxis').onchange = () => {
@@ -5949,8 +5970,9 @@ function openIndSettings(uid){
     const rt = indRt.get(inst.uid); if (rt) for (const s of Object.values(rt.series)) s.applyOptions({lastValueVisible: rt.pane > 0 && !inst.hidden && inst.axis !== false});
     countdown.update();
   };
+  if (def.band) $('indBand').onchange = () => { inst.band = $('indBand').checked; saveInds(); const rt = indRt.get(inst.uid); if (rt && rt.band) rt.band.update(); };
   $('indBack').onclick = openIndLibrary;
-  $('indReset').onclick = () => { inst.p = indInputs(def); inst.c = {}; delete inst.axis; saveInds(); rebuildIndSeries(); renderInds(); updateLegend(null); openIndSettings(uid); };
+  $('indReset').onclick = () => { inst.p = indInputs(def); inst.c = {}; delete inst.axis; delete inst.band; saveInds(); rebuildIndSeries(); renderInds(); updateLegend(null); openIndSettings(uid); };
   $('indDel').onclick = () => removeInd(uid);
   $('indOk').onclick = closeIndDlg;
   const first = body.querySelector('[data-in]'); deskFocus(first);
