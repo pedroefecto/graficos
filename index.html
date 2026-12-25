@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.123.0">
+<meta name="graficos-version" content="1.127.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -82,11 +82,20 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 #last{font-size:18px;font-weight:700}
 .up{color:var(--up)}.down{color:var(--down)}
 #dayStats{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums;white-space:nowrap}#dayStats[hidden],.emb #dayStats{display:none}
-#dayStats>span{display:flex;flex-direction:column;line-height:1.25;cursor:help}#dayStats small{font-size:10.5px;color:var(--dim)}#dayStats b{font-size:12.5px;font-weight:600}#dayStats .s{display:none}
+#dayStats>span,#dayStats>button{display:flex;flex-direction:column;line-height:1.25;cursor:help}#dayStats>button{height:auto;padding:0;border:0;background:none;text-align:left;cursor:pointer}#dayStats>button small::after{content:' ▾'}#dayStats>button:hover small,#dayStats>button[aria-expanded=true] small{color:var(--ink)}#dayStats small{font-size:10.5px;color:var(--dim)}#dayStats b{font-size:12.5px;font-weight:600}#dayStats .s{display:none}
 /* si no cabe en una sola fila, se aprieta por pasos (dsFit): dos líneas con el nombre corto, el estado solo con su punto y sin los detalles */
+/* Últimas 30 tasas de financiación (se abre al pulsar «Financiación») */
+#frPop{position:fixed;z-index:60;width:330px;max-width:calc(100vw - 16px);max-height:calc(100vh - 70px);overflow:auto;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:12.5px;font-variant-numeric:tabular-nums}
+#frPop[hidden]{display:none}#frPop p{margin:8px 0 0;line-height:1.4}#frPop .mut{color:var(--dim);font-size:11.5px}
+#frPop .frH{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px}#frPop .frH small{font-weight:400;font-size:11.5px;color:var(--dim)}#frPop .frH button{margin-left:auto;width:28px;height:28px;padding:0;border:0;background:none;color:var(--dim);font-size:18px;cursor:pointer}#frPop .frH button:hover{color:var(--ink)}
+#frPop .frT b{display:block;font-size:14px}
+#frPop .frC{position:relative;height:64px;margin-top:10px}#frPop .frC i{position:absolute;border-radius:2px;background:var(--up)}#frPop .frC i.n{background:var(--down)}#frPop .frC u{position:absolute;left:0;right:0;height:1px;background:var(--dim);opacity:.6}
+#frPop .frX{display:flex;justify-content:space-between;color:var(--dim);font-size:11px;margin-top:3px}
+#frPop table{width:100%;margin-top:8px;border-collapse:collapse}#frPop td{padding:3px 0;border-top:1px solid var(--line)}#frPop td:nth-child(2){text-align:right;font-weight:600}#frPop td:last-child{text-align:right;color:var(--dim);font-size:11.5px}
+#frPop .frGo{height:30px;margin-top:8px;cursor:pointer}
 @media(min-width:601px){
 .ds1 #dayStats{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:0 12px}.ds1 #dayStats[hidden]{display:none}
-.ds1 #dayStats>span{flex-direction:row;align-items:baseline;gap:5px}.ds1 #dayStats .l{display:none}.ds1 #dayStats .s{display:inline}.ds1 #dayStats b{font-size:11.5px}
+.ds1 #dayStats>span,.ds1 #dayStats>button{flex-direction:row;align-items:baseline;gap:5px}.ds1 #dayStats .l{display:none}.ds1 #dayStats .s{display:inline}.ds1 #dayStats b{font-size:11.5px}
 .ds2 #status span{display:none}.ds3 #dayStats .x{display:none}}
 .spacer{flex:1}
 /* Cabecera compacta cuando el gráfico está dentro de un diseño de varios */
@@ -481,8 +490,17 @@ label.cfChk{flex-wrap:nowrap;align-items:flex-start;gap:6px}#cfBtGo,#cfLabGo,#cf
 #tmenu button small{display:block;color:var(--dim);font-size:11.5px}
 #tmenu svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #tmenu .k{margin-left:auto;color:var(--dim);font-size:12px;white-space:nowrap}
-#tmenu .emo{display:grid;grid-template-columns:repeat(8,34px);gap:2px;padding:0 6px}
-#tmenu .emo button{width:34px;min-height:34px;padding:0;justify-content:center;font-size:20px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+#tmenu .emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px;padding:0 6px}
+#tmenu .emo button{width:100%;min-height:40px;padding:0;justify-content:center;font-size:24px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+#tmenu .emo img{width:30px;height:30px;display:block;transition:transform .12s;pointer-events:none}
+#tmenu .emo button:hover img,#tmenu .emo button:focus-visible img{transform:scale(1.2)}
+#tmenu[data-g=emoji]{width:404px;max-height:min(560px,calc(100% - 12px));padding-top:0}
+#tmenu .emoTop{position:sticky;top:0;z-index:2;background:var(--panel);padding:10px 8px 6px;border-bottom:1px solid var(--line)}
+#tmenu .emoTop input{width:100%;height:34px;box-sizing:border-box}
+#tmenu .emoCat{display:flex;gap:2px;margin-top:6px}
+#tmenu .emoCat button{flex:1;width:auto;min-height:34px;padding:0;justify-content:center}
+#tmenu .emoCat img{width:22px;height:22px;display:block;pointer-events:none}
+#tmenu .emoNo{color:var(--dim);font-size:12.5px;margin:14px 10px}
 #tools circle,#tmenu circle{fill:var(--ibg)}#tools .f,#tmenu .f{fill:currentColor;stroke:none}
 #tramo{position:absolute;z-index:9;top:44px;left:12px;width:300px;max-width:calc(100% - 24px);max-height:calc(100% - 60px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);padding:12px;font-size:12.5px;color:var(--ink)}
 #tramo[hidden]{display:none}
@@ -966,12 +984,17 @@ html.has-appbar #bm,html.has-appbar #guiaDlg{top:32px}
 #dirBadge{position:absolute;right:90px;bottom:34px;z-index:4;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:11.5px;line-height:1.45;pointer-events:none;max-width:460px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}#dirBadge b.up{color:#26a69a}#dirBadge b.dn{color:#ef5350}#dirBadge span{color:var(--muted)}#dirBadge.zone{border-color:#f0b90b}
 
 /* Resumen y avisos */
-#vgBox{position:absolute;left:8px;bottom:34px;z-index:4;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:11px;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:520px}
-#vgBox .vgH{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}#vgBox .vgOpen{cursor:pointer}#vgBox .vgMin{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;padding:0 2px}
-#vgBox table{border-collapse:collapse;width:100%}#vgBox th{color:var(--muted);font-weight:600;padding:1px 5px;text-align:center}#vgBox td{padding:1px 5px;text-align:center;white-space:nowrap;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
-#vgBox td.vgN{text-align:left;color:var(--muted);max-width:170px;overflow:hidden;text-overflow:ellipsis}#vgBox .vgLive{margin-top:3px}
+/* La tabla «Resumen» va en su propia franja, debajo del gráfico: el gráfico se encoge lo que ella mida (--vgh) y así no tapa nada */
+#wrap{margin-bottom:var(--vgh,0px)}
+#vgBox{position:absolute;left:0;right:0;top:100%;background:var(--panel);border-top:1px solid var(--line);font-size:11px;line-height:16px}#vgBox[hidden]{display:none}
+#vgBox .vgBody{display:flex;align-items:flex-start;gap:4px 18px;max-height:32vh;overflow-y:auto;padding:3px 34px 4px 8px;touch-action:pan-y}#vgBox .vgBody>table{flex:1 1 0;min-width:0;width:100%;table-layout:fixed}#vgBox .vgBody>table.vgLive{flex:0 0 190px}
+#vgBox.one .vgBody{flex-wrap:wrap}#vgBox.one .vgBody>table,#vgBox.one .vgBody>table.vgLive{flex:1 1 100%}
+#vgBox .vgT{text-align:left!important;color:var(--ink)!important;font-size:12px}#vgBox.one .vgT{font-size:10.5px}
+#vgBox .vgH{display:flex;align-items:center;gap:14px;height:24px;padding:0 34px 0 8px;font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden}#vgBox .vgOpen{cursor:pointer}#vgBox .vgMin{position:absolute;right:2px;top:0;width:30px;height:24px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:0}#vgBox .vgMin:hover{color:var(--ink)}
+#vgBox table{border-collapse:collapse}#vgBox th{color:var(--muted);font-weight:600;padding:1px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vgBox td{padding:1px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+#vgBox td.vgN{text-align:left;color:var(--muted)}
 .vgUp{color:#26a69a;font-weight:700}.vgDn{color:#ef5350;font-weight:700}.vgEv{color:#f0b90b;font-weight:700}.vgOff{color:#8a93a0}.vgU{color:#5c6470}
-#vgBox .vgCb{margin-top:3px;color:var(--muted)}#vgBox .vgCb.full{color:#f0b90b;font-weight:700}
+#vgBox .vgCbs{display:flex;flex-wrap:wrap;gap:0 14px;padding:0 34px 4px 8px}#vgBox .vgH .vgCbs{flex-wrap:nowrap;padding:0}#vgBox .vgCb{color:var(--muted)}#vgBox .vgCb.full{color:#f0b90b;font-weight:700}
 .vgTf{display:flex;flex-wrap:wrap;gap:6px 12px}.vgSet{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12px}.vgSet label{display:flex;justify-content:space-between;gap:6px;align-items:center}.vgSet input{width:64px}
 .vgCfg td:nth-child(2),.vgCfg td:nth-child(3),.vgCfg th:nth-child(2),.vgCfg th:nth-child(3){text-align:center;width:46px}
 .vgCbEd{border:1px solid var(--line);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:5px}.vgIt{flex-wrap:nowrap}.vgIt select{max-width:150px;min-width:0}.vgIt button{flex:none}
@@ -996,7 +1019,6 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #cfHud{display:none!important}
 #legend{left:6px;right:64px;font-size:10.5px;line-height:1.45}
 .ileg{flex-wrap:wrap;row-gap:0;max-width:100%;box-sizing:border-box}
-#vgBox{left:4px;bottom:28px;font-size:10px;padding:4px 5px;max-width:calc(100% - 8px)}#vgBox td,#vgBox th{padding:1px 3px}#vgBox td.vgN{max-width:96px}
 #dirBadge{left:auto;right:6px;bottom:auto;top:44px;transform:none;max-width:62%;font-size:10px;padding:4px 7px;text-align:left}
 }
 /* Dibujar con el dedo: barra de abajo con lo que toca hacer, lupa y barra de edición más grande */
@@ -1014,13 +1036,13 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 /* Pantalla completa: solo el gráfico */
 #chart,#wrap{touch-action:none}
 .ux-full header,.ux-full #tools,.ux-full #rbar{display:none!important}
-.ux-full #vgBox table{display:none}.ux-full #vgBox{bottom:28px}
+.ux-full #vgBox{display:none}
 #fullBar{position:absolute;top:6px;right:72px;z-index:7;display:flex;gap:6px}#fullBar[hidden]{display:none}
 #fullBar button{width:38px;height:38px;border-radius:19px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 /* Móvil: el lápiz y ⟲ van en la esquina vacía entre la escala de precios y la de tiempo, para no tapar el RSI ni ningún indicador */
 @media(max-width:600px){#fullBar{right:0;top:auto;bottom:0;gap:0}#fullBar button{position:relative;width:39px;height:28px;padding:0;border:0;border-radius:0;box-shadow:none;background:var(--bg);color:var(--ink);display:grid;place-items:center}
 #fullBar button[hidden]{display:none}#fullBar button::before{content:'';position:absolute;inset:-10px 0 0}#fullBar #drawBtn{order:1}#fullBar #fullFit{order:2}#fullBar #drawBtn svg{width:20px;height:20px}#fullBar #drawBtn[aria-pressed=true]{color:var(--accent)}
-#vgBox{max-width:calc(100% - 8px);overflow-x:auto;font-size:9.5px}#vgBox td.vgN{max-width:76px}#vgBox td,#vgBox th{padding:1px 2px}}
+#vgBox{font-size:10.5px}#vgBox .vgBody{padding:3px 32px 4px 6px}#vgBox td,#vgBox th{padding:1px 1px}#vgBox .vgMin{width:44px;height:26px}#vgBox .vgH{height:26px}}
 #fullBtn[aria-pressed=true]{color:var(--accent)}
 /* el navegador no hace zoom a la página: lo hace el gráfico */
 html,body{touch-action:pan-x pan-y}
@@ -1442,7 +1464,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
         <p class="note">Las herramientas de posición larga y corta del gráfico usan el mismo capital y riesgo.</p>
       </div>
     </details>
-    <footer class="about" id="aboutTxt">Gráficos <span id="aboutVer"></span>· Gráficos dibujados con <a href="https://www.tradingview.com/" target="_blank" rel="noopener">Lightweight Charts™</a> de TradingView (Apache 2.0)</footer>
+    <footer class="about" id="aboutTxt">Gráficos <span id="aboutVer"></span>· Gráficos dibujados con <a href="https://www.tradingview.com/" target="_blank" rel="noopener">Lightweight Charts™</a> de TradingView (Apache 2.0) · Emojis: Fluent Emoji de Microsoft (MIT)</footer>
   </aside>
   <aside id="bx" class="pnl" aria-label="Cuenta de Bitunix">
     <h2><span>Cuenta Bitunix</span><button id="bxClose" aria-label="Cerrar">Cerrar</button></h2>
@@ -1737,7 +1759,7 @@ No hace falta instalar las versiones intermedias: la última lo incluye todo.
 | Herramientas de dibujo | Barra izquierda | Líneas, canales, Fibonacci, patrones, posiciones, pincel y formas, textos, emojis, analizar tramo, regla y lupa; imán, seguir dibujando, bloquear, ocultar y quitar |
 | Gráfico | Centro | Velas, volumen, indicadores y todo lo que actives. La leyenda de arriba a la izquierda muestra los valores de la vela bajo el cursor |
 | Paneles | Barra derecha | Buscar, Espacios, Avisos, Indicadores, Ajustes, Objetos, Niveles, Resumen y avisos, Estrategias y estudios, Alertas, Lista, Bitunix, Scripts, Guía, Atajos y Copias |
-| Tabla «Resumen» | Abajo a la izquierda del gráfico | Cómo está cada cosa que vigilas en cada temporalidad (sección 10) |
+| Tabla «Resumen» | En una franja debajo del gráfico | Cómo está cada cosa que vigilas en cada temporalidad (sección 10) |
 | Probador de estrategias | Abajo (solo con una estrategia) | Resultados, operaciones, optimización y prueba en otros pares |
 
 ### Guía de bienvenida
@@ -1768,7 +1790,7 @@ Se abre con **F1**, con **Más → Guía de uso** (los tres puntos, abajo en la 
 - **Bookmap en el iPhone:** en la web el Bookmap **no graba en segundo plano** (en el PC sí). **¿Para qué sirve?** Para que la web abra rápido y gaste pocos datos: grabar obligaba a bajar una hora de operaciones y el libro cada vez que la abrías, y Safari para la grabación en cuanto sales. Al abrir el Bookmap empieza a llenarse desde ese momento. Si lo quieres igual, enciende **«Grabar siempre»** en los ajustes del Bookmap.
 - **Lo que solo funciona en el PC:** en la web, **Bolsa y forex** sale como «(solo en el PC)» y no se puede elegir, porque Yahoo no deja leer datos desde una página web. Si lo tenías elegido, la web te enseña Binance Futuros y te lo avisa. Tampoco salen en la web la **cuenta Bitunix**, el **Grabador de order flow** ni **Datos para estudios**, porque guardan o leen cosas de tu ordenador.
 - **Alertas en el móvil:** Safari no deja que una web avise con la página cerrada. Para recibir avisos en el iPhone, usa el aviso por **Telegram**, que lo manda la app del PC (ver Alertas).
-- **Resumen plegado:** en el móvil la tabla «Resumen» sale plegada (solo su título, abajo a la izquierda) para no tapar las velas ni el RSI. Pulsa ▸ para verla y ▾ para plegarla. Lo que elijas en el móvil se recuerda aparte del PC.
+- **Resumen plegado:** en el móvil la tabla «Resumen» sale plegada (solo su título, en una línea debajo del gráfico), y no tapa las velas ni el RSI. Pulsa ▴ para verla y ▾ para plegarla. Lo que elijas en el móvil se recuerda aparte del PC.
 
 ## 2. Moverse por la app
 
@@ -1908,6 +1930,8 @@ Mientras está abierto cambian los números pero **las filas no se mueven**, par
 | Volumen 24 h | Dinero negociado en esas 24 horas en el mercado que tengas elegido. «M» son millones y «mil M», miles de millones |
 | Financiación | La tasa de financiación (funding) y el tiempo que falta para el próximo cobro. **Positiva** (verde): los largos pagan a los cortos. **Negativa** (roja): los cortos pagan a los largos |
 
+**Sobre los datos del día:**
+
 - Son las **últimas 24 horas**, como en Bitunix y Binance, no desde medianoche.
 - El **%** que va junto al precio es el cambio en esas mismas 24 horas. Sale igual en todas las temporalidades.
 - Son siempre del **mercado elegido**: con Bitunix, los de Bitunix. En Binance Spot no hay financiación.
@@ -1988,7 +2012,7 @@ Cada icono guarda varias herramientas: pasa el ratón por encima y pulsa la **fl
 | Posiciones y medición | Posición larga y corta, perfil de volumen de un rango, rango de precio, rango de fechas | Entrada, stop y objetivo con su riesgo/beneficio y tamaño; volumen por precio; distancias |
 | Pincel y formas | Pincel, resaltador, flecha, marcas de flecha, rectángulo, elipse, triángulo | Dibujar a mano y marcar zonas (OB, rangos, sesiones) |
 | Texto | Texto y nota con fondo | Apuntar ideas |
-| Emojis | 48 emojis | Marcar un sitio de un vistazo. El grosor de su barra cambia el tamaño |
+| Emojis | 250 emojis en 3D, con buscador | Marcar un sitio de un vistazo: una entrada, un muro, una noticia. Busca por palabra («toro», «alerta», «dinero») o salta a un grupo con los iconos de arriba; los últimos que uses salen los primeros. En su barra eliges el tamaño, de Pequeño a Gigante, y la app lo recuerda |
 | Analizar tramo | Dos líneas con una estrella | Ver qué pasó en unas velas concretas |
 | Regla | Medir | Distancia en precio, %, tiempo y velas (o Mayús + arrastrar) |
 | Lupa | Ampliar | Arrastra un recuadro y lo ves en grande. Aparece otra lupa con «−» para volver |
@@ -2436,7 +2460,7 @@ El botón de la **tabla** de la barra derecha abre este panel.
 
 **¿De qué mercado son los datos?** Del que tienes abierto. En Bitunix, el RSI, las EMAs, el volumen, los barridos y las zonas salen de las velas de Bitunix. Solo hay una excepción: Bitunix no dice qué parte fue compra y qué parte venta, así que el delta, la absorción, el CVD y las operaciones grandes usan Binance futuros. Si Binance no cotiza ese par, verás «—». El **Mapa de zonas** y **Dirección y entrada** usan también las velas de tu mercado. En bolsa y forex (Yahoo) las filas por temporalidad no funcionan.
 
-**La tabla en el gráfico** (abajo a la izquierda): verde = alcista, rojo = bajista, amarillo = está pasando algo sin lado, gris = nada, «—» = sin datos (deja el ratón encima y te dice por qué). Clic en el título para configurar; ▾ la pliega. Se quita con «Tabla sobre el gráfico» o desde Objetos del gráfico.
+**La tabla del gráfico** va en su propia franja, justo debajo, y no tapa ni las velas ni el volumen ni el RSI: verde = alcista, rojo = bajista, amarillo = está pasando algo sin lado, gris = nada, «—» = sin datos (deja el ratón encima y te dice por qué). Clic en el título para configurar; ▾ la pliega en una sola línea y ▴ la abre. Con varios gráficos a la vez sale plegada, para dejar sitio a las velas. En pantalla completa se esconde. Se quita con «Tabla sobre el gráfico» o desde Objetos del gráfico.
 
 ### Combinaciones
 
@@ -6594,8 +6618,43 @@ const isFree = d => d.type === 'brush' || d.type === 'marker';          // trazo
 const isTemp = t => t === 'measure' || t === 'zoom' || t === 'tramo';    // herramientas que no dejan un dibujo guardado
 // Patrones por puntos: nombre de cada punto
 const PTL = {xabcd:['X','A','B','C','D'], abcd:['A','B','C','D'], hch:['','Hombro','','Cabeza','','Hombro',''], tripat:['A','B','C','D'], elliott:['0','1','2','3','4','5'], abc:['0','A','B','C']};
+const EMO_SIZES = [[1, 'Pequeño'], [2, 'Mediano'], [3, 'Grande'], [4, 'Muy grande'], [7, 'Gigante']];
 const EMOJIS = {'Trading':['🚀','📈','📉','🎯','🛑','✅','❌','⚠️','🐂','🐻','🐋','💰','💎','🔥','🧊','⏳'], 'Marcas':['⭐','❗','❓','👀','👆','👇','👉','👈','🟢','🔴','🟡','🔵','🔒','🔔','📌','🏁'], 'Caras':['😀','😎','🤔','😱','😴','😡','🤑','🤯','👍','👎','🙏','💪','👏','🤝','🍀','🎉']};
 let emojiSel = '🚀';
+// Emojis en 3D (emojis.js, junto a este archivo; se carga solo cuando hace falta). Si no está, se usan los del sistema.
+const EMO = {state:0, img:new Map(), recent:[], size:2};
+try{ const v = JSON.parse(localStorage.getItem('graficos.emojis') || '{}'); if (Array.isArray(v.r)) EMO.recent = v.r.filter(x => typeof x === 'string' && x.length < 12).slice(0, 9); if (EMO_SIZES.some(z => z[0] === v.s)) EMO.size = v.s; }catch(e){}
+const emoSave = () => { try{ localStorage.setItem('graficos.emojis', JSON.stringify({r:EMO.recent, s:EMO.size})); }catch(e){} };
+function emoLoad(){
+  if (EMO.state) return; EMO.state = 1;
+  const sc = document.createElement('script'); sc.src = 'emojis.js';
+  sc.onload = () => { EMO.state = window.EMOJI3D ? 2 : 3; const m = $('tmenu'); if (m.classList.contains('open') && m.dataset.g === 'emoji'){ emoRender(); placeMenu(); } drawLayer.update(); };
+  sc.onerror = () => { EMO.state = 3; }; document.head.appendChild(sc);
+}
+const emoSrc = e => EMO.state === 2 && window.EMOJI3D.img[e] ? 'data:image/webp;base64,' + window.EMOJI3D.img[e] : '';
+// Imagen lista para el lienzo, o null mientras se carga (entonces se pinta el emoji del sistema)
+function emoImg(e){
+  if (!EMO.state) emoLoad();
+  if (EMO.img.has(e)){ const i = EMO.img.get(e); return i.complete && i.naturalWidth ? i : null; }
+  const src = emoSrc(e); if (!src) return null;
+  const i = new Image(); i.onload = () => drawLayer.update(); EMO.img.set(e, i); i.src = src; return null;
+}
+const emoCats = () => EMO.state === 2 ? window.EMOJI3D.cats : Object.entries(EMOJIS).map(([k, v]) => [k, v.map(e => [e, ''])]);
+const emoBtn = (e, name) => { const src = emoSrc(e), n = name || e; return `<button role="menuitem" data-emoji="${e}" title="${n}" aria-label="${n}">${src ? `<img alt="" src="${src}">` : e}</button>`; };
+function emoRender(){
+  const list = $('emoList'); if (!list) return;
+  const q = uxNorm($('emoQ').value).trim().split(/\s+/).filter(Boolean), cats = emoCats(), names = new Map(cats.flatMap(c => c[1]));
+  const grid = a => `<div class="emo">${a.map(x => emoBtn(x[0], x[1])).join('')}</div>`;
+  $('emoCat').hidden = false;
+  $('emoCat').innerHTML = cats.map((c, i) => { const e = c[1][0][0], src = emoSrc(e); return `<button data-emocat="${i}" title="${c[0]}" aria-label="Ir a ${c[0]}">${src ? `<img alt="" src="${src}">` : e}</button>`; }).join('');
+  if (q.length){
+    const seen = new Set(), hit = cats.flatMap(c => c[1].filter(x => { const t = uxNorm(x[1] + ' ' + c[0]).split(/\s+/); return q.every(w => x[0] === w || t.some(k => k.startsWith(w))) && !seen.has(x[0]) && seen.add(x[0]); }));
+    list.innerHTML = hit.length ? '<h3>Resultados</h3>' + grid(hit) : '<p class="emoNo">No hay ninguno con ese nombre. Prueba con otra palabra: «subida», «alerta», «dinero»…</p>';
+    return;
+  }
+  const rec = EMO.recent.filter(e => names.has(e));
+  list.innerHTML = (rec.length ? '<h3>Recientes</h3>' + grid(rec.map(e => [e, names.get(e)])) : '') + cats.map((c, i) => `<h3 data-cat="${i}">${c[0]}</h3>${grid(c[1])}`).join('');
+}
 try{ const g = JSON.parse(localStorage.getItem('graficos.grupos') || '{}'); for (const k in GROUPS) if (k !== 'cur' && g[k] && TOOLS.some(t => t.id === g[k] && t.g === k)) GROUPS[k].last = g[k]; }catch(e){}
 const DEF_COLOR = {xabcd:'#42a5f5', abcd:'#26a69a', hch:'#26a69a', tripat:'#ab47bc', elliott:'#42a5f5', abc:'#f0b90b', brush:'#42a5f5', marker:'#f0b90b', ellipse:'#ab47bc', triangle:'#26a69a', emoji:'#d7dce3', zoom:'#42a5f5', tramo:'#42a5f5', info:'#42a5f5', extended:'#42a5f5', angle:'#42a5f5', cross:'#8a94a3', channel:'#42a5f5', regression:'#42a5f5', flat:'#ab47bc', disjoint:'#26a69a', trend:'#42a5f5', ray:'#42a5f5', hline:'#f0b90b', hray:'#f0b90b', vline:'#8a94a3', rect:'#42a5f5', fib:'#8a94a3', vprof:'#42a5f5', fibext:'#8a94a3', note:'#2962ff', arrow:'#d7dce3', arrowUp:'#26a69a', arrowDn:'#ef5350', prange:'#42a5f5', drange:'#42a5f5', long:'#26a69a', short:'#ef5350', text:'#d7dce3'};
 const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
@@ -6996,7 +7055,9 @@ function drawOne(ctx, d, W, H, selected){
     }
     case 'emoji': {
       const b = emojiBox(d); ctx.setLineDash([]); ctx.font = `${b.s}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = css('--ink'); ctx.fillText(d.text || '⭐', b.cx, b.cy + b.s*.06);
+      const im = emoImg(d.text || '⭐');
+      if (im){ ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, b.cx - b.s/2, b.cy - b.s/2, b.s, b.s); ctx.restore(); }
+      else { ctx.fillStyle = css('--ink'); ctx.fillText(d.text || '⭐', b.cx, b.cy + b.s*.06); }
       if (selected){ ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1; ctx.strokeRect(b.x, b.y, b.w, b.h); }
       break;
     }
@@ -7331,7 +7392,7 @@ function setTool(id){
 const endTool = t => setTool(stayDraw && !isTemp(t) ? t : 'cursor');
 const act = (a, ico, name, small, cur, dis) => `<button role="menuitem" data-act="${a}"${cur == null ? '' : ` aria-current="${!!cur}"`}${dis ? ' disabled' : ''}>${svgI(ico)}<span>${name}${small ? `<small>${small}</small>` : ''}</span></button>`;
 const MENUS = {
-  emoji: () => Object.entries(EMOJIS).map(([k, v]) => `<h3>${k}</h3><div class="emo">${v.map(e => `<button role="menuitem" data-emoji="${e}" aria-label="${e}">${e}</button>`).join('')}</div>`).join(''),
+  emoji: () => '<div class="emoTop"><input id="emoQ" type="search" placeholder="Buscar: toro, alerta, dinero…" aria-label="Buscar emoji" autocomplete="off" spellcheck="false"><div class="emoCat" id="emoCat"></div></div><div id="emoList"></div>',
   magnet: () => '<h3>Imán</h3>' + act('mag1', 'magnet', 'Imán débil', 'Se pega a la vela solo si estás cerca', magnet && !magnetStrong) + act('mag2', 'magnet2', 'Imán fuerte', 'Se pega siempre a la apertura, máximo, mínimo o cierre', magnet && magnetStrong) + act('mag0', 'cursor', 'Sin imán', 'El punto queda justo donde haces clic', !magnet),
   hide: () => { const f = FOCUS.on, n = cfg.inds.length + cfg.scripts.length; return '<h3>Mostrar u ocultar</h3>'
     + act('hdw', hideDrawings ? 'eye' : 'eyeoff', hideDrawings ? 'Mostrar los dibujos' : 'Ocultar los dibujos', '', null, f)
@@ -7360,18 +7421,21 @@ function menuAct(a){
   if (a === 'cind') removeAllIndicators(false);
   if (a === 'cdw' && drawings.length){ const n = drawings.length; snapshot(); drawings = []; selId = null; saveDrawings(); syncDtb(); drawLayer.update(); toast(`${n} dibujo${n === 1 ? '' : 's'} quitado${n === 1 ? '' : 's'}`, 'Ctrl + Z para deshacer', 'info', 4000); }
 }
+let menuTop = 0;
+// A la altura de su icono, pero siempre entero dentro de la pantalla
+function placeMenu(){ const m = $('tmenu'); m.style.top = Math.max(6, Math.min(menuTop, m.parentElement.clientHeight - m.offsetHeight - 6)) + 'px'; }
 function openMenu(g, btn){
   const m = $('tmenu');
   if (m.classList.contains('open') && m.dataset.g === g){ closeMenu(); return; }
   closeMenu(); m.dataset.g = g;
-  if (MENUS[g]) m.innerHTML = MENUS[g]();
+  if (MENUS[g]){ m.innerHTML = MENUS[g](); if (g === 'emoji'){ emoLoad(); emoRender(); $('emoQ').addEventListener('input', () => { emoRender(); m.scrollTop = 0; }); } }
   else { let sec = null; m.innerHTML = TOOLS.filter(t => t.g === g).map(t => {
     const h = t.s || GROUPS[g].name, head = h !== sec ? `${sec ? '<hr>' : ''}<h3>${h}</h3>` : ''; sec = h;
     return head + `<button role="menuitem" data-pick="${t.id}" aria-current="${t.id === tool}">${svgI(t.id)}<span>${t.name}</span>${t.key ? `<span class="k">${t.key}</span>` : ''}</button>`; }).join(''); }
-  const top = (btn.closest('.tg') || btn).getBoundingClientRect().top - $('tools').getBoundingClientRect().top;
-  m.classList.add('open'); m.scrollTop = 0;
-  m.style.top = Math.max(6, Math.min(top, m.parentElement.clientHeight - m.offsetHeight - 6)) + 'px';
+  menuTop = (btn.closest('.tg') || btn).getBoundingClientRect().top - $('tools').getBoundingClientRect().top;
+  m.classList.add('open'); m.scrollTop = 0; placeMenu();
   btn.setAttribute('aria-expanded', 'true');
+  if (g === 'emoji'){ deskFocus($('emoQ'), {preventScroll:true}); return; }
   const f = m.querySelector('button:not(:disabled)'); if (f) f.focus({preventScroll:true});
 }
 function closeMenu(){
@@ -7391,12 +7455,29 @@ $('tools').addEventListener('contextmenu', e => {
 });
 $('tmenu').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.emocat){
+    if ($('emoQ').value){ $('emoQ').value = ''; emoRender(); }
+    const m = $('tmenu'), h = m.querySelector(`[data-cat="${b.dataset.emocat}"]`);
+    if (h) m.scrollTop += h.getBoundingClientRect().top - m.querySelector('.emoTop').getBoundingClientRect().bottom - 4;
+    return;
+  }
   closeMenu();
-  if (b.dataset.emoji){ emojiSel = b.dataset.emoji; setTool('emoji'); }
+  if (b.dataset.emoji){ emojiSel = b.dataset.emoji; EMO.recent = [emojiSel, ...EMO.recent.filter(x => x !== emojiSel)].slice(0, 9); emoSave(); setTool('emoji'); }
   else if (b.dataset.act) menuAct(b.dataset.act);
   else if (b.dataset.pick) setTool(b.dataset.pick);
 });
 $('tmenu').addEventListener('keydown', e => {
+  if ($('tmenu').dataset.g === 'emoji' && /^(Arrow|Enter$)/.test(e.key)){          // rejilla de emojis: flechas en las cuatro direcciones, Intro elige
+    const it = [...$('emoList').querySelectorAll('button')], q = $('emoQ'), k = it.indexOf(document.activeElement);
+    if (k < 0 && e.target !== q) return;
+    if (k < 0){ if (e.key === 'ArrowDown' && it[0]) it[0].focus(); else if (e.key === 'Enter' && q.value.trim() && it[0]) it[0].click(); else return; }
+    else if (e.key === 'Enter') return;
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ const t = it[k + (e.key === 'ArrowRight' ? 1 : -1)]; if (t) t.focus(); }
+    else { const down = e.key === 'ArrowDown', a = it[k].getBoundingClientRect(); let best = null, bd = 1e9;
+      for (const b of it){ const c = b.getBoundingClientRect(), dy = down ? c.top - a.top : a.top - c.top; if (dy < 4) continue; const w = dy*10 + Math.abs(c.left - a.left); if (w < bd){ bd = w; best = b; } }
+      (best || (down ? it[k] : q)).focus(); }
+    e.preventDefault(); e.stopPropagation(); return;
+  }
   const items = [...$('tmenu').querySelectorAll('button:not(:disabled)')], i = items.indexOf(document.activeElement);
   if (e.key === 'ArrowDown'){ e.preventDefault(); items[(i + 1) % items.length].focus(); }
   if (e.key === 'ArrowUp'){ e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
@@ -7478,13 +7559,13 @@ function syncDtbBase(){
   const d = getSel(), bar = $('dtb'), L = selLevel;
   bar.classList.toggle('show', (!!d && !hideDrawings) || !!L);
   if (L){
-    $('dtbColor').value = L.c || '#f0b90b'; $('dtbWidth').value = L.w || 1; $('dtbStyle').value = L.s || 'solid';
+    $('dtbColor').value = L.c || '#f0b90b'; dtbSizes(false); $('dtbWidth').value = L.w || 1; $('dtbStyle').value = L.s || 'solid';
     $('dtbColor').style.display = $('dtbStyle').style.display = $('dtbWidth').style.display = '';
     $('dtbExtL').style.display = 'none'; $('dtbText').style.display = ''; $('dtbSwing').style.display = 'none';
     return;
   }
   if (!d) return;
-  $('dtbColor').value = d.color; $('dtbWidth').value = d.width || 1; $('dtbStyle').value = d.style || 'solid';
+  dtbSizes(d.type === 'emoji'); $('dtbColor').value = d.color; $('dtbWidth').value = d.width || 1; $('dtbStyle').value = d.style || 'solid';
   const pos = d.type === 'long' || d.type === 'short';
   const emo = d.type === 'emoji', fre = isFree(d);
   $('dtbColor').style.display = pos || emo ? 'none' : '';
@@ -7497,6 +7578,12 @@ function syncDtbBase(){
   $('dtbSwing').style.display = d.type === 'long' || d.type === 'short' ? '' : 'none';
   $('dtbCalc').style.display = d.type === 'long' || d.type === 'short' ? '' : 'none';
 }
+// El mismo desplegable sirve para el grosor de las líneas y para el tamaño de los emojis
+function dtbSizes(emo){
+  const w = $('dtbWidth'), k = emo ? 'emo' : 'px'; if (w.dataset.k === k) return;
+  w.dataset.k = k; w.setAttribute('aria-label', emo ? 'Tamaño' : 'Grosor'); w.title = emo ? 'Tamaño del emoji' : '';
+  w.innerHTML = (emo ? EMO_SIZES : [1, 2, 3, 4].map(n => [n, n + ' px'])).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+}
 const editSel = fn => { const d = getSel(); if (!d) return; snapshot(); fn(d); saveDrawings(); drawLayer.update(); };
 const editLevel = fn => { snapshot(true); fn(selLevel); saveLevels(); drawLevels(); if ($('lv').classList.contains('open')) renderLevelList(); };
 $('dtbColor').addEventListener('change', e => selLevel ? editLevel(l => l.c = e.target.value) : editSel(d => d.color = e.target.value));
@@ -7504,7 +7591,7 @@ $('dtbColor').addEventListener('input', e => {
   if (selLevel){ selLevel.c = e.target.value; drawLevels(); return; }
   const d = getSel(); if (d){ d.color = e.target.value; drawLayer.update(); }
 });
-$('dtbWidth').addEventListener('change', e => selLevel ? editLevel(l => l.w = +e.target.value) : editSel(d => d.width = +e.target.value));
+$('dtbWidth').addEventListener('change', e => selLevel ? editLevel(l => l.w = +e.target.value) : editSel(d => { d.width = +e.target.value; if (d.type === 'emoji'){ EMO.size = d.width; emoSave(); } }));
 $('dtbStyle').addEventListener('change', e => selLevel ? editLevel(l => l.s = e.target.value) : editSel(d => d.style = e.target.value));
 $('dtbExt').addEventListener('change', e => editSel(d => d.ext = e.target.checked));
 $('dtbDel').addEventListener('click', () => deleteSel());
@@ -7594,7 +7681,7 @@ function newDrawing(type, a){
   const d = {id: 'd' + (uid++).toString(36), type, pts:[{...a}], color:DEF_COLOR[type] || '#42a5f5', width:1, style:'solid', ext:false};
   const n = TOOLS.find(t => t.id === type).n;
   for (let i = 1; i < n; i++) d.pts.push({...a});
-  if (type === 'emoji') d.text = emojiSel;
+  if (type === 'emoji'){ d.text = emojiSel; d.width = EMO.size; }
   if (type === 'brush') d.width = 2;
   if (type === 'long' || type === 'short') d.pts.push({...a});
   return d;
@@ -9460,7 +9547,7 @@ function dsPaint(){
   // en la repetición no se enseñan (serían datos del futuro); con más de 2 min sin respuesta tampoco (serían viejos)
   if (cfg.dayStats !== false && !EMB && !RP && barsKey && d && last && Date.now() - d.at < 120000){
     const per = yh ? 'hoy' : '24 h', when = yh ? 'en la sesión de hoy' : 'en las últimas 24 horas', q = yh ? '' : dsQuote(cfg.symbol);
-    const it = (name, short, val, tip, cls) => { h += `<span title="${esc(tip)}"><small><span class="l">${name}</span><span class="s">${short}</span></small><b${cls ? ` class="${cls}"` : ''}>${val}</b></span>`; };
+    const it = (name, short, val, tip, cls, btn) => { h += `<${btn ? `button type="button" id="dsFund" aria-haspopup="dialog" aria-expanded="${FR.open}"` : 'span'} title="${esc(tip)}"><small><span class="l">${name}</span><span class="s">${short}</span></small><b${cls ? ` class="${cls}"` : ''}>${val}</b></${btn ? 'button' : 'span'}>`; };
     if (d.hi) it('Máx. ' + per, `Máx.<span class="x"> ${per}</span>`, fmt(yh ? d.hi : Math.max(d.hi, last.close)), `Precio más alto ${when}.`);
     if (d.lo) it('Mín. ' + per, `Mín.<span class="x"> ${per}</span>`, fmt(yh ? d.lo : Math.min(d.lo, last.close)), `Precio más bajo ${when}.`);
     if (d.vol) it('Volumen ' + per, `Vol.<span class="x"> ${per}</span>`, dsMoney(d.vol) + (q ? `<span class="l"> ${q}</span>` : ''), yh ? 'Títulos o contratos negociados en la sesión de hoy.' : `Dinero negociado ${when} en ${MARKET_LABEL[cfg.market]}. «M» = millones; «mil M» = miles de millones.`);
@@ -9469,10 +9556,10 @@ function dsPaint(){
       const cd = left >= 0 ? ` · ${left >= 60 ? Math.floor(left/60) + ' h ' : ''}${left % 60} min` : '';
       it((f.paid ? 'Último cobro financ.' : 'Financiación') + cd, `Financ.<span class="x">${cd}</span>`, (z ? '' : f.pct > 0 ? '+' : '−') + numES(Math.abs(f.pct), 4) + ' %',
         (f.paid ? 'La del último cobro. ' : '') + `Tasa de financiación (funding): lo que se pagan entre sí largos y cortos${f.hours ? ` cada ${f.hours} h` : ''}. ` + (z ? 'Ahora nadie paga.' : f.pct > 0 ? 'Positiva: los largos pagan a los cortos.' : 'Negativa: los cortos pagan a los largos.') + (cd ? ` Próximo cobro en ${cd.slice(3)}.` : ''),
-        z ? '' : f.pct > 0 ? 'up' : 'down');
+        z ? '' : f.pct > 0 ? 'up' : 'down', false);
     }
   }
-  if (h !== DS.html){ DS.html = h; el.innerHTML = h; el.hidden = !h; }
+  if (h !== DS.html){ const foc = document.activeElement && document.activeElement.id === 'dsFund'; DS.html = h; el.innerHTML = h; el.hidden = !h; if (foc && $('dsFund')) $('dsFund').focus({preventScroll:true}); }
   dsFit();
 }
 // Que la barra de arriba no se parta en dos filas por estos datos: se aprieta solo lo necesario
@@ -9484,8 +9571,93 @@ function dsFit(){
   const kids = [...hd.children], two = () => { const v = kids.filter(e => e.offsetHeight), m = e => e.offsetTop + e.offsetHeight/2; return v.some(e => Math.abs(m(e) - m(v[0])) > 14); };
   for (const c of L){ if (!two()) break; R.add(c); }
 }
-function dsSet(on){ cfg.dayStats = on; store.save(cfg); $('dayStatsOn').checked = on; DS.t = 0; dsLoad(); dsPaint(); }
-setInterval(() => { dsLoad(); dsPaint(); }, 1000);
+/* Últimas 30 tasas de financiación: se abren al pulsar «Financiación» y dicen si va subiendo o bajando.
+   Las barras y la tendencia usan las 30; la lista enseña solo las 10 últimas.
+   Todo en %: el historial de Bitunix ya viene así (0.01 = 0,01 %); el de Binance viene en tanto por uno. */
+const FR_N = 30, FR_ROWS = 10;
+const FR = {open:false, key:'', list:null, src:'', err:false, t:0, html:''};
+const frZero = v => Math.abs(v) < 0.00005, frPct = v => (frZero(v) ? '' : v > 0 ? '+' : '−') + numES(Math.abs(v), 4) + ' %';
+async function frBinance(sym){
+  const d = await dsJson('https://fapi.binance.com/fapi/v1/fundingRate?limit=' + FR_N + '&symbol=' + encodeURIComponent(sym));
+  return (Array.isArray(d) ? d : []).map(x => ({t:+x.fundingTime, v:x.fundingRate*100}));
+}
+async function frFetch(market, sym){            // → {src, list} con lo más nuevo primero
+  let list, src = market;
+  if (market === 'bitunix'){
+    try{ list = ((await bitunixGet('/api/v1/futures/market/get_funding_rate_history', {symbol:sym, limit:FR_N})) || []).map(x => ({t:+x.fundingTime, v:+x.fundingRate})); }
+    catch(e){ if (APP) throw e; list = await frBinance(sym); src = 'futures'; }      // web: si el intermediario no deja leerlo, las de Binance (y se avisa)
+  } else list = await frBinance(sym);
+  return {src, list:list.filter(x => x.t > 0 && isFinite(x.v)).sort((a, b) => b.t - a.t).slice(0, FR_N)};
+}
+// Tendencia: media de la mitad más nueva contra la de la mitad más vieja. Cambios pequeños (menos del 20 % de lo normal) no cuentan
+function frTrend(list){
+  const h = Math.floor(list.length/2), avg = a => a.reduce((s, x) => s + x.v, 0)/a.length; if (h < 2) return null;
+  const now = avg(list.slice(0, h)), old = avg(list.slice(-h)), d = now - old, thr = Math.max(0.0005, 0.2*avg(list.map(x => ({v:Math.abs(x.v)}))));
+  const who = now > 0 ? 'los largos' : 'los cortos';
+  let t, x;
+  if (Math.abs(d) < thr){ t = '→ Estable'; x = Math.abs(now) < 0.0005 ? 'Está casi a cero: nadie paga apenas.' : `No sube ni baja con claridad. De media pagan ${who}.`; }
+  else {
+    t = d > 0 ? '↗ Subiendo' : '↘ Bajando';
+    if (now > 0 !== old > 0) x = now > 0 ? 'Ha pasado de negativa a positiva: antes pagaban los cortos y ahora los largos.' : 'Ha pasado de positiva a negativa: antes pagaban los largos y ahora los cortos.';
+    else x = Math.abs(now) > Math.abs(old) ? `${who[0].toUpperCase() + who.slice(1)} pagan cada vez más.` : `Va hacia cero: ${who} pagan cada vez menos.`;
+  }
+  return {t, x, now, old, h};
+}
+const frPop = document.createElement('div');
+frPop.id = 'frPop'; frPop.setAttribute('role', 'dialog'); frPop.setAttribute('aria-label', 'Últimas tasas de financiación'); frPop.hidden = true; document.body.append(frPop);
+function frRender(){
+  const L = FR.list, sym = FR.key.split(':')[1], f = DS.key === FR.key && DS.d && DS.d.fund;
+  const cls = v => frZero(v) ? '' : v > 0 ? 'up' : 'down', pays = v => frZero(v) ? 'nadie paga' : v > 0 ? 'pagan los largos' : 'pagan los cortos';
+  let h = `<div class="frH"><span>Financiación <small>${esc(sym)}${FR.src ? ' · ' + MARKET_LABEL[FR.src] : ''}</small></span><button type="button" data-fr="x" aria-label="Cerrar">×</button></div>`;
+  if (!L) h += FR.err ? '<p>No se ha podido leer el historial de este par.</p><button type="button" class="frGo" data-fr="go">Reintentar</button>' : '<p class="mut">Cargando las últimas tasas…</p>';
+  else if (!L.length) h += '<p>Este par todavía no tiene cobros de financiación.</p>';
+  else {
+    const T = frTrend(L), n = L.length, span = k => { const d = Math.round((L[0].t - L[k-1].t)/86400000 + (n > 1 ? (L[0].t - L[1].t)/86400000 : 0)); return d < 1 ? 'menos de 1 día' : d === 1 ? '1 día' : d + ' días'; }, day = t => new Date(t).toLocaleString('es-ES', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+    if (FR.src !== FR.key.split(':')[0]) h += '<p class="mut">Desde la web no se puede leer el historial de Bitunix: estas son las de <b>Binance Futuros</b>, que pueden ser distintas.</p>';
+    h += T ? `<p class="frT"><b>${T.t}</b>${T.x}</p><p class="mut">Media de los ${T.h} últimos cobros (${span(T.h)}): ${frPct(T.now)}. De los ${T.h} ${n % 2 ? 'primeros' : 'anteriores'}: ${frPct(T.old)}.</p>` : '<p class="mut">Hay muy pocos cobros para ver una tendencia.</p>';
+    const up = Math.max(0, ...L.map(x => x.v)), dn = Math.max(0, ...L.map(x => -x.v)), all = up + dn || 1, z = up/all*100;
+    h += '<div class="frC" aria-hidden="true">' + [...L].reverse().map((x, i) => { const p = Math.max(1.5, Math.abs(x.v)/all*100); return `<i${x.v < 0 ? ' class="n"' : ''} title="${day(x.t)}: ${frPct(x.v)}" style="left:${(i + 0.1)*100/n}%;width:${80/n}%;height:${p}%;top:${x.v < 0 ? z : z - p}%"></i>`; }).join('') + `<u style="top:${z}%"></u></div><div class="frX"><span>${n > 1 ? 'Hace ' + span(n) : ''}</span><span>Último cobro</span></div>`;
+    h += '<table>';
+    if (f && !f.paid && f.next > serverNow()) h += `<tr><td>Próximo cobro</td><td class="${cls(f.pct)}">${frPct(f.pct)}</td><td>aún puede cambiar</td></tr>`;
+    h += L.slice(0, FR_ROWS).map(x => `<tr><td>${day(x.t)}</td><td class="${cls(x.v)}">${frPct(x.v)}</td><td>${pays(x.v)}</td></tr>`).join('') + '</table>';
+    const sum = L.reduce((s, x) => s + x.v, 0), usd = numES(Math.abs(sum)*10, 2);
+    if (Math.abs(sum)*10 >= 0.005) h += `<p>Sumando ${n === 1 ? 'este cobro' : `los ${n} cobros de las barras`}, una posición de 1.000 USDT <b>en largo</b> habría ${sum > 0 ? 'pagado' : 'cobrado'} unos ${usd} USDT (y en corto, ${sum > 0 ? 'cobrado' : 'pagado'} lo mismo).</p>`;
+    h += '<p class="mut"><b>¿Para qué sirve?</b> Para ver hacia qué lado se carga la gente. Muy positiva y subiendo: hay muchos largos y mantenerlos sale caro. Negativa y bajando: lo mismo con los cortos. No dice por sí sola hacia dónde irá el precio.</p>';
+  }
+  if (h !== FR.html){ const y = frPop.scrollTop; FR.html = h; frPop.innerHTML = h; frPop.scrollTop = y; }
+}
+function frPlace(){
+  const b = $('dsFund'); if (!b || frPop.hidden) return;
+  const r = b.getBoundingClientRect(), top = Math.max(8, Math.min(r.bottom + 6, innerHeight - 200));
+  frPop.style.left = Math.max(8, Math.min(r.left - 12, innerWidth - frPop.offsetWidth - 8)) + 'px';
+  frPop.style.top = top + 'px'; frPop.style.maxHeight = innerHeight - top - 8 + 'px';
+}
+async function frLoad(){
+  const key = FR.key; FR.t = Date.now(); FR.err = false;
+  try{ const d = await frFetch(...key.split(':')); if (FR.key !== key) return; FR.list = d.list; FR.src = d.src; }
+  catch(e){ if (FR.key !== key) return; FR.err = true; }        // si ya había una lista buena, se queda
+  if (FR.open){ frRender(); frPlace(); }
+}
+function frOpen(on){
+  FR.open = on; frPop.hidden = !on;
+  if (on){
+    if (FR.key !== dsKey()){ FR.key = dsKey(); FR.list = null; FR.src = ''; }
+    FR.html = ''; frLoad(); frRender(); frPlace();
+  }
+  dsPaint();
+}
+function frTick(){                               // abierta: se pone al día sola cada minuto; al cambiar de par o entrar en la repetición se cierra
+  if (!FR.open) return;
+  if (FR.key !== dsKey() || RP || EMB) return frOpen(false);
+  if (!document.hidden && Date.now() - FR.t > 60000) frLoad(); else frRender();
+}
+$('dayStats').addEventListener('click', e => { if (e.target.closest('#dsFund')) frOpen(!FR.open); });
+frPop.addEventListener('click', e => { const b = e.target.closest('[data-fr]'); if (!b) return; if (b.dataset.fr === 'x') frOpen(false); else { FR.html = ''; frLoad(); frRender(); } });
+addEventListener('pointerdown', e => { if (FR.open && !frPop.contains(e.target) && !(e.target.closest && e.target.closest('#dsFund'))) frOpen(false); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && FR.open){ e.stopImmediatePropagation(); e.preventDefault(); frOpen(false); if ($('dsFund')) $('dsFund').focus(); } }, true);
+addEventListener('resize', frPlace);
+function dsSet(on){ if (!on && FR.open) frOpen(false); cfg.dayStats = on; store.save(cfg); $('dayStatsOn').checked = on; DS.t = 0; dsLoad(); dsPaint(); }
+setInterval(() => { dsLoad(); dsPaint(); frTick(); }, 1000);
 function barAt(t){
   // búsqueda binaria de la vela con time <= t
   let lo = 0, hi = bars.length-1, res = null;
@@ -14424,7 +14596,7 @@ function obFeatures(){
   F.push({k:'lqp', on:!!(cfg.lq && cfg.lq.panel), name:'Panel de liquidaciones', help:HELP.lqPanel, off(){ lqSet({panel:false}); }});
   // marcas que ponen otros paneles sobre el gráfico
   const vis = id => { const el = $(id); return !!(el && !el.hidden && el.offsetParent !== null); };
-  F.push({k:'vgbox', on:vis('vgBox'), name:'Tabla «Resumen» (panel Resumen y avisos)', help:'La tabla de abajo a la izquierda: cómo está cada cosa que vigilas en cada temporalidad (verde alcista, rojo bajista, amarillo evento, gris nada). Al quitarla, los avisos siguen funcionando; se vuelve a poner en Resumen y avisos → «Tabla sobre el gráfico».', off(){ cfg.vg.box = false; store.save(cfg); vgRender(); }});
+  F.push({k:'vgbox', on:vis('vgBox'), name:'Tabla «Resumen» (panel Resumen y avisos)', help:'La tabla de la franja de abajo: cómo está cada cosa que vigilas en cada temporalidad (verde alcista, rojo bajista, amarillo evento, gris nada). Al quitarla, los avisos siguen funcionando; se vuelve a poner en Resumen y avisos → «Tabla sobre el gráfico».', off(){ cfg.vg.box = false; store.save(cfg); vgRender(); }});
   F.push({k:'prevc', on:!!yPrevLine, name:'Línea «Cierre anterior»', help:'Línea discontinua gris con el cierre de la sesión anterior (solo en Yahoo: acciones, índices, divisas). Se vuelve a poner en Ctrl + K → «cierre anterior».', off(){ cfg.prevClose = false; store.save(cfg); if (yPrevLine){ try{ candles.removePriceLine(yPrevLine); }catch(e){} yPrevLine = null; } }});
   F.push({k:'bx', on:!!(cfg.bx && cfg.bx.chart && cfg.market === 'bitunix' && typeof bx !== 'undefined' && bx.connected), name:'Posiciones y órdenes de Bitunix', help:HELP.bxChart, off(){ cfg.bx.chart = false; store.save(cfg); try{ bxDrawLines(); syncCfgUI(); }catch(e){} }});
   return F;
@@ -18201,11 +18373,18 @@ function vgCombos(){
 }
 // --- tabla sobre el gráfico ---
 const vgBox = document.createElement('div'); vgBox.id = 'vgBox'; vgBox.hidden = true; $('wrap').append(vgBox);
-vgBox.addEventListener('click', e => { if (e.target.closest('.vgOpen')) openVg(true); if (e.target.closest('.vgMin')){ vgMiniSet(!vgMini()); store.save(cfg); vgRender(); } });
+vgBox.addEventListener('click', e => { if (e.target.closest('.vgOpen')) return openVg(true); if (e.target.closest('.vgMin') || e.target.closest('.vgH')){ vgMiniSet(!vgMini()); store.save(cfg); vgRender(); } });
+// La franja reserva su altura debajo del gráfico (0 si está oculta) y se reparte en columnas según el ancho que haya
+const vgFit = () => $('wrap').style.setProperty('--vgh', vgBox.offsetHeight + 'px');
+new ResizeObserver(vgFit).observe(vgBox);
+let vgW = 0;
+new ResizeObserver(() => { const w = $('wrap').clientWidth; if (w !== vgW){ vgW = w; try{ vgRender(); }catch(e){} } }).observe($('wrap'));
 /* En el móvil el Resumen sale plegado (deja ver el gráfico); se recuerda aparte de lo que elijas en el PC */
 function vgMob(){ return matchMedia('(max-width:600px)').matches; }
-function vgMini(){ return vgMob() ? cfg.vg.miniMob !== false : !!cfg.vg.mini; }
-function vgMiniSet(v){ if (vgMob()) cfg.vg.miniMob = v; else cfg.vg.mini = v; }
+// En varios gráficos a la vez, cada uno es bajito: también sale plegado y se recuerda aparte
+const vgLow = () => EMB && innerHeight < 460;
+function vgMini(){ return vgMob() ? cfg.vg.miniMob !== false : vgLow() ? cfg.vg.miniLow !== false : !!cfg.vg.mini; }
+function vgMiniSet(v){ if (vgMob()) cfg.vg.miniMob = v; else if (vgLow()) cfg.vg.miniLow = v; else cfg.vg.mini = v; }
 matchMedia('(max-width:600px)').addEventListener('change', () => { try{ vgRender(); }catch(e){} });
 const VG_BUY = ['cdelta', 'cabs', 'cvdiv'];       // necesitan saber qué parte del volumen fue de compra
 function vgWhy(id, tf){
@@ -18218,7 +18397,7 @@ function vgWhy(id, tf){
 function vgCell(r, id, tf){
   if (r === undefined) return '<td class="vgU">…</td>';
   if (r === null) return `<td class="vgU" title="${esc(tf ? vgWhy(id, tf) : 'Sin datos ahora mismo')}">—</td>`;
-  return `<td class="${r.on ? (r.s > 0 ? 'vgUp' : r.s < 0 ? 'vgDn' : 'vgEv') : 'vgOff'}">${esc(r.t || '')}</td>`;
+  return `<td class="${r.on ? (r.s > 0 ? 'vgUp' : r.s < 0 ? 'vgDn' : 'vgEv') : 'vgOff'}" title="${esc(r.t || '')}">${esc(r.t || '')}</td>`;
 }
 function vgRender(){
   if (VG.sym !== cfg.market + ':' + cfg.symbol){ VG.sym = cfg.market + ':' + cfg.symbol; VG.st = {}; VG.comboPrev = {}; VG.t0 = Date.now(); }
@@ -18226,9 +18405,21 @@ function vgRender(){
   if (!cfg.vg.on || !cfg.vg.box || !show.length){ vgBox.hidden = true; } else {
     const live = show.filter(id => vgDef(id).kind === 'live'), tfc = show.filter(id => vgDef(id).kind === 'tf');
     const combos = cfg.vg.combos.filter(c => c.on && c.items.length).map(c => { const k = c.items.filter(vgPiece).length; return `<div class="vgCb${k === c.items.length ? ' full' : ''}">⚡ ${esc(c.name || 'Combinación')}: ${k} de ${c.items.length}</div>`; }).join('');
-    vgBox.innerHTML = `<div class="vgH"><b class="vgOpen" title="Configurar">Resumen · ${esc(cfg.symbol)} ⚙</b><button class="vgMin" title="${vgMini() ? 'Desplegar' : 'Plegar'}">${vgMini() ? '▸' : '▾'}</button></div>` + (vgMini() ? combos :
-      (tfc.length ? `<table><tr><th></th>${tfs.map(t => `<th>${t}</th>`).join('')}</tr>${tfc.map(id => { const own = vgTfsOf(id); return `<tr><td class="vgN" title="${esc(vgDef(id).help)}">${esc(vgDef(id).name)}</td>${tfs.map(t => own.includes(t) ? vgCell(VG.st[id + '|' + t], id, t) : '<td></td>').join('')}</tr>`; }).join('')}</table>` : '') +
-      (live.length ? `<table class="vgLive"><tr><th></th><th>Ahora</th></tr>${live.map(id => `<tr><td class="vgN" title="${esc(vgDef(id).help)}">${esc(vgDef(id).name)}</td>${vgCell(VG.st[id + '|live'])}</tr>`).join('')}</table>` : '') + combos);
+    const mini = vgMini(), W = $('wrap').clientWidth, one = W < 560, tit = `<b class="vgOpen" title="Configurar">Resumen${one && !mini ? '' : ' · ' + esc(cfg.symbol)} ⚙</b>`, cbs = combos ? `<div class="vgCbs">${combos}</div>` : '';
+    const btn = `<button class="vgMin" title="${mini ? 'Desplegar' : 'Plegar'}" aria-label="${mini ? 'Desplegar el Resumen' : 'Plegar el Resumen'}" aria-expanded="${!mini}">${mini ? '▴' : '▾'}</button>`;
+    const old = vgBox.querySelector('.vgBody'), top = old ? old.scrollTop : 0;
+    if (mini) vgBox.innerHTML = `<div class="vgH">${tit}${cbs}</div>` + btn;
+    else {
+      const free = W - 42 - (live.length && !one ? 208 : 0), n = Math.max(1, Math.min(tfc.length, Math.floor(free/(140 + tfs.length*78)))), per = Math.ceil(tfc.length/n), parts = [];
+      for (let i = 0; i < tfc.length; i += per) parts.push(tfc.slice(i, i + per));
+      const row = id => { const own = vgTfsOf(id); return `<tr><td class="vgN" title="${esc(vgDef(id).name + ': ' + vgDef(id).help)}">${esc(vgDef(id).name)}</td>${tfs.map(t => own.includes(t) ? vgCell(VG.st[id + '|' + t], id, t) : '<td></td>').join('')}</tr>`; };
+      const cols = `<colgroup><col style="width:${one ? 31 : 38}%">${tfs.map(() => '<col>').join('')}</colgroup>`;
+      vgBox.innerHTML = '<div class="vgBody">' + parts.map((p, i) => `<table>${cols}<tr><th class="vgT">${i ? '' : tit}</th>${tfs.map(t => `<th>${t}</th>`).join('')}</tr>${p.map(row).join('')}</table>`).join('')
+        + (live.length ? `<table class="vgLive"><colgroup><col style="width:${one ? 31 : 64}%"><col></colgroup><tr><th class="vgT">${tfc.length ? '' : tit}</th><th>Ahora</th></tr>${live.map(id => `<tr><td class="vgN" title="${esc(vgDef(id).name + ': ' + vgDef(id).help)}">${esc(vgDef(id).name)}</td>${vgCell(VG.st[id + '|live'])}</tr>`).join('')}</table>` : '')
+        + '</div>' + cbs + btn;
+      if (top) vgBox.querySelector('.vgBody').scrollTop = top;
+    }
+    vgBox.classList.toggle('one', one);
     vgBox.hidden = false;
   }
   if ($('vg') && $('vg').classList.contains('open')) vgPanelStatus();
