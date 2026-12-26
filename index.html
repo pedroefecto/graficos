@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.127.0">
+<meta name="graficos-version" content="1.129.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -858,7 +858,7 @@ kbd{display:inline-block;min-width:20px;padding:2px 6px;border:1px solid #3a414c
 .iadd{display:flex;align-items:center;justify-content:space-between;gap:10px;height:38px;border:0;background:transparent;text-align:left;cursor:pointer;border-radius:6px;padding:0 10px}
 .iadd:hover,.iadd:focus-visible{background:var(--bg)}
 .iadd small{color:var(--dim);font-size:11px;white-space:nowrap}
-.ion{display:grid;grid-template-columns:minmax(0,1fr) 28px 28px 28px;gap:4px;align-items:center;padding:4px 6px 4px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:13px}
+.ion{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,28px);gap:4px;align-items:center;padding:4px 6px 4px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:13px}
 .ion.hid span{color:var(--dim);text-decoration:line-through}
 .ion button{height:26px;width:28px;padding:0;display:grid;place-items:center;color:var(--dim);cursor:pointer}
 .ion button:hover{color:var(--ink)}
@@ -1058,7 +1058,23 @@ html,body{touch-action:pan-x pan-y}
 header .snapw{display:flex;align-items:center;gap:4px}
   .bdOpt{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0;font-size:12px;color:var(--mut,#8a94a3)} .bdOpt select{margin-left:4px}
   .wcVok{color:var(--up,#26a69a);font-style:normal} .wcVwk{color:#ffb74d;font-style:normal} .wcVab{color:#4dd0e1;font-style:normal} b.wcV{font-weight:600;color:var(--ink,#e8eaed)}
-/* Móvil: lo importante primero en la barra de arriba (☰, par, temporalidad y precio); el resto se ve deslizando */
+/* Móvil: en la barra de arriba solo va lo que cabe entero (☰, par, temporalidad y precio); los demás botones están en ☰
+   y los datos del día salen debajo al tocar el precio */
+.rbMob{display:none!important}
+@media(max-width:600px){
+.ux-rbar .rbMob{display:grid!important}.ux-rbar hr.rbMob{display:block!important}
+header{display:grid;grid-template-columns:auto minmax(0,auto) auto minmax(max-content,1fr);overflow:hidden}
+header .udw,header .spacer,header .lay,#ctBtn,#fullBtn,#snapBtn,#refreshBtn{display:none!important}
+header .ctw,header .snapw{position:absolute}
+#symBtn{min-width:0;overflow:hidden}#symBtn #symbol{min-width:0}
+header .price{flex-direction:column;align-items:flex-start!important;justify-content:center;gap:0!important;min-height:36px;cursor:pointer}
+header .price #last{font-size:16px;line-height:19px}header .price #chg{line-height:14px}
+.ds-has header .price #chg::after{content:' ▾';color:var(--dim)}.ds-has.ds-open header .price #chg::after{content:' ▴'}
+#dayStats{display:none!important}
+.ds-open:not(.emb) #dayStats:not([hidden]){display:flex!important;grid-column:1/-1;width:0;min-width:100%;box-sizing:border-box;justify-content:space-between;gap:8px!important;padding:3px 2px 1px!important;border-top:1px solid var(--line)}
+#dayStats .l{display:none}#dayStats .s{display:inline}#dayStats .x{display:none}
+}
+@media(max-width:600px) and (max-height:800px){.ux-labels.ux-rbar #rbar button{height:44px!important}}
 @media(max-width:600px){
 header .sym{display:contents}
 #rbMenuBtn{order:-10}#symBtn{order:-9;display:grid;grid-template-columns:auto auto;gap:1px 6px;height:36px;padding:0 7px;align-content:center}
@@ -1507,7 +1523,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
   </aside>
   <aside id="wl" aria-label="Lista de seguimiento">
     <h2><span>Seguimiento</span><button id="wlClose" aria-label="Cerrar" title="Cerrar">×</button></h2>
-    <div class="mktT" title="Vista del mercado cripto entero: dominancia de BTC y ETH y capitalización total (market cap = precio × monedas que hay). Clic en cualquiera: su gráfico">Market overview</div>
+    <div class="mktT" title="Vista del mercado cripto entero: dominancia de BTC y ETH y capitalización total (market cap = precio × monedas que hay). Clic en cualquiera: su gráfico">Mercado cripto</div>
     <div id="mkt" class="mkt">
       <div data-tv="BTC.D" role="link" tabindex="0" title="Dominancia de Bitcoin: qué parte de todo el dinero en cripto está en BTC. Clic: ver su gráfico"><span>BTC.D</span><b id="mkBtcD">—</b></div><div data-tv="ETH.D" role="link" tabindex="0" title="Dominancia de Ethereum. Clic: ver su gráfico"><span>ETH.D</span><b id="mkEthD">—</b></div><div data-tv="TOTAL" role="link" tabindex="0" title="Lo que valen todas las criptomonedas juntas y su cambio en 24 h. Clic: ver su gráfico"><span>TOTAL</span><b id="mkTot">—</b><small id="mkTotC"></small></div>
     </div>
@@ -1780,8 +1796,9 @@ Se abre con **F1**, con **Más → Guía de uso** (los tres puntos, abajo en la 
 - Al abrir Indicadores, el Manual, el editor de scripts o los ajustes de un indicador, **el teclado no sale solo**: sale cuando tocas el cuadro donde quieres escribir. Así ves el panel entero desde el principio.
 - El buscador de pares y la paleta de búsqueda sí abren el teclado, porque ahí lo normal es escribir.
 - El gráfico se acerca y se aleja con dos dedos; la página entera no se mueve.
-- **Botón ☰ (arriba a la izquierda):** en el móvil la barra de paneles de la derecha (indicadores, alertas, ajustes, manual…) está escondida para que el gráfico use todo el ancho. Pulsa ☰ para sacarla; al elegir un panel o tocar fuera, se esconde sola. Si sale un **punto amarillo** en ☰, tienes avisos sin leer en la campana.
-- **Barra de arriba:** en el móvil se ve siempre lo importante, en este orden: ☰, el par, la **temporalidad** (toca «15m» y elige otra en la lista) y el **precio** con su cambio en 24 h. El resto (pantalla completa, captura, mercado, tipo de gráfico, actualizar) está a la derecha: desliza la barra con el dedo para verlo.
+- **Botón ☰ (arriba a la izquierda):** en el móvil la barra de paneles de la derecha (tipo de gráfico, captura, indicadores, alertas, ajustes, manual…) está escondida para que el gráfico use todo el ancho. Pulsa ☰ para sacarla; al elegir un panel o tocar fuera, se esconde sola. Si sale un **punto amarillo** en ☰, tienes avisos sin leer en la campana.
+- **Barra de arriba:** en el móvil se ve siempre lo importante, en este orden: ☰, el par, la **temporalidad** (toca «15m» y elige otra en la lista) y el **precio** con su cambio en 24 h. Cabe entera, sin deslizar. **¿Y los demás botones?** Tipo de gráfico («Velas»), captura, pantalla completa y actualizar son los primeros de ☰.
+- **Datos del día:** toca el **precio** y salen debajo el máximo, el mínimo, el volumen de 24 h y la financiación. Tócalo otra vez para esconderlos; se queda como lo dejes.
 - **Dibujar con el dedo:** el **lápiz** está en la esquina de abajo a la derecha, al lado de ⟲. Van en el hueco que queda entre los precios y las horas, así no tapan el RSI ni ningún indicador. Lo tienes explicado en «Dibujar en el móvil» (sección 4).
 - Los menús de **Captura** y **Tipo de gráfico** se abren justo debajo de la barra.
 - **Paneles desde abajo:** en el móvil cada panel (Seguimiento, Alertas, Ajustes, Resumen y avisos…) sube desde abajo, ocupa todo el ancho y deja ver el gráfico arriba. El título con **Cerrar** se queda fijo arriba aunque bajes por el panel. Seguimiento tiene filas más grandes y una × en cada par para quitarlo.
@@ -1936,7 +1953,7 @@ Mientras está abierto cambian los números pero **las filas no se mueven**, par
 - El **%** que va junto al precio es el cambio en esas mismas 24 horas. Sale igual en todas las temporalidades.
 - Son siempre del **mercado elegido**: con Bitunix, los de Bitunix. En Binance Spot no hay financiación.
 - En **Bolsa y forex** (Yahoo) son los de la sesión de hoy; en las divisas no hay volumen.
-- En la repetición de mercado y con varios gráficos a la vez no salen. En el iPhone, desliza la barra de arriba para verlos; con Bitunix, la financiación que sale ahí es la del **último cobro** (la del próximo solo se puede leer desde el PC).
+- En la repetición de mercado y con varios gráficos a la vez no salen. En el iPhone, toca el precio para verlos; con Bitunix, la financiación que sale ahí es la del **último cobro** (la del próximo solo se puede leer desde el PC).
 - Si la ventana es estrecha, se ponen en dos líneas con el nombre corto (Máx., Mín., Vol., Financ.) para no quitarle sitio al gráfico; el tiempo hasta el próximo cobro sale entonces al pasar el ratón por «Financ.».
 - Pasa el ratón por encima de cada dato para ver su explicación. Se quitan en **Ajustes → Gráfico → Datos del día junto al precio**.
 
@@ -2088,7 +2105,7 @@ Como máximo puedes tener 30 a la vez, y no se repite uno idéntico.
 
 ### La zona 30-70 del RSI
 
-**¿Para qué sirve?** Para ver de un vistazo si el RSI está en su zona normal o en un extremo. El fondo entre 30 y 70 va de otro color, muy suave: si la línea sale por arriba hay sobrecompra, y si sale por abajo, sobreventa.
+**¿Para qué sirve?** Para ver de un vistazo si el RSI está en su zona normal o en un extremo. El fondo entre 30 y 70 va de otro color, muy suave: si la línea sale por arriba hay sobrecompra, y si sale por abajo, sobreventa. En la escala de la derecha verás justo esos números, **70, 50 y 30**; si el valor actual cae encima de uno, ese se aparta o se esconde. El Estocástico y los demás con niveles fijos hacen lo mismo con los suyos.
 
 Para cambiarla, abre los ajustes del RSI (la ruedita, o clic en su nombre): **Zona 30-70**, en «Estilo», elige el color y **Colorear la zona 30-70** la quita o la pone.
 
@@ -2582,7 +2599,7 @@ Sirve para tener a mano las monedas que vigilas, con su precio y su variación (
 2. **Añadir par**: escribe el nombre (por ejemplo SOLUSDT).
 3. Clic en una moneda → la abre en el gráfico.
 4. Arrastra las filas para cambiar el orden. La × la quita de la lista.
-5. Arriba, en el recuadro **Market overview** (vista del mercado cripto entero), **BTC.D** y **ETH.D** son la dominancia de Bitcoin y de Ethereum (qué parte de todo el dinero en cripto está en cada una) y **TOTAL** lo que vale todo el mercado cripto, (su capitalización o «market cap»), con su cambio en 24 h (de CoinGecko, cada 2 minutos). Clic en cualquiera de las tres: se abre su gráfico dentro de la app (es el gráfico gratuito de TradingView), con pestañas para BTC.D, ETH.D, USDT.D, TOTAL, TOTAL2 (sin BTC) y TOTAL3 (sin BTC ni ETH), cada una con su explicación. Dentro cambias la temporalidad; el botón «TradingView ↗» lo abre en el navegador.
+5. Arriba, en el recuadro **Mercado cripto** (vista del mercado cripto entero), **BTC.D** y **ETH.D** son la dominancia de Bitcoin y de Ethereum (qué parte de todo el dinero en cripto está en cada una) y **TOTAL** lo que vale todo el mercado cripto, (su capitalización o «market cap»), con su cambio en 24 h (de CoinGecko, cada 2 minutos). Clic en cualquiera de las tres: se abre su gráfico dentro de la app (es el gráfico gratuito de TradingView), con pestañas para BTC.D, ETH.D, USDT.D, TOTAL, TOTAL2 (sin BTC) y TOTAL3 (sin BTC ni ETH), cada una con su explicación. Dentro cambias la temporalidad; el botón «TradingView ↗» lo abre en el navegador.
 6. **Vista «Velas»**: arriba de la lista, pulsa **Velas** para ver de cada par sus **5 últimas velas cerradas y la que está en curso** (la de la derecha, con borde, que se mueve en directo), con lo que subió o bajó cada una debajo. Arriba eliges la temporalidad: **15m, 1h, 4h o 1D**. Así ves de un vistazo qué monedas llevan varias velas al alza o a la baja. **Clic en las velas** de un par: se ven en grande en un gráfico igual que el principal (con la línea del precio actual, el % de cada vela y lo que falta para que cierre la que está en curso, que se mueve cada segundo), con la apertura, el cierre, el máximo, el mínimo, el rango, el cuerpo y las mechas de cada una; ahí cambias de temporalidad, pasas al par anterior o siguiente con ◀ ▶ (o las flechas del teclado) y **Abrir en el gráfico** lo abre en esa temporalidad. **Mecha larga:** se marca cuando la mecha de arriba o la de abajo es **al menos el 65 % de la vela** y la vela se ha movido **más que cada una de las 4 anteriores** (de máximo a mínimo, en %); también cuando hay mechas largas por los dos lados (cada una al menos un tercio, cuerpo pequeño) en una vela así de grande. Si es la vela en curso, la fila **parpadea en amarillo** (puede rellenarse todavía) y dice **⚡↓ mecha**, **⚡↑ mecha** o **⚡↑↓ mechas**; si es la **última vela ya cerrada**, queda **marcada en amarillo fijo** con «(cerrada)». En la ventana grande sale también el aviso. Lo que dijo el estudio (dic 2026, tus datos): en **4h** ayuda un poco a corto plazo (mecha abajo → algo de rebote en las 3 velas siguientes; mecha arriba → algo de caída en 6 velas), pero es poco, del orden de las comisiones; en **diario y semanal** la mecha abajo fue una trampa (el precio siguió bajando). **Volumen:** debajo de las velas grandes van las **barras de volumen** (más intensas cuanto más volumen), y en cada vela pone cuánto se negoció y **cuántas veces la media de las 20 velas anteriores** (en la que está en curso, al ritmo que lleva; al principio de la vela, solo cuánto lleva). En Binance también dice qué parte fueron **compras y ventas a mercado**. Y te da un veredicto: **✓ acompañada de volumen** (vela con cuerpo grande y más volumen de lo normal: el movimiento tiene fuerza detrás), **⚠ se mueve sin volumen** (cuerpo grande con poco volumen: más débil, más fácil que se dé la vuelta), **⚡ mucho volumen y poco avance** (alguien está absorbiendo: aguanta el precio) y, si sube con más ventas que compras (o al revés), lo avisa. **Lista** vuelve a la vista normal. (No está en Yahoo.)
 7. **Periodo de la variación**: pulsa en «24 h» (arriba de la columna) y elige 5 min, 15 min, 1 h, 4 h, 24 h o 7 días. Así ves qué moneda se está moviendo ahora mismo y cuál está más fuerte o más débil. Se recuerda para la próxima vez. (En Yahoo es siempre la de hoy.)
 
@@ -4084,7 +4101,7 @@ if (typeof module !== 'undefined') module.exports = Pine;
   <ul id="cmdList" role="listbox" aria-label="Resultados"></ul>
   <div class="cmdFt"><span><kbd>↑</kbd><kbd>↓</kbd> moverse</span><span><kbd>Intro</kbd> ejecutar</span><span>Busca paneles, capas, indicadores, ajustes, pares y scripts</span></div></div></div>
 <div id="mkDlg" role="dialog" aria-modal="true" aria-label="Mercado cripto global"><div class="mkBox">
-  <div class="lqmHd"><b>Market overview</b><span id="mkTabs" class="mkTabs"></span><button id="mkExt" class="mkExt" title="Abrir este gráfico en TradingView, en el navegador">TradingView ↗</button><button class="x" id="mkClose" aria-label="Cerrar">×</button></div>
+  <div class="lqmHd"><b>Mercado cripto</b><span id="mkTabs" class="mkTabs"></span><button id="mkExt" class="mkExt" title="Abrir este gráfico en TradingView, en el navegador">TradingView ↗</button><button class="x" id="mkClose" aria-label="Cerrar">×</button></div>
   <p class="lqmHelp" id="mkHelp"></p>
   <div class="mkFrame"><iframe id="mkIfr" title="Gráfico" referrerpolicy="no-referrer-when-downgrade" allowtransparency="true"></iframe></div></div></div>
 <div id="lqmDlg" role="dialog" aria-modal="true" aria-labelledby="lqmTitle"><div class="lqmBox">
@@ -4997,6 +5014,11 @@ function numES(v, prec){
 }
 const esFmt = prec => ({type:'custom', minMove:1/10**prec, formatter: v => numES(v, prec)});
 const OSC_FMT = esFmt(2);
+// Volumen en la escala de la derecha, con coma y sin ceros de más: 1,5K · 20M
+const VOL_FMT = {type:'custom', minMove:0.01, formatter: v => {
+  const a = Math.abs(v), [d, u] = a >= 1e9 ? [1e9, 'B'] : a >= 1e6 ? [1e6, 'M'] : a >= 1e3 ? [1e3, 'K'] : [1, ''];
+  return (v < 0 ? '−' : '') + numES(a/d, 2).replace(/,(\d*?)0+$/, (m, k) => k ? ',' + k : '') + u;
+}};
 
 const IND_DEFS = [
   // ---------- Medias y tendencia ----------
@@ -5464,7 +5486,7 @@ const candles = chart.addSeries(LW.CandlestickSeries, {
   upColor:css('--up'), downColor:css('--down'), borderVisible:false,
   wickUpColor:css('--up'), wickDownColor:css('--down')
 });
-const volume = chart.addSeries(LW.HistogramSeries, { priceScaleId:'vol', priceFormat:{type:'volume'}, lastValueVisible:false, priceLineVisible:false });
+const volume = chart.addSeries(LW.HistogramSeries, { priceScaleId:'vol', priceFormat:VOL_FMT, lastValueVisible:false, priceLineVisible:false });
 chart.priceScale('vol').applyOptions({ scaleMargins:{top:0.82, bottom:0} });
 candles.priceScale().applyOptions({ scaleMargins:{top:0.08, bottom:0.2} });
 
@@ -5504,7 +5526,10 @@ const saveInds = () => store.save(cfg);
 let indRt = new Map();     // uid → {series:{plot: serie}, vals:{plot: []}, pane}
 
 const indFmt = def => def.fmt === 'price' || !def.fmt && def.pane === 'overlay' ? esFmt(pricePrec)
-  : def.fmt && def.fmt.type === 'price' ? esFmt(def.fmt.precision ?? 2) : (def.fmt || OSC_FMT);
+  : def.fmt && def.fmt.type === 'price' ? esFmt(def.fmt.precision ?? 2)
+  : def.fmt && def.fmt.type === 'volume' ? VOL_FMT
+  : def.range && def.levels ? {...(def.fmt || OSC_FMT), tickmarksFormatter: ps => ps.map(() => '')}      // sus números los pone IndLevelsPrim
+  : (def.fmt || OSC_FMT);
 const indColor = (inst, pl) => (inst.c && inst.c[pl.k]) || pl.color;
 
 // 1.103.0: el volumen puede ir en su propio panel, justo debajo de las velas (cfg.volPane), para que no lo tapen ni el mapa de calor ni las velas
@@ -5526,6 +5551,26 @@ class IndBandPrim {
     const b = this.def.band; if (this.inst.hidden || this.inst.band === false) return;
     const y1 = this.host.priceToCoordinate(b.hi), y2 = this.host.priceToCoordinate(b.lo); if (y1 == null || y2 == null) return;
     target.useMediaCoordinateSpace(({context:ctx, mediaSize}) => { ctx.fillStyle = hexA(indColor(this.inst, b), .14); ctx.fillRect(0, y1, mediaSize.width, y2 - y1); });
+  }
+}
+// En los indicadores con niveles (RSI, Estocástico…) la escala de la derecha enseña justo esos niveles (70, 50 y 30), no números redondos cualquiera
+class IndLevelsPrim {
+  constructor(def, host, all){ this.def = def; this.host = host; this.all = all; this._v = [{zOrder:() => 'bottom', renderer:() => ({draw:t => this.draw(t)})}]; }
+  updateAllViews(){} priceAxisPaneViews(){ return this._v; }
+  draw(target){
+    target.useMediaCoordinateSpace(({context:ctx, mediaSize}) => {
+      ctx.font = `12px ${chart.options().layout.fontFamily}`; ctx.fillStyle = css('--dim'); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const tags = [];      // dónde están las etiquetas de color con el valor actual
+      for (const h of Object.values(this.all)) try{ const d = h.data(), v = d.length ? d[d.length - 1].value : null, y = v != null && h.options().lastValueVisible ? h.priceToCoordinate(v) : null; if (y != null) tags.push(y); }catch(e){}
+      const put = [];      // los de los extremos antes que el del medio, que se quita si no cabe
+      for (const l of [...this.def.levels].sort((a, b) => !!a.dim - !!b.dim)){
+        let y = this.host.priceToCoordinate(l.v); if (y == null || y < 7 || y > mediaSize.height - 7) continue;
+        const t = tags.find(k => Math.abs(y - k) < 16);
+        if (t != null && Math.abs(y - t) >= 7) y = t + (y < t ? -16 : 16);      // se aparta un poco de la etiqueta del valor actual
+        if (tags.some(k => Math.abs(y - k) < 16) || put.some(q => Math.abs(q - y) < 14)) continue;      // si no cabe, no se pone
+        put.push(y); ctx.fillText(numES(l.v, 0), 10, y);
+      }
+    });
   }
 }
 function rebuildIndSeries(){
@@ -5553,6 +5598,7 @@ function rebuildIndSeries(){
     if (pi > 0 && def.levels){
       const s0 = rt.series[def.plots[def.plots.length - 1].k];
       for (const l of def.levels) s0.createPriceLine({price:l.v, color:l.dim ? '#2c333d' : '#4a5260', lineWidth:1, lineStyle:LW.LineStyle.Dashed, axisLabelVisible:false});
+      if (def.range) s0.attachPrimitive(new IndLevelsPrim(def, s0, rt.series));
       if (def.band){ rt.band = new IndBandPrim(inst, def, s0); s0.attachPrimitive(rt.band); }
     }
     indRt.set(inst.uid, rt);
@@ -5763,7 +5809,7 @@ function volMaSync(){
   if (!want){ if (VOLMA.s){ try{ chart.removeSeries(VOLMA.s); }catch(e){} VOLMA.s = null; } VOLMA.vals = null; return; }
   const pane = VOLP.on ? 1 : 0;
   if (VOLMA.s && VOLMA.pane !== pane){ try{ chart.removeSeries(VOLMA.s); }catch(e){} VOLMA.s = null; }
-  if (!VOLMA.s){ VOLMA.s = chart.addSeries(LW.LineSeries, {color:'#2962ff', lineWidth:1, priceScaleId:VOLP.on ? 'right' : 'vol', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, priceFormat:{type:'volume'}}, pane); VOLMA.pane = pane; }
+  if (!VOLMA.s){ VOLMA.s = chart.addSeries(LW.LineSeries, {color:'#2962ff', lineWidth:1, priceScaleId:VOLP.on ? 'right' : 'vol', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, priceFormat:VOL_FMT}, pane); VOLMA.pane = pane; }
   const n = Math.max(2, Math.min(200, +cfg.volMaLen || 20)); VOLMA.vals = TA.sma(bars.map(b => b.volume || 0), n);
   VOLMA.s.setData(bars.map((b, i) => VOLMA.vals[i] != null ? {time:b.time, value:VOLMA.vals[i]} : {time:b.time}));
 }
@@ -9456,7 +9502,7 @@ function tfSeconds(tf){
    5. CABECERA, LEYENDA Y MENSAJES
    ===================================================================== */
 const fmt = v => v == null ? '—' : numES(v, pricePrec), fmtPrice = v => fmt(v);
-const fmtVol = v => v >= 1e9 ? (v/1e9).toFixed(2)+'B' : v >= 1e6 ? (v/1e6).toFixed(2)+'M' : v >= 1e3 ? (v/1e3).toFixed(2)+'K' : v.toFixed(2);
+const fmtVol = v => v >= 1e9 ? numES(v/1e9, 2)+'B' : v >= 1e6 ? numES(v/1e6, 2)+'M' : v >= 1e3 ? numES(v/1e3, 2)+'K' : numES(v, 2);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function updateHeader(){
@@ -9684,7 +9730,7 @@ function updateLegend(param){
         + `<span><b>M</b><span class="${cls}">${fmt(b.high)}</span></span>`
         + `<span><b>m</b><span class="${cls}">${fmt(b.low)}</span></span>`
         + `<span><b>C</b><span class="${cls}">${fmt(b.close)}</span></span>`
-        + `<span class="${cls}">${pct>=0?'+':''}${pct.toFixed(2)}%</span>`
+        + `<span class="${cls}">${pct >= 0 ? '+' : '−'}${numES(Math.abs(pct), 2)}%</span>`
 
         + `</div>`;
   // la leyenda no se rehace entera en cada tick: así no se pierde el ratón ni el clic en sus botones
@@ -10543,7 +10589,7 @@ async function wcDraw(){
       handleScroll:false, handleScale:false});
     WC.series = WC.chart.addSeries(LW.CandlestickSeries, {upColor:UP, downColor:DN, borderVisible:false, wickUpColor:UP, wickDownColor:DN, priceLineStyle:2});
     WC.mk = LW.createSeriesMarkers(WC.series, []);
-    WC.vol = WC.chart.addSeries(LW.HistogramSeries, {priceScaleId:'vol', priceFormat:{type:'volume'}, lastValueVisible:false, priceLineVisible:false});
+    WC.vol = WC.chart.addSeries(LW.HistogramSeries, {priceScaleId:'vol', priceFormat:VOL_FMT, lastValueVisible:false, priceLineVisible:false});
     WC.chart.priceScale('vol').applyOptions({scaleMargins:{top:0.80, bottom:0}, visible:false});
   }
   WC.series.applyOptions({priceFormat:{type:'price', precision:prec, minMove:Math.pow(10, -prec)}});
@@ -12632,7 +12678,7 @@ function optRun(id){
       else toast('Error al optimizar', d.error, 'info', 5000);
       run.done += idx.length - last; run.left--;
       if (!run.left){ st.results = run.results.filter(Boolean); st.running = null;
-        toast('Optimización terminada', `${combos.length} combinaciones en ${((Date.now() - run.t0)/1000).toFixed(1)} s`, 'info', 4000); }
+        toast('Optimización terminada', `${combos.length} combinaciones en ${numES((Date.now() - run.t0)/1000, 1)} s`, 'info', 4000); }
       if (stCur === id && stTab === 'opt') stRender();
     };
     wk.postMessage({id:'opt', code:lib.code, bars:B, combos:idx.map(k => combos[k]), opts});
@@ -12697,7 +12743,7 @@ async function mpRun(id){
   };
   const queue = [...syms], workers = Array.from({length:Math.min(3, syms.length)}, async () => { while (queue.length && !run.stop) await one(queue.shift()); });
   await Promise.all(workers);
-  if (st.running === run){ st.running = null; toast('Prueba en varios pares terminada', `${syms.length} pares en ${((Date.now() - run.t0)/1000).toFixed(1)} s`, 'info', 4000); }
+  if (st.running === run){ st.running = null; toast('Prueba en varios pares terminada', `${syms.length} pares en ${numES((Date.now() - run.t0)/1000, 1)} s`, 'info', 4000); }
   if (stCur === id && stTab === 'pairs') stRender();
 }
 function mpRender(body){
@@ -15150,7 +15196,7 @@ const TOUR = [
   {sel:'#vgBtn', t:'Resumen y avisos', d:'Elige qué vigilar (RSI, cruces, barridos, operaciones grandes…) y en qué temporalidades: lo ves en una tabla sobre el gráfico y te avisa. También tiene el Diario de tus operaciones.'},
   {sel:'#alBtn', t:'Alertas', d:'Aquí <b>creas</b> alertas de precio, de indicadores y de dibujos, con aviso al móvil por Telegram. <kbd>Alt A</kbd> crea una en el precio del cursor.'},
   {sel:'#ncBtn', t:'Historial de avisos', d:'Todo lo que ya ha <b>saltado</b>: alertas, cascadas de liquidaciones, zonas y movimientos de Bitunix. El número son los que aún no has visto.'},
-  {sel:'#wlBtn', t:'Lista de seguimiento', d:'Tus monedas con su precio y cuánto se han movido (eliges 5 min, 1 h, 24 h…). Arriba, Market overview: dominancia de BTC y ETH y el mercado entero; clic para ver su gráfico.'},
+  {sel:'#wlBtn', t:'Lista de seguimiento', d:'Tus monedas con su precio y cuánto se han movido (eliges 5 min, 1 h, 24 h…). Arriba, Mercado cripto: dominancia de BTC y ETH y el mercado entero; clic para ver su gráfico.'},
   {sel:'#bxBtn', t:'Bitunix', d:'Tu cuenta de Bitunix: posiciones, órdenes, riesgo y calculadora. Tus posiciones salen también como líneas en el gráfico.'},
   {sel:'#cfgBtn', t:'Ajustes', d:'SMC, sesiones, order flow, liquidaciones, riesgo y apariencia (tema, tamaño, nombres de esta barra). Cada opción tiene su <b>ⓘ</b> con lo que hace.'},
   {sel:'#rbMoreBtn', t:'Más', d:'Lo que se usa menos: Espacios de trabajo, Objetos del gráfico, Niveles de precio, Editor de scripts, la Guía de uso (<kbd>F1</kbd>), los Atajos y la Copia de seguridad.'},
@@ -18683,6 +18729,20 @@ fitShow();
 /* Móvil: botón ☰ que saca la barra de paneles; al elegir un panel o tocar fuera, se vuelve a esconder */
 (function(){
   const btn = $('rbMenuBtn'), bar = $('rbar'), root = document.documentElement;
+  // lo que ya no cabe en la barra de arriba del móvil: los mismos botones, los primeros de ☰
+  const MOB = [['Velas', 'Tipo de gráfico y escala', 'ctBtn', () => openCtMenu(true)], ['Captura', 'Captura del gráfico', 'snapBtn', () => openSnapMenu(true)],
+    ['Pantalla', 'Pantalla completa: solo el gráfico', 'fullBtn', () => setFull(true)], ['Actualizar', 'Actualizar el gráfico', 'refreshBtn', () => $('refreshBtn').click()]];
+  const first = bar.firstChild;
+  for (const [name, tip, from, act] of MOB){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rbMob'; b.setAttribute('aria-label', tip);
+    b.innerHTML = $(from).querySelector('svg').outerHTML + `<span class="rlab">${name}</span>`;
+    b.addEventListener('click', () => setTimeout(act, 0)); bar.insertBefore(b, first);
+  }
+  { const hr = document.createElement('hr'); hr.className = 'rbMob'; bar.insertBefore(hr, first); }
+  // tocar el precio: saca o esconde los datos del día (se recuerda)
+  const dsShow = () => root.classList.toggle('ds-open', !!cfg.dsMob), dsHas = () => root.classList.toggle('ds-has', !$('dayStats').hidden && !EMB);
+  document.querySelector('header .price').addEventListener('click', () => { if (!vgMob() || $('dayStats').hidden) return; cfg.dsMob = !cfg.dsMob; store.save(cfg); dsShow(); });
+  new MutationObserver(dsHas).observe($('dayStats'), {attributes:true, attributeFilter:['hidden']}); dsShow(); dsHas();
   const set = on => { root.classList.toggle('ux-rbar', on); btn.setAttribute('aria-expanded', on); };
   btn.addEventListener('click', e => { e.stopPropagation(); set(!root.classList.contains('ux-rbar')); });
   bar.addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => set(false), 0); });
