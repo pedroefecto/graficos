@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.134.0">
+<meta name="graficos-version" content="1.138.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -83,7 +83,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .up{color:var(--up)}.down{color:var(--down)}
 #dayStats{display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums;white-space:nowrap}#dayStats[hidden],.emb #dayStats{display:none}
 #dayStats>span,#dayStats>button{display:flex;flex-direction:column;line-height:1.25;cursor:help}#dayStats>button{height:auto;padding:0;border:0;background:none;text-align:left;cursor:pointer}#dayStats>button small::after{content:' ▾'}#dayStats>button:hover small,#dayStats>button[aria-expanded=true] small{color:var(--ink)}#dayStats small{font-size:10.5px;color:var(--dim)}#dayStats b{font-size:12.5px;font-weight:600}#dayStats .s{display:none}
-/* si no cabe en una sola fila, se aprieta por pasos (dsFit): dos líneas con el nombre corto, el estado solo con su punto y sin los detalles */
+/* si no cabe en una sola fila, se aprieta por pasos (dsFit): dos líneas con el nombre corto, el estado solo con su punto sin los detalles y con menos hueco entre botones */
 /* Últimas 30 tasas de financiación (se abre al pulsar «Financiación») */
 #frPop{position:fixed;z-index:60;width:330px;max-width:calc(100vw - 16px);max-height:calc(100vh - 70px);overflow:auto;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:12.5px;font-variant-numeric:tabular-nums}
 #frPop[hidden]{display:none}#frPop p{margin:8px 0 0;line-height:1.4}#frPop .mut{color:var(--dim);font-size:11.5px}
@@ -96,7 +96,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 @media(min-width:601px){
 .ds1 #dayStats{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:0 12px}.ds1 #dayStats[hidden]{display:none}
 .ds1 #dayStats>span,.ds1 #dayStats>button{flex-direction:row;align-items:baseline;gap:5px}.ds1 #dayStats .l{display:none}.ds1 #dayStats .s{display:inline}.ds1 #dayStats b{font-size:11.5px}
-.ds2 #status span{display:none}.ds3 #dayStats .x{display:none}}
+.ds2 #status span{display:none}.ds3 #dayStats .x{display:none}
+.ds4 header{column-gap:4px}.ds4 .price{margin-left:0;padding-left:8px}.ds4 .udw{margin-left:0}}
 .spacer{flex:1}
 /* Cabecera compacta cuando el gráfico está dentro de un diseño de varios */
 .emb header{padding:4px 8px;gap:4px 8px;flex-wrap:nowrap}
@@ -109,7 +110,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .emb .price,.emb .tfsel{flex:none}
 @media(max-width:900px){.emb .tfs,.emb .tfMoreBtn{display:none}.emb .tfsel{display:block}}
 @media(max-width:700px){.emb #mktName{font-size:11px}.emb #symbol{font-size:13px}.emb #status{display:none}}
-@media(max-width:560px){.emb #snapBtn,.emb #refreshBtn{display:none}}
+@media(max-width:560px){.emb #snapBtn,.emb #refreshBtn,.emb #lzBtn,.emb #cmpBtn{display:none}}
 .emb #status span{display:none}
 .emb #status{min-width:0}
 .emb #layBtn{height:28px;width:30px}
@@ -150,6 +151,13 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 #ctBtn{width:34px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--dim)}
 #ctBtn:hover,#ctBtn[aria-expanded=true]{color:var(--accent)}
 .emb #ctBtn{height:28px;width:30px}
+/* Zonas de liquidación: poner y quitar. Encendido = amarillo y con fondo */
+#lzBtn,#cmpBtn{width:34px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--dim)}
+#lzBtn:hover,#cmpBtn:hover{color:var(--ink)}
+#lzBtn[aria-pressed=true],#cmpBtn[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+#lzBtn svg,#cmpBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#lzBtn[aria-pressed=true] svg path:first-child{fill:currentColor}
+.emb #lzBtn,.emb #cmpBtn{height:28px;width:30px}
 .snapw{position:relative}
 #snapMenu{min-width:240px}
 #snapMenu kbd{margin-left:auto;font:11px Inter,system-ui,sans-serif;color:var(--dim)}
@@ -171,8 +179,17 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .emb #snapBtn{height:28px;width:30px}
 .toast.click{cursor:pointer}
 #layMenu button[aria-current=true]{color:var(--accent)}
-#layMenu label{display:flex;align-items:center;gap:8px;padding:8px;margin-top:4px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
-#layMenu input{width:15px;height:15px;accent-color:var(--accent)}
+#layMenu{width:310px;max-width:calc(100vw - 16px);max-height:calc(100vh - 56px);overflow-y:auto;box-sizing:border-box}#layMenu>*{flex:none}
+#layMenu .lsH{margin-top:6px;padding:10px 8px 4px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink)}
+#layMenu .lsN{margin:0;padding:0 8px 4px;font-size:12px;color:var(--accent)}#layMenu .lsN[hidden]{display:none}
+#layMenu label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px;border-radius:6px;font-size:13px;color:var(--ink);cursor:pointer}#layMenu label:hover{background:var(--bg)}
+#layMenu label small{display:block;margin-top:1px;font-size:11.5px;line-height:1.3;color:var(--dim)}
+#layMenu input.sw{appearance:none;-webkit-appearance:none;flex:none;width:34px;height:20px;margin:0;border:0;border-radius:10px;background:#3a424e;position:relative;cursor:pointer;transition:background .15s}
+#layMenu input.sw::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+#layMenu input.sw:checked{background:var(--accent)}#layMenu input.sw:checked::after{transform:translateX(14px)}#layMenu input.sw:disabled{opacity:.45;cursor:default}#layMenu input.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.th-claro #layMenu input.sw:not(:checked){background:#b4bbc5}
+@media (max-height:560px){#layMenu label small{display:none}#layMenu button{height:28px}#layMenu label{padding:4px 8px}#layMenu .lsH{margin-top:2px;padding-top:6px}}
+#syncChip{position:absolute;z-index:25;bottom:40px;left:50%;transform:translateX(-50%);max-width:calc(100% - 100px);padding:5px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font-size:12px;line-height:1.35;text-align:center;pointer-events:none}#syncChip[hidden]{display:none}
 #status{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px;white-space:nowrap}
 @media(max-width:1380px){#status span{max-width:104px;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:1320px){#status span{display:none}}
@@ -636,6 +653,8 @@ body:has(#indDlg.open) #toasts{z-index:61}
 #legend .lzRow button{pointer-events:auto;min-width:34px;height:20px;min-height:0;padding:0 5px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}#legend .lzRow button:hover{background:rgba(128,138,150,.22)}
 #legend .lzRow .lzHide{min-width:22px;color:var(--dim)}#legend .lzRow .lzHide:hover{color:var(--ink)}#legend .lzRow .lzHide svg{stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#legend .lzRow svg{display:block;width:15px;height:15px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6}#legend .lzRow .lzOpen{display:none;min-width:24px}
 #legend .lzRow.mini{padding:0 2px}#legend .lzRow.mini>*{display:none}#legend .lzRow.mini .lzOpen{display:block}
+#legend .cmpRow{align-items:center;column-gap:8px;min-height:24px;color:var(--ink)}#legend .cmpRow[hidden]{display:none}#legend .cmpRow i{flex:none;width:14px;height:3px;border-radius:2px;background:#ff4fd8}#legend .cmpRow b{color:inherit;font-weight:600;margin:0 0 0 4px}#legend .cmpRow b.up{color:var(--up)}#legend .cmpRow b.down{color:var(--down)}
+#legend .cmpRow button{pointer-events:auto;height:22px;min-height:0;padding:0 5px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}#legend .cmpRow button:hover{background:rgba(128,138,150,.22)}#legend .cmpRow .cmpX{color:var(--dim)}#legend .cmpRow .cmpX:hover{color:var(--down)}#legend .cmpRow .cmpS{pointer-events:auto;cursor:help}
 #legend .wsRow{align-items:center;column-gap:4px;row-gap:2px;padding:0 2px}.ux-focus #legend .wsRow{display:none}
 #legend .wsRow button{pointer-events:auto;height:22px;min-height:0;padding:0 6px;border:0;border-radius:5px;background:transparent;color:var(--dim);font:inherit;cursor:pointer;white-space:nowrap}#legend .wsRow button:hover{color:var(--ink);background:rgba(128,138,150,.18)}#legend .wsRow .wsNew{color:var(--accent);font-weight:600}#legend .wsRow b{color:var(--accent);font-weight:600;margin:0}
 .ileg{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:5px;padding:1px 4px;min-height:24px}
@@ -823,7 +842,6 @@ kbd{display:inline-block;min-width:20px;padding:2px 6px;border:1px solid #3a414c
 #smcPreset{display:grid!important;grid-template-columns:repeat(4,1fr)}#smcPreset button{padding:0 4px!important;font-size:12px;min-width:0;white-space:nowrap}
 .toast:has(.tUndo){grid-template-columns:1fr auto 24px}.toast .tUndo{width:auto;margin-left:auto;align-self:center;height:26px;padding:0 10px;border-radius:6px;border:1px solid var(--accent,#f0b90b);background:transparent;color:var(--accent,#f0b90b);cursor:pointer;font-weight:600;white-space:nowrap}
 #wcDlg{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:12px}#wcDlg.open{display:flex}.wcBox{width:min(980px,100%);background:var(--panel,#161a22);border:1px solid #2f3642;border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.5);color:var(--ink);padding:12px 14px}.wcHd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.wcHd b{flex:1;font-size:15px}.wcHd .wcTf{width:200px}.wcHd .x{border:0;background:transparent;color:var(--dim);font-size:22px;cursor:pointer}#wcChart{width:100%;height:min(52vh,420px);border-radius:6px;overflow:hidden}.wcLeft{font-size:12px;color:var(--dim);text-align:right;margin-top:4px;min-height:16px}.wcLeft.wkc{color:#f0b90b;font-weight:600}.wcLeft.wk{color:#f0b90b;font-weight:600;animation:wkTxt 1.1s ease-in-out infinite}@keyframes wkTxt{50%{opacity:.45}}.wcInfo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px;font-size:11.5px;line-height:1.45}.wcInfo>div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}.wcInfo span,.wcInfo i{color:var(--dim)}.wcBtns{display:flex;gap:6px;margin-top:10px}.wcBtns button{height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.wcBtns .pri{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#111;font-weight:700}
-#welDlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:12px}.welBox{width:min(460px,100%);background:var(--panel,#161a22);border:1px solid #2f3642;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);color:var(--ink);padding:20px 22px}.welBox h2{margin:0 0 6px;font-size:19px}.welBox p{margin:0 0 14px;color:var(--dim);font-size:13px;line-height:1.5}.welBox button{display:block;width:100%;height:auto!important;line-height:1.35;text-align:left;margin:0 0 8px;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.welBox button:hover,.welBox button:focus-visible{border-color:var(--accent,#2962ff)}.welBox button b{display:block;font-size:14px}.welBox button small{color:var(--dim);font-size:12px}.welBox button.ghost{background:transparent}.welBox .welTip{margin:10px 0 0;font-size:12px}
 #lqmDlg{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;padding:8vh 12px 12px;background:rgba(0,0,0,.55)}#lqmDlg.open{display:flex}
 .lqmBox{width:min(760px,100%);max-height:84vh;display:flex;flex-direction:column;background:var(--panel,#161a22);border:1px solid #2f3642;border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.5);color:var(--ink)}
 .lqmHd{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid #2a303b}.lqmHd b{flex:1;font-size:14px}.lqmHd .x{border:0;background:transparent;color:var(--dim);font-size:20px;cursor:pointer;line-height:1}
@@ -1032,7 +1050,7 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #cfHud{display:none!important}
 #legend{left:6px;right:64px;font-size:10.5px;line-height:1.45}
 #legend .ilRow>button{width:32px}#legend .ilRow.mini .ilOpen,#legend .lzRow.mini .lzOpen{width:40px;height:32px}
-#legend .lzRow{height:32px;flex-wrap:nowrap;column-gap:4px}#legend .lzRow input{width:96px;min-width:60px;height:32px}#legend .lzRow button,#legend .lzRow .lzHide,#legend .lzRow .lzOpen{min-width:40px;height:32px}
+#legend .cmpRow button{min-width:40px;height:32px}#legend .lzRow{height:32px;flex-wrap:nowrap;column-gap:4px}#legend .lzRow input{width:96px;min-width:60px;height:32px}#legend .lzRow button,#legend .lzRow .lzHide,#legend .lzRow .lzOpen{min-width:40px;height:32px}
 .ileg{flex-wrap:wrap;row-gap:0;max-width:100%;box-sizing:border-box}
 #dirBadge{left:auto;right:6px;bottom:auto;top:44px;transform:none;max-width:62%;font-size:10px;padding:4px 7px;text-align:left}
 }
@@ -1079,7 +1097,7 @@ header .snapw{display:flex;align-items:center;gap:4px}
 @media(max-width:600px){
 .ux-rbar .rbMob{display:grid!important}.ux-rbar hr.rbMob{display:block!important}
 header{display:grid;grid-template-columns:auto minmax(0,auto) auto minmax(max-content,1fr);overflow:hidden}
-header .udw,header .spacer,header .lay,#ctBtn,#fullBtn,#snapBtn,#refreshBtn{display:none!important}
+header .udw,header .spacer,header .lay,#ctBtn,#lzBtn,#cmpBtn,#fullBtn,#snapBtn,#refreshBtn{display:none!important}
 header .ctw,header .snapw{position:absolute}
 #symBtn{min-width:0;overflow:hidden}#symBtn #symbol{min-width:0}
 header .price{flex-direction:column;align-items:flex-start!important;justify-content:center;gap:0!important;min-height:36px;cursor:pointer}
@@ -1143,6 +1161,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
       <option value="yahoo">Bolsa y forex</option>
     </select>
   </div>
+  <button id="cmpBtn" style="display:none" title="Comparar con otra moneda" aria-label="Comparar con otra moneda" aria-pressed="false" aria-haspopup="dialog"><svg viewBox="0 0 20 20"><path d="M2.5 15l4-5 3.5 2.5 4-6"/><path d="M2.5 8.5l4 2" opacity=".55"/><path d="M15.5 11.5v6M12.5 14.5h6"/></svg></button>
   <div class="tfs" id="tfs" role="group" aria-label="Temporalidad"></div>
   <button id="tfMoreBtn" class="tfMoreBtn" title="Todas las temporalidades: elige con la estrella cuáles salen en la barra" aria-label="Más temporalidades" aria-haspopup="menu" aria-expanded="false" aria-controls="tfMenu">▾</button>
   <select id="tfSel" class="tfsel" aria-label="Temporalidad"></select>
@@ -1159,6 +1178,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
       <button data-vpm="1" role="menuitemcheckbox"><svg viewBox="0 0 20 20"><path d="M3 3v14"/><path d="M3 5h6M3 8h10M3 11h13M3 14h7"/></svg>Perfil de volumen visible</button>
     </div>
   </div>
+  <button id="lzBtn" title="Poner las zonas de liquidación" aria-label="Zonas de liquidación" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M10 3l3 7-3 7-3-7z"/><path d="M3 10h1.5M15.5 10H17"/></svg></button>
   <div class="udw"><button id="undoBtn" title="Deshacer (Ctrl + Z)" aria-label="Deshacer" disabled><svg viewBox="0 0 20 20"><path d="M7.5 5L3.5 9l4 4"/><path d="M3.5 9h8a5 5 0 0 1 0 10h-1.5"/></svg></button><button id="redoBtn" title="Rehacer (Ctrl + Y)" aria-label="Rehacer" disabled><svg viewBox="0 0 20 20"><path d="M12.5 5l4 4-4 4"/><path d="M16.5 9h-8a5 5 0 0 0 0 10H10"/></svg></button></div>
   <div class="price"><span id="last">—</span><span id="chg"></span></div>
   <div id="dayStats" hidden></div>
@@ -1176,14 +1196,20 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
   </div>
   <button id="rpBtn" title="Repetición de mercado (practicar vela a vela)" aria-label="Repetición de mercado"><svg viewBox="0 0 20 20"><path d="M9 5L3.5 10 9 15z"/><path d="M16.5 5L11 10l5.5 5z"/></svg></button>
   <div class="lay">
-    <button id="layBtn" title="Diseño: varios gráficos" aria-label="Diseño de gráficos" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20"><rect x="2.5" y="3" width="6.5" height="6" rx="1"/><rect x="11" y="3" width="6.5" height="6" rx="1"/><rect x="2.5" y="11" width="6.5" height="6" rx="1"/><rect x="11" y="11" width="6.5" height="6" rx="1"/></svg></button>
+    <button id="layBtn" title="Varios gráficos y sincronizar" aria-label="Varios gráficos y sincronizar" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20"><rect x="2.5" y="3" width="6.5" height="6" rx="1"/><rect x="11" y="3" width="6.5" height="6" rx="1"/><rect x="2.5" y="11" width="6.5" height="6" rx="1"/><rect x="11" y="11" width="6.5" height="6" rx="1"/></svg></button>
     <div id="layMenu" role="menu">
       <button data-lay="1"><svg viewBox="0 0 20 14"><rect x="1" y="1" width="18" height="12" rx="1.5"/></svg>1 gráfico</button>
       <button data-lay="2h"><svg viewBox="0 0 20 14"><rect x="1" y="1" width="18" height="12" rx="1.5"/><path d="M10 1v12"/></svg>2 en horizontal</button>
       <button data-lay="2v"><svg viewBox="0 0 20 14"><rect x="1" y="1" width="18" height="12" rx="1.5"/><path d="M1 7h18"/></svg>2 en vertical</button>
       <button data-lay="3"><svg viewBox="0 0 20 14"><rect x="1" y="1" width="18" height="12" rx="1.5"/><path d="M12 1v12M12 7h7"/></svg>3 gráficos</button>
       <button data-lay="4"><svg viewBox="0 0 20 14"><rect x="1" y="1" width="18" height="12" rx="1.5"/><path d="M10 1v12M1 7h18"/></svg>4 gráficos</button>
-      <label title="Si está activado, al cambiar de par en un gráfico cambian todos"><input type="checkbox" id="laySync">Cambiar el par en todos a la vez</label>
+      <div class="lsH" title="¿Para qué sirve? Para comparar varios gráficos sin tener que mover cada uno por separado">Sincronizar todos los gráficos</div>
+      <p class="lsN" id="layOne">Elige arriba 2 o más gráficos para usarlo.</p>
+      <label title="¿Para qué sirve? Para ver la misma moneda en varias temporalidades y cambiarla en todas de una vez"><span>Par<small>Cambias de moneda en uno y cambian todos</small></span><input type="checkbox" class="sw" id="laySync"></label>
+      <label title="¿Para qué sirve? Para comparar varias monedas en la misma temporalidad"><span>Temporalidad<small>Pasas uno a 1h y pasan todos a 1h</small></span><input type="checkbox" class="sw" id="laySyncTf"></label>
+      <label title="¿Para qué sirve? Para ver qué hacían los demás gráficos justo en la vela que señalas"><span>Cruz del cursor<small>La cruz sale en el mismo momento en todos</small></span><input type="checkbox" class="sw" id="laySyncCross"></label>
+      <label title="¿Para qué sirve? Para repasar un día pasado en todos los gráficos moviendo solo uno"><span>Tiempo<small id="laySyncTimeT">Mueves uno y los demás van a la misma fecha, cada uno con su zoom</small></span><input type="checkbox" class="sw" id="laySyncTime"></label>
+      <label title="¿Para qué sirve? Para comparar exactamente el mismo tramo en varias monedas"><span>Rango de fechas<small>Todos muestran el mismo tramo, también al hacer zoom</small></span><input type="checkbox" class="sw" id="laySyncRange"></label>
     </div>
   </div>
 </header>
@@ -1196,6 +1222,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
   <div id="wrap">
     <div id="chart"></div>
     <div id="legend"></div>
+    <div id="syncChip" role="status" hidden></div>
     <button id="dwHideChip" hidden title="Los dibujos están ocultos con el ojo de la barra izquierda. Clic para verlos">🙈 Dibujos ocultos · <u>Mostrar</u></button>
     <button id="focusChip" hidden title="Salir del modo concentración (Alt + Z)">◉ Modo concentración · <u>Salir</u> <kbd>Alt Z</kbd></button>
     <div id="itb" hidden role="toolbar" aria-label="Indicador seleccionado"><span id="itbName"></span>
@@ -1795,7 +1822,16 @@ No hace falta instalar las versiones intermedias: la última lo incluye todo.
 
 ### Guía de bienvenida
 
-La primera vez que se abre la app pregunta cómo empezar: **Sencillo** (solo velas y volumen), **Completo** (estructura SMC, order blocks, FVG, liquidez, EMA 50/200 y RSI) o **Ya sé usarla**. Con las dos primeras pone los nombres debajo de los botones de la barra derecha y arranca un recorrido de 1 minuto que va iluminando cada zona. Se abre con **Ctrl + K → «guía»** o en **Ajustes → Apariencia y accesibilidad → Ver la guía**. Avanza con **Siguiente** o con las flechas ← →; **Esc** la cierra.
+La primera vez, la app se abre **limpia: solo las velas y las EMA 20, 50 y 200**. Un aviso corto te dice dónde está la guía y se va solo.
+
+**¿Para qué sirve empezar así?** Para ver el precio sin nada encima y añadir solo lo que vayas a usar:
+
+- **Volumen, RSI y demás indicadores:** en **Indicadores**, en la barra derecha (en el iPhone, en ☰).
+- **Estructura SMC, order blocks, FVG y liquidez:** en **Ajustes**.
+- **Tabla «Resumen»:** en **Resumen y avisos → Tabla sobre el gráfico**.
+- **Todo de una vez:** en **Ajustes → Plantillas**, carga «Por defecto (EMA 20/50/200, RSI, SMC)».
+
+Si ya usabas la app, se queda como la tenías. También hay un recorrido de 1 minuto que va iluminando cada zona. Se abre con **Ctrl + K → «guía»** o en **Ajustes → Apariencia y accesibilidad → Ver la guía**. Avanza con **Siguiente** o con las flechas ← →; **Esc** la cierra.
 
 ### Esta guía dentro de la app
 
@@ -1822,7 +1858,7 @@ Se abre con **F1**, con **Más → Guía de uso** (los tres puntos, abajo en la 
 - **Bookmap en el iPhone:** en la web el Bookmap **no graba en segundo plano** (en el PC sí). **¿Para qué sirve?** Para que la web abra rápido y gaste pocos datos: grabar obligaba a bajar una hora de operaciones y el libro cada vez que la abrías, y Safari para la grabación en cuanto sales. Al abrir el Bookmap empieza a llenarse desde ese momento. Si lo quieres igual, enciende **«Grabar siempre»** en los ajustes del Bookmap.
 - **Lo que solo funciona en el PC:** en la web, **Bolsa y forex** sale como «(solo en el PC)» y no se puede elegir, porque Yahoo no deja leer datos desde una página web. Si lo tenías elegido, la web te enseña Binance Futuros y te lo avisa. Tampoco salen en la web la **cuenta Bitunix**, el **Grabador de order flow** ni **Datos para estudios**, porque guardan o leen cosas de tu ordenador.
 - **Alertas en el móvil:** Safari no deja que una web avise con la página cerrada. Para recibir avisos en el iPhone, usa el aviso por **Telegram**, que lo manda la app del PC (ver Alertas).
-- **Resumen plegado:** en el móvil la tabla «Resumen» sale plegada (solo su título, en una línea debajo del gráfico), y no tapa las velas ni el RSI. Pulsa ▴ para verla y ▾ para plegarla. Lo que elijas en el móvil se recuerda aparte del PC.
+- **Resumen plegado:** en el móvil la tabla «Resumen» si la pones, sale plegada (solo su título, en una línea debajo del gráfico), y no tapa las velas ni el RSI. Pulsa ▴ para verla y ▾ para plegarla. Lo que elijas en el móvil se recuerda aparte del PC.
 
 ## 2. Moverse por la app
 
@@ -1986,7 +2022,7 @@ Los botones de arriba cambian el tiempo de cada vela. Para que la barra sea más
 El botón de las dos velitas (a la derecha de las temporalidades) abre:
 
 - **Velas**, **Velas huecas**, **Heikin Ashi** (velas suavizadas que muestran mejor la tendencia), **Barras**, **Línea**, **Área** y **Footprint** (order flow, sección 7).
-- **Escala de precios**: Normal, Logarítmica (para movimientos grandes en %) o Porcentaje (todo respecto al primer precio visible).
+- **Escala de precios**: Normal, Logarítmica (para movimientos grandes en %) o Porcentaje (todo respecto al primer precio visible). Mientras comparas dos monedas va siempre en %.
 - **Perfil de volumen visible**: volumen negociado en cada precio de lo que estás viendo.
 
 ### Volumen
@@ -2011,12 +2047,20 @@ También sale en **Indicadores → En el gráfico**, con los mismos botones.
 
 ### Varios gráficos a la vez
 
-1. Pulsa el botón de **diseño** (cuadrícula, arriba a la derecha).
+1. Pulsa el botón de **varios gráficos** (cuadrícula, arriba a la derecha).
 2. Elige 1, 2 en horizontal, 2 en vertical, 3 o 4 gráficos. Cada uno tiene su propio par y temporalidad.
-3. Opciones del mismo menú:
-   - **Cambiar el par en todos a la vez**.
-   - **Sincronizar la cruz del cursor**: al mover el ratón en uno, la cruz aparece en el mismo momento en los demás (activado por defecto).
-   - **Cambiar la temporalidad en todos**.
+
+### Sincronizar todos los gráficos
+
+¿Para qué sirve? Para comparar varios gráficos moviendo solo uno. En ese mismo menú, debajo de los diseños, hay cinco interruptores. Al encender uno, los demás se igualan al momento con el gráfico desde el que lo enciendes.
+
+- **Par**: cambias de moneda en uno y cambian todos.
+- **Temporalidad**: pasas uno a 1h y pasan todos a 1h.
+- **Cruz del cursor**: al mover el ratón en uno, la cruz sale en el mismo momento en los demás (encendido de serie).
+- **Tiempo**: mueves uno a una fecha y los demás van a esa misma fecha, cada uno con su propio zoom. Lo mejor para ver la misma moneda en varias temporalidades. Si vuelves al precio actual, vuelven todos.
+- **Rango de fechas**: todos muestran el mismo tramo, desde la misma fecha hasta la misma fecha, también al acercar o alejar. Lo mejor para comparar varias monedas en la misma temporalidad.
+
+Si las temporalidades son muy distintas, el mismo rango puede no caber (un año en 1m) o ser menos de una vela (una hora en 1d). Entonces cada gráfico enseña lo más parecido que puede, terminando en la misma fecha, y si falta algo lo avisa abajo. Un gráfico en repetición de mercado no se mueve con los demás.
 
 Los dibujos y niveles del mismo par se ven al momento en todos los gráficos.
 
@@ -2356,10 +2400,12 @@ Una cascada de rombos magenta en una caída suele ser la capitulación final. Se
 
 ### Zonas de liquidación estimadas (tipo Coinglass)
 
-1. Clic derecho → **Zonas de liquidación** (o Ajustes → Liquidaciones → Mostrar las zonas).
+1. Pulsa el **rombo** de la barra de arriba, al lado del tipo de gráfico: un clic las pone y otro las quita. En amarillo = puestas. También con clic derecho → **Zonas de liquidación** o en Ajustes → Liquidaciones → Mostrar las zonas. En el iPhone, desde Ajustes.
 2. Detrás de las velas ves dónde se liquidarían las posiciones abiertas. Cuanto más claro, más liquidaciones; al tocarlas el precio, desaparecen.
 3. A la derecha: magenta = liquidaciones de largos (debajo del precio), cian = de cortos (encima), con las tres zonas más fuertes etiquetadas en precio y $.
 4. Arriba a la izquierda del gráfico sale **Liquidaciones · Contraste** mientras las zonas están puestas. Hacia la derecha se ven más zonas; hacia la izquierda destacan solo las más fuertes. Pulsa el número para volver a lo normal (1,0). Con la flechita **‹** la escondes sin quitar las zonas: queda solo un icono pequeño (◐), y al pulsarlo vuelve a salir. La app recuerda cómo la dejaste. Al quitar las zonas, desaparece del todo.
+
+**¿Para qué sirve el botón del rombo?** Para mirar dónde están las liquidaciones un momento y volver a dejar el gráfico limpio, sin abrir ningún menú.
 
 **¿Para qué sirve el contraste a mano?** Para distinguir las zonas importantes sin abrir Ajustes: cada moneda y temporalidad pide un contraste distinto.
 
@@ -4199,6 +4245,12 @@ if (typeof module !== 'undefined') module.exports = Pine;
       frames.forEach((f, i) => { if (i !== d.from) f.contentWindow.postMessage(d.type === 'graficos-cross' ? {...d, type:'graficos-cross2'} : {type:'graficos-setTf2', tf:d.tf}, '*'); });
       return;
     }
+    if (d.type === 'graficos-view'){
+      let L4 = null; try{ L4 = JSON.parse(localStorage.getItem('graficos.layout') || 'null'); }catch(x){}
+      if (!L4 || !(L4.syncTime || L4.syncRange)) return;
+      frames.forEach((f, i) => { if (i !== d.from) f.contentWindow.postMessage({...d, type:'graficos-view2'}, '*'); });
+      return;
+    }
     if (d.type === 'graficos-symbol'){
       let L2 = null; try{ L2 = JSON.parse(localStorage.getItem('graficos.layout') || 'null'); }catch(x){}
       if (!L2 || L2.syncSym !== true) return;          // por defecto, cada gráfico tiene su propio par
@@ -4365,6 +4417,20 @@ const WEB_ONLY_PC = APP ? null : cfg.market === 'yahoo' ? cfg.market : '';
 if (!APP && WEB_ONLY_PC){
   if (cfg.market === 'yahoo'){ cfg.lastYahoo = cfg.symbol; cfg.symbol = cfg.lastCrypto || 'BTCUSDT'; }
   cfg.market = 'futures'; try{ store.save(cfg); }catch(e){}
+}
+/* Al abrir por primera vez: gráfico limpio, solo velas y EMA 20/50/200. Lo demás se enciende cuando se quiera.
+   En la web del ordenador también se limpia una vez si sigue exactamente como salía antes de serie (nada cambiado). */
+const START_KEY = 'graficos.inicio';
+if (!EMB && !localStorage.getItem(START_KEY)){
+  const D = DEFAULTS.smc, asBefore = () => !APP && innerWidth > 600 && !cfg.ws && cfg.vol && Object.keys(D).every(k => cfg.smc[k] === D[k])
+    && Array.isArray(cfg.inds) && cfg.inds.map(i => i.id + (i.p || {}).len + (i.hidden ? '-' : '')).join() === 'ema20,ema50,ema200,rsi14';
+  if (PRO_FIRST_RUN || asBefore()){
+    for (const k of ['struct', 'ob', 'fvg', 'liqEq', 'liqSweep']) cfg.smc[k] = false;
+    cfg.vol = false; cfg.rsi = {...DEFAULTS.rsi, on:false};
+    if (Array.isArray(cfg.inds)) cfg.inds = cfg.inds.filter(i => i.id !== 'rsi');
+    cfg.vg = {...(cfg.vg || {}), box:false};                    // la tabla «Resumen»; se pone en Resumen y avisos
+    store.save(cfg); try{ localStorage.setItem(START_KEY, 'limpio'); }catch(e){}
+  }
 }
 if (APP) document.documentElement.classList.add('app');
 { const v = document.getElementById('aboutVer'); if (v && APP && APP.version) v.textContent = 'v' + APP.version + ' '; }
@@ -4628,12 +4694,12 @@ async function yLoadPrevClose(){
   }catch(e){}
 }
 class YahooFeed {
-  constructor({symbol, tf, onTick, onStatus}){
-    this.sym = yahooSym(symbol); this.tf = tf; [this.iv, this.mult] = YAHOO.iv[tf] || ['15m', 1];
+  constructor({symbol, tf, onTick, onStatus, quiet}){       // quiet: moneda comparada, no toca los datos del par del gráfico
+    this.quiet = !!quiet; this.sym = yahooSym(symbol); this.tf = tf; [this.iv, this.mult] = YAHOO.iv[tf] || ['15m', 1];
     this.onTick = onTick; this.onStatus = onStatus; this.dead = false; this.poll = null; this.tfS = tfSeconds(tf);
   }
   parse(res){
-    if (res.meta && res.meta.symbol === this.sym) yMeta = res.meta;
+    if (!this.quiet && res.meta && res.meta.symbol === this.sym) yMeta = res.meta;
     const ph = res.meta && Number.isInteger(res.meta.priceHint) ? Math.max(res.meta.priceHint, 2) : null;
     const R = ph != null ? (v => yRoundD(v, ph)) : yRound;
     const t = res.timestamp || [], q = ((res.indicators || {}).quote || [])[0] || {}, out = [];
@@ -4674,7 +4740,7 @@ class YahooFeed {
         const last = bs[bs.length - 1], open = last.time + this.tfS > now;
         if (bs.length > 1) this.onTick({...bs[bs.length - 2], closed:true});
         this.onTick({...last, closed:!open});
-        const st = yMarketState(res.meta); yState = st;
+        const st = yMarketState(res.meta); if (!this.quiet) yState = st;
         this.onStatus(st.cls, st.txt.split(' · ')[0]);
       }catch(e){ if (!this.dead) this.onStatus('off', 'Sin datos de Yahoo'); }
     };
@@ -5535,7 +5601,7 @@ const chart = LW.createChart($('chart'), {
                  if (type === LW.TickMarkType.DayOfMonth) return fmtDay.format(d);
                  return fmtHM.format(d);
                } },
-  localization: { locale:'es-ES', timeFormatter: t => fmtTime.format(new Date(t*1000)) }
+  localization: { locale:'es-ES', timeFormatter: t => fmtTime.format(new Date(t*1000)), percentageFormatter: v => numES(v, 2) + ' %' }
 });
 
 const candles = chart.addSeries(LW.CandlestickSeries, {
@@ -5545,6 +5611,24 @@ const candles = chart.addSeries(LW.CandlestickSeries, {
 const volume = chart.addSeries(LW.HistogramSeries, { priceScaleId:'vol', priceFormat:VOL_FMT, lastValueVisible:false, priceLineVisible:false });
 chart.priceScale('vol').applyOptions({ scaleMargins:{top:0.82, bottom:0} });
 candles.priceScale().applyOptions({ scaleMargins:{top:0.08, bottom:0.2} });
+/* Escala en %: la librería pone a 0 % cada línea por separado (su primer valor visible), así que una EMA salía pegada
+   al precio aunque estuviera lejos. Aquí todo lo del gráfico se mide desde el mismo punto que las velas, y solo la moneda
+   que se compara (CMP) tiene su propio 0 %. le = modelo de la serie, zt = su valor de partida, Ft = su escala, qe = ¿va en %? */
+{
+  const main = candles.le, P = Object.getPrototypeOf(Object.getPrototypeOf(main)), owner = Object.prototype.hasOwnProperty.call(P, 'zt') ? P : Object.getPrototypeOf(main), zt0 = owner.zt;
+  owner.zt = function(){
+    if (this !== main && !this.cmpOwn) try{ const sc = this.Ft(); if (sc.qe() && sc === main.Ft()){ const v = zt0.call(main); if (v) return v; } }catch(e){}   // aún sin escala: recién creada
+    return zt0.call(this);
+  };
+}
+const pctBase = s => { const v = s.le.zt(); return v ? v.Wt : null; };
+const pctTxt = v => (v >= 0 ? '+' : '−') + numES(Math.abs(v), 2) + ' %';
+const cmpOn = () => !!(window.CMP && CMP.on);
+const scaleNow = () => cmpOn() ? 2 : +cfg.scale || 0;             // mientras se compara, siempre en %
+// etiqueta del eje: al comparar todo va en %, como la escala
+function axTxt(p, txt){ const b = cmpOn() ? pctBase(candles) : null; return b ? pctTxt((p/b - 1)*100) : txt; }
+// precio → unidades de la escala (en % depende de la primera vela que se vaya a ver)
+function scaleVal(p, left){ if (scaleNow() !== 2) return p; const b = left == null || !bars.length ? pctBase(candles) : bars[Math.max(0, Math.min(bars.length - 1, Math.floor(left)))].close; return b ? (p/b - 1)*100 : p; }
 
 /* ---------------------------------------------------------------------
    Indicadores en el gráfico: instancias guardadas en cfg.inds
@@ -6228,25 +6312,26 @@ class Countdown {
     if (!b) return;
     const y = candles.priceToCoordinate(b.close); if (y == null) return;
     let ptxt; try{ ptxt = candles.priceFormatter().format(b.close); }catch(e){ ptxt = b.close.toFixed(pricePrec); }
+    ptxt = axTxt(b.close, ptxt);
     const labels = [];
     if (typeof levels !== 'undefined') for (const l of levels){
       if (l.off || !(l.p > 0)) continue;
       const ly = candles.priceToCoordinate(l.p); if (ly == null) continue;
       let txt; try{ txt = candles.priceFormatter().format(l.p); }catch(e){ txt = l.p.toFixed(pricePrec); }
-      labels.push({y:ly, txt, col:l.c || '#f0b90b'});
+      labels.push({y:ly, txt:axTxt(l.p, txt), col:l.c || '#f0b90b'});
     }
     // líneas horizontales dibujadas: su precio va en el eje (como en TradingView) y se aparta igual que el resto
     if (typeof drawings !== 'undefined' && !hideDrawings) for (const d of drawings){
       if (!['hline', 'hray', 'cross'].includes(d.type) || !d.pts[0]) continue;
       const ly = candles.priceToCoordinate(d.pts[0].p); if (ly == null) continue;
-      labels.push({y:ly, txt:fmt(d.pts[0].p), col:d.color || '#f0b90b'});
+      labels.push({y:ly, txt:axTxt(d.pts[0].p, fmt(d.pts[0].p)), col:d.color || '#f0b90b'});
     }
     // líneas de alerta y de tu cuenta de Bitunix: su etiqueta se aparta del precio actual en vez de quedar tapada
     const pls = [...(typeof alertLines !== 'undefined' ? alertLines : []), ...(typeof bxLines !== 'undefined' ? bxLines.map(x => x.line) : [])];
     for (const pl of pls){
       const o = pl.options(), ly = candles.priceToCoordinate(o.price); if (ly == null) continue;
       let txt; try{ txt = candles.priceFormatter().format(o.price); }catch(e){ txt = o.price.toFixed(pricePrec); }
-      labels.push({y:ly, txt, col:o.color});
+      labels.push({y:ly, txt:axTxt(o.price, txt), col:o.color});
     }
     if (typeof cfg.inds !== 'undefined') for (const inst of cfg.inds){
       const def = IND[inst.id], rt = indRt.get(inst.uid);
@@ -6255,9 +6340,10 @@ class Countdown {
         const v = indValAt(inst, pl, bars.length - 1); if (v == null) continue;
         const ly = candles.priceToCoordinate(v); if (ly == null) continue;
         let txt; try{ txt = rt.series[pl.k].priceFormatter().format(v); }catch(e){ txt = v.toFixed(pricePrec); }
-        labels.push({y:ly, txt, col:indColor(inst, pl)});
+        labels.push({y:ly, txt:axTxt(v, txt), col:indColor(inst, pl)});
       }
     }
+    if (cmpOn()){ const l = CMP.label(); if (l) labels.push(l); }
     window.AXL = labels.map(l => l.txt);
     this._st = {y, ptxt, col: b.close >= b.open ? css('--up') : css('--down'), labels,
                 cd: cfg.countdown && !RP ? cdText(b.time + tfSeconds(cfg.tf) - serverNow()/1000) : null};
@@ -7682,7 +7768,7 @@ function zoomTo(d){
   const ps = chart.priceScale('right'), la = x2l(Math.min(a.x, b.x)), lb = x2l(Math.max(a.x, b.x));
   zoomStack.push({l:TS().getVisibleLogicalRange(), p:ps.getVisibleRange(), auto:ps.options().autoScale});
   TS().setVisibleLogicalRange({from:la, to:lb});
-  ps.setVisibleRange({from:Math.min(d.pts[0].p, d.pts[1].p), to:Math.max(d.pts[0].p, d.pts[1].p)});
+  ps.setVisibleRange({from:scaleVal(Math.min(d.pts[0].p, d.pts[1].p), la), to:scaleVal(Math.max(d.pts[0].p, d.pts[1].p), la)});
   $('tZoomOut').hidden = false;
 }
 $('tZoomOut').addEventListener('click', () => {
@@ -8270,7 +8356,7 @@ function snapDraw(){
   g.font = F(12); g.fillStyle = css('--dim'); g.textAlign = 'right';
   g.fillText(when + '  ·  Gráficos', out.width - 12 * k, mid); g.textAlign = 'left';
   // leyenda (indicadores y valores) arriba a la izquierda, como en pantalla
-  const lines = [...$('legend').children].filter(el => !el.classList.contains('wsRow') && !el.classList.contains('lzRow')).map(el => el.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(1, 6);
+  const lines = [...$('legend').children].filter(el => !el.classList.contains('wsRow') && !el.classList.contains('lzRow')).map(el => el.innerText.replace(/\s+/g, ' ').replace(/ ✕$/, '').trim()).filter(Boolean).slice(1, 6);
   let y = H + 8 * k;
   g.font = F(12);
   for (const ln of lines){
@@ -9292,15 +9378,16 @@ function applyChartType(){
     if (want === 'line') auxSeries = chart.addSeries(LW.LineSeries, {...common, color:'#42a5f5', lineWidth:2});
     if (want === 'area') auxSeries = chart.addSeries(LW.AreaSeries, {...common, lineColor:'#42a5f5', lineWidth:2, topColor:'rgba(66,165,245,.32)', bottomColor:'rgba(66,165,245,.02)'});
   }
-  chart.priceScale('right').applyOptions({mode: +cfg.scale || 0});
+  chart.priceScale('right').applyOptions({mode: scaleNow()});
   $('ctBtn').innerHTML = CT_ICONS[t] || CT_ICONS.velas || $('ctBtn').innerHTML;
   $('ctMenu').querySelectorAll('[data-ct]').forEach(b => b.setAttribute('aria-checked', b.dataset.ct === t));
-  $('ctMenu').querySelectorAll('[data-sc]').forEach(b => b.setAttribute('aria-checked', +b.dataset.sc === (+cfg.scale || 0)));
+  $('ctMenu').querySelectorAll('[data-sc]').forEach(b => b.setAttribute('aria-checked', +b.dataset.sc === scaleNow()));
 }
 const auxPoint = b => auxKind === 'bar' ? {time:b.time, open:b.open, high:b.high, low:b.low, close:b.close} : {time:b.time, value:b.close};
 function renderAll(){
   candles.setData((cfg.ctype === 'ha' ? haAll(bars) : bars).map(candlePt));
   if (auxSeries) auxSeries.setData(bars.map(auxPoint));
+  if (window.CMP) CMP.render();
   if (volPaneWanted() !== VOLP.on){ rebuildIndSeries(); }
   try{ volume.applyOptions({visible:!cfg.volHide}); }catch(e){}
   volume.setData(cfg.vol ? bars.map(b => ({time:b.time, value:b.volume, color:volColor(b)})) : []);
@@ -9319,7 +9406,8 @@ $('ctMenu').addEventListener('click', e => {
   const b = e.target.closest('[data-ct],[data-sc]'); if (!b) return;
   openCtMenu(false);
   if (b.dataset.ct){ setChartType(b.dataset.ct); return; }
-  cfg.scale = +b.dataset.sc; store.save(cfg); applyChartType(); if (bars.length) renderAll();
+  cfg.scale = +b.dataset.sc; store.save(cfg); applyChartType();
+  if (cmpOn() && cfg.scale !== 2) toast('Ahora la escala va en %', 'Hace falta para comparar las dos monedas. Al quitar la comparación se pondrá la que acabas de elegir.', 'info', 5000); if (bars.length) renderAll();
 });
 addEventListener('pointerdown', e => { if ($('ctMenu').classList.contains('open') && !e.target.closest('.ctw')) openCtMenu(false); }, true);
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('ctMenu').classList.contains('open')) openCtMenu(false); });
@@ -9385,6 +9473,7 @@ function onTick(c){
     const h = haBar(c, haCache[i-1]); haCache[i] = h; candles.update(candlePt(h));
   } else candles.update(candlePt(c));
   if (auxSeries) auxSeries.update(auxPoint(c));
+  if (window.CMP) CMP.tick();
   if (bxLines.length) bxTick();
   if (cfg.vol) volume.update({time:c.time, value:c.volume, color:volColor(c)});
 
@@ -9466,6 +9555,7 @@ async function histComplete(id, f){
 }
 // Al volver la conexión o despertar el PC (o al volver a la web en el móvil): no se espera al siguiente intento
 function wakeUp(){
+  if (window.CMP) CMP.wake();
   if (RP) return;
   if (loadRetryT){ clearTimeout(loadRetryT); loadRetryT = null; load(1); return; }
   if (feed && feed.wake && barsKey) feed.wake();
@@ -9556,6 +9646,7 @@ async function load(retry = 0){
     stopReplayTimer(); RP = null;
   }
   syncTfAvailability();
+  if (window.CMP) CMP.load();
   const id = ++loadId;
   if (feed) feed.close();
   seenClosed.clear(); noMoreHistory = false;
@@ -9597,6 +9688,7 @@ async function load(retry = 0){
     autoScaleOnNewPair();
     recomputeAll(); renderAll();
     chart.timeScale().setVisibleLogicalRange({from:bars.length-150, to:bars.length+8});
+    if (window.SYNCV) SYNCV.loaded();
     loadHTF();
     hideMsg();
     signalReady();
@@ -9612,7 +9704,7 @@ async function load(retry = 0){
   }catch(e){
     if (id !== loadId) return;
     // no dejar en pantalla las velas del par anterior
-    bars = []; try{ candles.setData([]); volume.setData([]); }catch(e2){}
+    bars = []; try{ candles.setData([]); volume.setData([]); if (window.CMP) CMP.render(); }catch(e2){}
     $('wrap').classList.remove('loading');
     setStatus('off', 'Sin conexión');
     const sym = cfg.symbol, mk = cfg.market;
@@ -9757,7 +9849,7 @@ function dsPaint(){
 }
 // Que la barra de arriba no se parta en dos filas por estos datos: se aprieta solo lo necesario
 function dsFit(){
-  const hd = document.querySelector('header'), R = document.documentElement.classList, L = ['ds1', 'ds2', 'ds3'];
+  const hd = document.querySelector('header'), R = document.documentElement.classList, L = ['ds1', 'ds2', 'ds3', 'ds4'];
   const k = [innerWidth, $('symbol').value, $('mktName').textContent, $('dayStats').textContent.length, $('last').textContent.length, $('chg').textContent.length, $('status').textContent.length, $('tfs').textContent, $('tfs').querySelectorAll('.tfHide').length].join('|');
   if (k === DS.fit) return; DS.fit = k;
   R.remove(...L); if ($('dayStats').hidden || innerWidth <= 600) return;
@@ -9885,6 +9977,7 @@ function updateLegend(param){
   // la leyenda no se rehace entera en cada tick: así no se pierde el ratón ni el clic en sus botones
   let head = $('legend').querySelector('.lhead');
   if (!head){ $('legend').innerHTML = '<div class="lhead"></div>' + IL_ROW; head = $('legend').querySelector('.lhead'); ilFold(); try{ wsChip(); }catch(e){} try{ lzChip(); }catch(e){} }
+  if (window.CMP) CMP.chip(param && param.time !== undefined ? barIndex(b.time) : null);
   const inner = h.slice(5, -6); if (head._h !== inner){ if (!patchText(head, inner)){ head.innerHTML = inner; head._tn = null; } head._h = inner; }
   updateIndLegends(barIndex(b.time));
 }
@@ -11002,6 +11095,11 @@ function applyLayout(kind){
   const wasMulti = L.n > 1;
   const old = i => wasMulti && i < L.n ? paneGet(i) : null;
   const first = old(0) || cur;
+  if (wasMulti !== n > 1) try{        // la comparación pasa con el primer gráfico
+    const c = localStorage.getItem(wasMulti ? 'graficos.cmp.0' : 'graficos.cmp');
+    for (const i of [0, 1, 2, 3]) localStorage.removeItem('graficos.cmp.' + i);
+    localStorage.removeItem('graficos.cmp'); if (c) localStorage.setItem(n > 1 ? 'graficos.cmp.0' : 'graficos.cmp', c);
+  }catch(e){}
   if (n === 1){
     // vuelve a un solo gráfico con el par y temporalidad del primero
     try{ const c = JSON.parse(localStorage.getItem('graficos.cfg') || '{}'); Object.assign(c, first); localStorage.setItem('graficos.cfg', JSON.stringify(c)); }catch(e){}
@@ -11022,13 +11120,17 @@ function openLayMenu(open){
 }
 $('layBtn').addEventListener('click', e => { e.stopPropagation(); openLayMenu(!$('layMenu').classList.contains('open')); });
 $('layMenu').addEventListener('click', e => { const b = e.target.closest('[data-lay]'); if (b){ openLayMenu(false); applyLayout(b.dataset.lay); } });
-$('laySync').addEventListener('change', () => { const L = layoutGet() || {n:1, kind:'1'}; L.syncSym = $('laySync').checked; delete L.sync; layoutSet(L); });
+$('laySync').addEventListener('change', () => {
+  const L = layoutGet() || {n:1, kind:'1'}; L.syncSym = $('laySync').checked; delete L.sync; layoutSet(L);
+  if (EMB && L.syncSym) parent.postMessage({type:'graficos-symbol', from:PANE, symbol:cfg.symbol, market:cfg.market}, '*');   // se igualan al momento con el que tienes delante
+});
 addEventListener('pointerdown', e => { if ($('layMenu').classList.contains('open') && !e.target.closest('.lay')) openLayMenu(false); }, true);
 if (EMB){
   // el par cambia porque otro gráfico lo cambió (sincronizar par)
   addEventListener('message', e => {
     const d = e.data || {};
     if (d.type !== 'graficos-setSymbol' || (d.symbol === cfg.symbol && d.market === cfg.market)) return;
+    if (window.SYNCV) SYNCV.remote = true;
     cfg.symbol = d.symbol; cfg.market = d.market; $('symbol').value = d.symbol; $('market').value = d.market;
     quietSymbol = true; store.save(cfg); quietSymbol = false;
     load();
@@ -11218,6 +11320,7 @@ const HELP = {
   lqPanel:'Muestra sobre el gráfico un panel con el dinero liquidado en la última hora, 4 h y 24 h (largos frente a cortos), la mayor liquidación, el total de cada exchange, la última cascada y las zonas de liquidación más fuertes por encima y por debajo del precio. Se puede mover arrastrándolo por el título.',
   lqAlert:'Te avisa (sonido, notificación y Telegram si lo tienes activado) cuando en 1 minuto se liquidan muchos largos o muchos cortos. Las cascadas suelen marcar el final de un movimiento brusco: muchas veces el precio gira justo después. Como mucho un aviso cada 5 minutos por lado.',
   lqCasc:'Cuánto dinero liquidado de un mismo lado en 1 minuto cuenta como cascada. Vacío = automático (2M en BTC, 1M en ETH, menos en monedas pequeñas).',
+  cmp:'Pone otra moneda como una línea rosa encima del gráfico. Las dos empiezan en 0 % a la izquierda de lo que ves, así se ve de un vistazo cuál va más fuerte y si se mueven a la vez. «Parecido» lo resume de 0 (nada que ver) a 100 (iguales).',
   lqZones:'Pinta detrás de las velas dónde <b>se liquidarían</b> las posiciones abiertas, como el mapa de liquidaciones de Coinglass. Es una <b>estimación</b> con el <b>interés abierto real</b> de Binance: cuando sube, se abren posiciones (largas o cortas según las compras y ventas agresivas) a 5x, 10x, 20x, 25x, 50x y 100x y se calcula su precio de liquidación; cuando baja, se cierran en proporción; cuando el precio toca un nivel, se borra (esas posiciones ya se liquidaron). Así los importes en dólares son realistas. Si en «Información al pasar el ratón» eliges «Rombos y zonas fuertes», al dejar el ratón quieto sobre una zona ves su importe y su distancia. Las franjas brillantes son zonas con mucha liquidez de stops y liquidaciones: el precio suele ir a buscarlas, y al barrerlas suele girar.',
   lqLook:'Cuánto tiempo se supone que siguen abiertas las posiciones. Con más velas aparecen zonas más antiguas que aún no se han tocado; con menos, solo cuentan las posiciones recientes.',
   lqContrast:'Sube el contraste si casi todo se ve oscuro; bájalo si todo se ve amarillo y no distingues las zonas importantes. Mientras las zonas están puestas, lo tienes también <b>sobre el gráfico</b>, arriba a la izquierda.',
@@ -11588,6 +11691,7 @@ let symTab = 'fav', symCat = 'ind', symSel = 0, symItems = [], symReq = 0, symTi
 let symTk = {mk:'', at:0, m:new Map(), err:''};          // todos los pares del mercado: símbolo → {last, ch, vol, prec}
 const symYq = new Map();                                 // Yahoo: símbolo → {last, ch, prec, at}
 const symMk = () => cfg.market === 'yahoo' ? (cfg.lastCryptoMarket || 'bitunix') : cfg.market;
+let symCmp = false;                                      // true: se elige la moneda que se pone encima, sin cambiar el gráfico
 const symOpenNow = () => $('symDlg').classList.contains('open');
 const symSortK = () => SYM_SORTS.some(s => s[0] === cfg.symSort) ? cfg.symSort : 'vol';
 const symFavs = it => it.market === 'yahoo' ? 'watchY' : 'watch';
@@ -11690,7 +11794,8 @@ function symHead(){
     .map(([k, n]) => `<button data-k="${k}" aria-pressed="${!q && k === symTab}">${n}</button>`).join('');
   $('symSorts').innerHTML = SYM_SORTS.map(([k, n]) => `<button data-o="${k}" aria-pressed="${k === symSortK()}">${bol && k === 'vol' ? 'Habituales' : n}</button>`).join('');
   $('symSorts').hidden = !!q;
-  $('symMk').hidden = bol;
+  $('symMk').hidden = bol || symCmp;
+  if (symCmp) $('symCap').textContent = `Elige qué poner encima de ${cfg.symbol}. ` + $('symCap').textContent;
   $('symMk').innerHTML = '<span>Mercado</span>' + [...$('market').options].filter(o => o.value !== 'yahoo')
     .map(o => `<button data-m="${o.value}" aria-pressed="${o.value === symMk()}">${esc(o.text)}</button>`).join('');
   $('symCats').hidden = !bol;
@@ -11709,8 +11814,9 @@ function symRender(keep, noLoad){
     const c = ['', symSorted((cfg.watch || []).map(symCry))], y = ['Bolsa y forex', APP ? symSorted((cfg.watchY || []).map(s => symYah(s))) : []];
     groups.push(...(cfg.market === 'yahoo' ? [y, ['Cripto', c[1]]] : [c, y]).filter(g => g[1].length));
   }
+  if (symCmp) for (const g of groups) g[1] = g[1].filter(it => it.sym !== cfg.symbol);      // consigo misma no se compara
   symItems = groups.flatMap(g => g[1]);
-  const isCur = it => it.sym === cfg.symbol && it.market === cfg.market;
+  const CI = symCmp ? CMP.it || {} : {sym:cfg.symbol, market:cfg.market}, isCur = it => it.sym === CI.sym && it.market === CI.market;
   if (was) symSel = Math.max(0, symItems.findIndex(it => it.sym === was.sym && it.market === was.market));
   else symSel = q ? 0 : Math.max(0, symItems.findIndex(isCur));
   symHead();
@@ -11771,9 +11877,10 @@ async function symRemote(){
   }catch(e){}
 }
 function symPick(it){
-  openSym(false);
+  const cmp = symCmp; openSym(false);
   if (it.market === 'yahoo') symNames[it.sym] = {name:it.name, kind:SYM_KIND[it.k] || '', ex:it.ex || ''};
   try{ localStorage.setItem('graficos.simbolos', JSON.stringify(symNames)); }catch(e){}
+  if (cmp){ CMP.set({sym:it.sym, market:it.market}); return; }
   const mk = it.market;
   if (mk !== cfg.market){
     if (mk === 'yahoo'){ cfg.lastCrypto = cfg.symbol; cfg.lastCryptoMarket = cfg.market; }
@@ -11783,7 +11890,13 @@ function symPick(it){
   cfg.symbol = it.sym; $('symbol').value = it.sym; store.save(cfg); load();
   if ($('wl').classList.contains('open')){ wlRender(); wlRestart(); }
 }
-function openSym(open, initial){
+function openSym(open, initial, cmp){
+  symCmp = !!(open && cmp);
+  if (open){
+    $('symDlg').setAttribute('aria-label', symCmp ? 'Comparar con otra moneda' : 'Buscar un par');
+    $('symQ').placeholder = symCmp ? 'Comparar con: BTC, ETH, SOL…' : 'Busca un par: BTC, ETH, SOL…';
+    const p = $('symDlg').querySelector('.sft p'); if (!p._t) p._t = p.textContent; p.textContent = symCmp ? obTxt(HELP.cmp) : p._t;
+  }
   $('symDlg').classList.toggle('open', open);
   if (!open){ clearTimeout(symPollT); clearTimeout(symTimer); symReq++; return; }
   symRem = []; symTab = (cfg.watch || []).length || cfg.market === 'yahoo' ? 'fav' : 'cry';
@@ -13099,6 +13212,7 @@ $('chartMenu').addEventListener('click', e => {
   if (a === 'focus') focusSet(!FOCUS.on);
   if (a === 'hm') HMX.toggle(!cfg.hm.on);
   if (a === 'bm') bmOpen(true);
+  if (a === 'cmp'){ if (CMP.it) CMP.set(null); else CMP.pick(); }
   if (a === 'lz') LQX.zones(!cfg.lq.zones);
   if (a === 'lqp') LQX.panel(!cfg.lq.panel);
   if (a === 'lqm') lqmOpen();
@@ -13982,7 +14096,7 @@ class HeatmapPrim {
       const W = B.width, H = B.height, step = HM.step;
       const ya = candles.priceToCoordinate(HM.cols[HM.cols.length - 1].mid), yb = candles.priceToCoordinate(HM.cols[HM.cols.length - 1].mid + step*100);
       if (ya == null || yb == null) return;
-      const sig = [HM.ver, W, H, tx(HM.cols[0].t).toFixed(1), ya.toFixed(2), yb.toFixed(2), cfg.hm.contrast, cfg.scale].join('|');
+      const sig = [HM.ver, W, H, tx(HM.cols[0].t).toFixed(1), ya.toFixed(2), yb.toFixed(2), cfg.hm.contrast, scaleNow()].join('|');
       if (sig !== this._sig){ this._sig = sig; this.render(tx, W, H, hr, vr); }
       ctx.drawImage(this._c, 0, 0);
     });
@@ -13990,7 +14104,7 @@ class HeatmapPrim {
   render(tx, W, H, hr, vr){
     const c = this._c; if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
     const g = c.getContext('2d'), img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer), step = HM.step;
-    const lin = cfg.scale !== 1 && cfg.scale !== 2;            // escala normal: precio → y es una recta
+    const lin = scaleNow() !== 1 && scaleNow() !== 2;            // escala normal: precio → y es una recta
     const p0 = HM.cols[HM.cols.length - 1].mid, y0 = candles.priceToCoordinate(p0), y1 = candles.priceToCoordinate(p0 + step*100);
     const kY = (y1 - y0)/(step*100);
     const yc = new Map(), yOf = lin ? (k => (y0 + (k*step - p0)*kY)*vr) : (k => { let v = yc.get(k); if (v === undefined){ const y = candles.priceToCoordinate(k*step); v = y == null ? NaN : y*vr; yc.set(k, v); } return v; });
@@ -14505,7 +14619,7 @@ class LiqZonesPrim {
     target.useBitmapCoordinateSpace(({context:ctx, bitmapSize:Bs, horizontalPixelRatio:hr, verticalPixelRatio:vr}) => {
       const ts = chart.timeScale(), x0 = ts.logicalToCoordinate(LZ.first), y0 = candles.priceToCoordinate(LZ.lo*LZ.step), y1 = candles.priceToCoordinate((LZ.lo + 100)*LZ.step);
       if (x0 == null || y0 == null || y1 == null) return;
-      const sig = [LZ.sig, LZ.t, Bs.width, Bs.height, x0.toFixed(1), ts.options().barSpacing, y0.toFixed(2), y1.toFixed(2), cfg.lq.contrast, cfg.scale].join('|');
+      const sig = [LZ.sig, LZ.t, Bs.width, Bs.height, x0.toFixed(1), ts.options().barSpacing, y0.toFixed(2), y1.toFixed(2), cfg.lq.contrast, scaleNow()].join('|');
       if (sig !== this._sig){ this._sig = sig; this.render(Bs.width, Bs.height, hr, vr); }
       ctx.drawImage(this._c, 0, 0);
     });
@@ -14654,7 +14768,9 @@ lzRange.title = 'A la derecha, las zonas se ven más; a la izquierda, solo desta
 lzVal.title = 'Volver al contraste normal (1,0)';
 function lzChip(){
   const lg = $('legend'); if (lg.querySelector('.lhead') && lzRow.parentNode !== lg) lg.append(lzRow);
-  lzRow.hidden = !cfg.lq.zones; lzRow.classList.toggle('mini', !!cfg.lzMini);
+  const on = !!cfg.lq.zones, btn = $('lzBtn'); btn.setAttribute('aria-pressed', on);
+  btn.title = (on ? 'Quitar las zonas de liquidación' : 'Poner las zonas de liquidación') + ': dónde se liquidarían las posiciones abiertas (estimación)';
+  lzRow.hidden = !on; lzRow.classList.toggle('mini', !!cfg.lzMini);
   const c = +cfg.lq.contrast || 1; lzRange.value = c; lzVal.textContent = numES(c, 1);
 }
 // Solo cambia cómo se pinta: no hace falta volver a calcular las zonas
@@ -14665,6 +14781,150 @@ lzRange.addEventListener('pointerup', () => lzRange.blur());   // para que los a
 lzVal.addEventListener('click', () => { lzContrast(1, true); lzVal.blur(); });
 // Ocultar la barrita sin quitar las zonas: queda solo el icono para volver a sacarla
 for (const [c, mini] of [['.lzHide', true], ['.lzOpen', false]]) lzRow.querySelector(c).addEventListener('click', e => { cfg.lzMini = mini; store.save(cfg); lzChip(); e.currentTarget.blur(); });
+
+/* =====================================================================
+   COMPARAR: otra moneda encima del gráfico, en %. Las dos empiezan en 0 % en la primera vela que se ve (al mover o
+   acercar el gráfico, el 0 % se mueve con él). «Parecido» = correlación del cambio de cada vela en el tramo visible.
+   Cada gráfico tiene la suya (graficos.cmp, o graficos.cmp.N con varios gráficos).
+   ===================================================================== */
+window.CMP = (() => {
+  const KEY = 'graficos.cmp' + (EMB ? '.' + PANE : ''), COL = '#ff4fd8', MIN = 20;
+  let it = null, B = [], feedC = null, key = '', run = 0, err = '', noMore = false, busy = false, timer = null, at = 0, on = false, stat = null, raf = 0, idx = null;
+  try{ const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.sym && v.market && (APP || v.market !== 'yahoo')) it = v; }catch(e){}
+  const line = chart.addSeries(LW.LineSeries, {color:COL, lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerRadius:3, priceFormat:{type:'price', precision:8, minMove:1e-8}});
+  line.le.cmpOwn = true;
+  const row = document.createElement('div'); row.className = 'cmpRow'; row.hidden = true;
+  row.innerHTML = '<i></i><button type="button" class="cmpN"></button><span class="cmpV"></span><span class="cmpM"></span><span class="cmpS"></span><button type="button" class="cmpX" title="Quitar la comparación" aria-label="Quitar la comparación">✕</button>';
+  const q = c => row.querySelector(c), name = (s, m) => m === 'yahoo' ? s : symSplit(s)[0];
+  const same = () => !!it && it.sym === cfg.symbol && it.market === cfg.market;
+
+  // última vela de la otra moneda que empieza antes de que acabe la del gráfico (en bolsa, con el mercado cerrado, sigue el último precio unos días)
+  const find = t => { let lo = 0, hi = B.length - 1, r = -1; while (lo <= hi){ const m = (lo + hi) >> 1; if (B[m].time < t){ r = m; lo = m + 1; } else hi = m - 1; } return r; };
+  function val(i){
+    const b = bars[i]; if (!b) return null;
+    const tfS = tfSeconds(cfg.tf), k = find(b.time + tfS); if (k < 0) return null;
+    const c = B[k]; return b.time - c.time > Math.max(5*86400, 3*tfS) ? null : {v:c.close, own:c.time > b.time - tfS};
+  }
+  const point = i => { const x = val(i); return x ? {time:bars[i].time, value:x.v} : {time:bars[i].time}; };
+
+  function render(){
+    const ok = !!it && !same() && B.length > 0 && bars.length > 0;
+    const pts = ok ? bars.map((b, i) => point(i)) : [];
+    line.setData(pts);
+    const was = on; on = pts.some(p => p.value != null);
+    if (ok && !on && !err) err = 'no hay precios en estas fechas';
+    if (was !== on){ applyChartType(); chart.priceScale('right').applyOptions({autoScale:true}); }
+    if (ok) older();
+    calc(); countdown.update();
+  }
+  function tick(){ if (!on || !bars.length) return; line.update(point(bars.length - 1)); }
+
+  // más velas antiguas, para cubrir lo mismo que el gráfico
+  async function older(){
+    if (busy || noMore || !B.length || !bars.length || B[0].time <= bars[0].time) return;
+    busy = true; const id = run, f = feedC; let got = 0;
+    try{
+      while (bars.length && B[0].time > bars[0].time){
+        const p = (await f.history(B[0].time*1000 - 1) || []).filter(b => b.time < B[0].time); if (id !== run) return;
+        if (!p.length){ noMore = true; break; }
+        B = p.concat(B); got++;
+      }
+    }catch(e){ if (id === run) setTimeout(() => { if (id === run) older(); }, 10000); }
+    finally{ if (id === run){ busy = false; if (got) render(); } }
+  }
+  function put(c){
+    const L = B[B.length - 1]; if (!L) return;
+    if (c.time > L.time){
+      // faltan velas (PC dormido o un corte): se piden otra vez
+      if (it.market !== 'yahoo' && (c.time - L.time > tfSeconds(cfg.tf)*1.5 || Date.now() - at > 40000)) refill();
+      B.push(c);
+    } else { const k = find(c.time + 1); if (k < 0 || B[k].time !== c.time) return; B[k] = c; if (k < B.length - 2){ at = Date.now(); render(); return; } }
+    at = Date.now();
+    if (!on || !bars.length) return;
+    const n = bars.length;
+    if (n > 1 && c.time < bars[n - 1].time) render(); else { tick(); countdown.update(); later(); }
+  }
+  let refT = 0;
+  async function refill(){
+    if (Date.now() - refT < 5000) return; refT = Date.now(); const id = run;
+    try{ const h = await feedC.history(); if (id !== run || !h.length) return;
+      const m = new Map(B.map(b => [b.time, b])), L = B[B.length - 1]; for (const b of h) m.set(b.time, b); if (h[h.length - 1].time <= L.time) m.set(L.time, L);
+      B = [...m.values()].sort((a, b) => a.time - b.time); render(); }catch(e){}
+  }
+  function stop(){ run++; clearTimeout(timer); if (feedC){ feedC.close(); feedC = null; } B = []; noMore = busy = false; err = ''; key = ''; }
+  // se llama al cambiar de par, mercado o temporalidad: solo vuelve a pedir datos si cambia la temporalidad o la otra moneda
+  function load(){
+    const k = it && !same() ? it.market + ':' + it.sym + ':' + cfg.tf : '';
+    if (k && k === key && (B.length || !err)) return chip();
+    stop(); key = k; if (k) go(0); if (on) render(); else chip();
+  }
+  async function go(n){
+    const id = ++run, live = () => id === run; if (feedC) feedC.close();
+    const o = {market:it.market, symbol:it.sym, tf:cfg.tf, quiet:true, onTick:c => { if (live()) put(c); }, onStatus(){}, onCorrect:c => { if (live()) put(c); }, getLast:() => B[B.length - 1]};
+    const f = feedC = it.market === 'bitunix' ? new BitunixFeed(o) : it.market === 'yahoo' ? new YahooFeed(o) : new BinanceFeed(o);
+    try{
+      const h = await f.history(); if (!live()) return;
+      if (!h.length) throw new Error('no hay precios de esta moneda');
+      B = h; err = ''; at = Date.now(); if (bars.length && barsKey) render(); f.connect(); chip();
+    }catch(e){
+      if (!live()) return; const L = loadError(e); err = L.txt; chip();
+      if (L.keep || n < 3) timer = setTimeout(() => { if (live()) go(n + 1); }, [4, 8, 15][n]*1000 || 30000);
+    }
+  }
+  function set(v){
+    it = v; try{ if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); }catch(e){}
+    load(); updateLegend(null); try{ if ($('ob').classList.contains('open')) obRender(); else obCountOnly(); }catch(e){}
+  }
+
+  // parecido en lo que se ve: correlación entre el cambio (%) de cada vela de una y de otra
+  function calc(){
+    stat = null; const r = on && TS().getVisibleLogicalRange(); if (r){
+      let a = Math.max(1, Math.ceil(r.from) + 1), z = Math.min(bars.length - 1, Math.floor(r.to)), n = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0, p = val(a - 1);
+      for (let i = a; i <= z; i++){
+        const c = val(i);
+        if (c && p && c.own && p.own && bars[i].closed !== false){ const x = Math.log(bars[i].close/bars[i - 1].close), y = Math.log(c.v/p.v); n++; sx += x; sy += y; xx += x*x; yy += y*y; xy += x*y; }
+        p = c;
+      }
+      const d = Math.sqrt((xx - sx*sx/n)*(yy - sy*sy/n)); stat = {n, r:n >= MIN && d > 0 ? (xy - sx*sy/n)/d : null};
+    }
+    chip();
+  }
+  function later(){ if (!raf) raf = setTimeout(() => { raf = 0; calc(); }, 200); }
+  const word = r => r >= .8 ? 'casi siempre suben y bajan a la vez' : r >= .6 ? 'suelen moverse a la vez' : r >= .35 ? 'a veces se mueven a la vez' : r > -.35 ? 'cada una va a lo suyo' : 'van al revés';
+  const setT = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  function chip(i){
+    if (i !== undefined) idx = i;
+    const lg = $('legend'), btn = $('cmpBtn'); if (lg.querySelector('.lhead') && row.parentNode !== lg) lg.querySelector('.lhead').after(row);
+    btn.setAttribute('aria-pressed', !!it); btn.title = it ? `Comparando con ${name(it.sym, it.market)}: pulsa para elegir otra` : 'Comparar: pon otra moneda encima del gráfico para ver si se mueven igual';
+    row.hidden = !it; if (!it) return;
+    const nm = name(it.sym, it.market); setT(q('.cmpN'), nm); q('.cmpN').title = `${it.sym} · ${MARKET_LABEL[it.market] || 'Yahoo'}. Pulsa para elegir otra`;
+    let a = '', b = '', c = '', va = 0, vb = 0, tip = '';
+    if (same()) c = 'es la misma moneda que el gráfico: elige otra';
+    else if (!on) c = err ? 'no se puede comparar: ' + err : 'Cargando…';
+    else {
+      const r = TS().getVisibleLogicalRange(), k = idx != null ? Math.min(idx, bars.length - 1) : Math.max(0, Math.min(bars.length - 1, r ? Math.floor(r.to) : bars.length - 1));
+      const x = val(k), bc = pctBase(line), bm = pctBase(candles);
+      if (x && bc){ va = (x.v/bc - 1)*100; a = pctTxt(va); } else a = 'sin precio aquí';
+      if (bm && bars[k]){ vb = (bars[k].close/bm - 1)*100; b = pctTxt(vb); }
+      if (stat && stat.r != null){ c = `Parecido ${numES(Math.round(stat.r*100), 0)} de 100: ${word(stat.r)}`; tip = `Mira si las velas de las dos suben y bajan a la vez en lo que ves (${stat.n} velas). 100 = siempre a la vez; 0 = nada que ver; negativo = una sube cuando la otra baja. No dice cuál se moverá primero ni qué harán después.`; }
+      else c = 'Aleja el gráfico para medir el parecido (hacen falta más velas)';
+      // moneda nueva: su 0 % está más tarde que el del gráfico, y hay que decirlo
+      const s0 = r ? Math.max(0, Math.floor(r.from)) : 0; if (B[0].time >= bars[Math.min(s0, bars.length - 1)].time + tfSeconds(cfg.tf)) c += ` · ojo: ${nm} empieza el ${fmtDay.format(new Date(B[0].time*1000))}, no a la izquierda del todo`;
+    }
+    setT(q('.cmpV'), a); q('.cmpV').style.color = '';
+    const m = q('.cmpM'), h = b ? `${esc(name(cfg.symbol, cfg.market))} <b class="${vb >= 0 ? 'up' : 'down'}">${b}</b>` : ''; if (m._h !== h){ m._h = h; m.innerHTML = h; }
+    const v = q('.cmpV'), hv = a && a !== 'sin precio aquí' ? `<b class="${va >= 0 ? 'up' : 'down'}" style="margin:0">${a}</b>` : esc(a); if (v._h !== hv){ v._h = hv; v.innerHTML = hv; }
+    setT(q('.cmpS'), c); if (q('.cmpS').title !== tip) q('.cmpS').title = tip;
+  }
+  function label(){ const x = val(bars.length - 1), b = pctBase(line); if (!x || !b) return null; const y = line.priceToCoordinate(x.v); return y == null ? null : {y, txt:pctTxt((x.v/b - 1)*100), col:COL}; }
+  TS().subscribeVisibleLogicalRangeChange(() => { if (on) later(); });
+  q('.cmpN').addEventListener('click', () => openSym(true, '', true)); q('.cmpX').addEventListener('click', () => set(null));
+  $('cmpBtn').addEventListener('click', () => { $('cmpBtn').blur(); openSym(true, '', true); });
+  return {render, tick, load, set, chip, label, wake(){ if (feedC && feedC.wake && B.length) feedC.wake(); }, pick:() => openSym(true, '', true), get it(){ return it; }, get on(){ return on; }, get stat(){ return stat; }, get B(){ return B; }, get err(){ return err; }, line};
+})();
+
+// Botón de la barra de arriba: pone y quita las zonas de un clic (sin aviso: el propio botón ya dice cómo están)
+$('lzBtn').addEventListener('click', () => { lqSet({zones:!cfg.lq.zones}); $('lzBtn').blur(); });
 
 /* ---------- Panel de resumen ---------- */
 const lqPanelEl = document.createElement('div'); lqPanelEl.id = 'lqPanel'; lqPanelEl.hidden = true; $('wrap').append(lqPanelEl);
@@ -14824,6 +15084,7 @@ function obFeatures(){
   const S = cfg.smc, F = [];
   const smc = (k, name, help) => F.push({k:'smc.' + k, on:!!S[k], name, help:HELP[help || k], off(){ const n = JSON.parse(JSON.stringify(cfg)); n.smc[k] = false; applyCfgChange(n); store.save(cfg); }});
   F.push({k:'vol', on:!!cfg.vol, name:'Volumen', help:HELP.vol, off(){ const n = JSON.parse(JSON.stringify(cfg)); n.vol = false; applyCfgChange(n); store.save(cfg); }});
+  F.push({k:'cmp', on:!!CMP.it, name:`Comparación con ${CMP.it ? CMP.it.sym : ''}`, help:HELP.cmp, off(){ CMP.set(null); }});
   F.push({k:'cd', on:cfg.countdown !== false, name:'Cuenta atrás de la vela', help:HELP.cd, off(){ cfg.countdown = false; store.save(cfg); countdown.update(); syncCfgUI(); }});
   smc('struct', 'SMC · Estructura (BOS / CHoCH)'); smc('internal', 'SMC · Estructura interna'); smc('ob', 'SMC · Order blocks'); smc('fvg', 'SMC · Fair value gaps (FVG)');
   smc('liqEq', 'SMC · Máximos / mínimos iguales (EQH · EQL)'); smc('liqSweep', 'SMC · Barridos de liquidez'); smc('pd', 'SMC · Premium / Discount');
@@ -14923,7 +15184,7 @@ $('obBody').addEventListener('click', e => {
 function obGoto(t, p){
   const ts = chart.timeScale();
   if (t != null){ const lg = t2l(t), vr = ts.getVisibleLogicalRange(); if (vr && lg != null && (lg < vr.from || lg > vr.to)){ const w = vr.to - vr.from; ts.setVisibleLogicalRange({from:lg - w/2, to:lg + w/2}); } }
-  if (p != null && isFinite(p)){ const y = candles.priceToCoordinate(p), H = chart.panes()[0].getHeight(); if (y == null || y < 0 || y > H){ try{ const vr = candles.priceScale().getVisibleRange(); if (vr){ const span = vr.to - vr.from; candles.priceScale().setVisibleRange({from:p - span/2, to:p + span/2}); } }catch(e){} } }
+  if (p != null && isFinite(p)){ const y = candles.priceToCoordinate(p), H = chart.panes()[0].getHeight(); if (y == null || y < 0 || y > H){ try{ const vr = candles.priceScale().getVisibleRange(); if (vr){ const span = vr.to - vr.from; candles.priceScale().setVisibleRange({from:scaleVal(p) - span/2, to:scaleVal(p) + span/2}); } }catch(e){} } }
 }
 setInterval(() => { if ($('ob').classList.contains('open')) { if (!$('ob').contains(document.activeElement) || document.activeElement === document.body) obRender(); } else obCountOnly(); }, 1500);
 obCountOnly();
@@ -15046,7 +15307,7 @@ function cmdItems(){
   add('Gráfico', 'Avisos del Bookmap (iceberg, spoof, barrido y muro)', () => { if (!BM.on) bmOpen(true); if (BM.on) bmAlPanel(true); }, {hint:'Elige de cuáles te avisa con sonido, notificación y Telegram', kw:BM_KW});
   add('Gráfico', 'Restablecer visualización del gráfico', () => resetChartView(), {key:'Alt + R'});
   add('Gráfico', 'Captura del gráfico', click('snapBtn'), {key:'Alt + S'});
-  add('Gráfico', 'Repetición de mercado', click('rpBtn')); add('Gráfico', 'Diseño de varios gráficos', click('layBtn'));
+  add('Gráfico', 'Repetición de mercado', click('rpBtn')); add('Gráfico', 'Diseño de varios gráficos', click('layBtn')); add('Gráfico', 'Sincronizar todos los gráficos', click('layBtn'));
   add('Gráfico', 'Deshacer', () => { undo(); syncUndoBtns(); }, {key:'Ctrl + Z'}); add('Gráfico', 'Rehacer', () => { redo(); syncUndoBtns(); }, {key:'Ctrl + Y'});
   add('Gráfico', 'Zonas de liquidación de varias monedas', () => lqmOpen());
   add('Gráfico', (cfg.prevClose === false ? 'Mostrar' : 'Quitar') + ' la línea «Cierre anterior» (Yahoo)', () => { cfg.prevClose = cfg.prevClose === false; store.save(cfg); yLoadPrevClose(); obCountOnly(); }, {on:cfg.prevClose !== false});
@@ -15060,6 +15321,7 @@ function cmdItems(){
   if (cfg.ws) add('Espacio de trabajo', 'Quitar el espacio', wsRestore, {hint:'Deja el gráfico como lo tenías antes de poner espacios'});
   for (const w of wsAll()) add('Espacio de trabajo', w.name, () => wsPick(w.id), {on:cfg.ws === w.id, hint:obShort(w.desc, 90)});
   for (const [t, n] of [['oscuro', 'Tema oscuro'], ['claro', 'Tema claro'], ['medianoche', 'Tema medianoche']]) add('Tema', n, () => themeSet(t), {on:(cfg.theme || 'oscuro') === t});
+  if (CMP.it) add('Gráfico', 'Quitar la comparación', () => CMP.set(null), {hint:'Vuelve la escala de precios'});
   add('Gráfico', 'Buscar par', () => openSym(true), {hint:'Cambiar de moneda o de mercado (Bitunix, Binance)'});
   for (const [ct, nm] of [['velas', 'Velas'], ['huecas', 'Velas huecas'], ['ha', 'Heikin Ashi'], ['barras', 'Barras'], ['linea', 'Línea'], ['area', 'Área'], ['fp', 'Footprint']])
     add('Tipo de gráfico', nm, () => setChartType(ct), {on:cfg.ctype === ct});
@@ -15392,7 +15654,7 @@ const TOUR = [
   {sel:'#tools', t:'Herramientas de dibujo', d:'Líneas y canales, Fibonacci, patrones, posiciones, pincel y formas, textos y emojis. Pasa el ratón por un icono y pulsa su flechita para ver más. Doble clic en un dibujo para poner su precio exacto; la campana de su barra le pone una alerta. <kbd>Esc</kbd> vuelve al cursor.'},
   {sel:'#cmdBtn', t:'Buscar cualquier cosa', d:'Pulsa <kbd>Ctrl K</kbd> (o esta lupa) y escribe lo que quieras: «RSI», «alertas», «ETH», «tema claro»… Es la forma más rápida de encontrarlo todo.'},
   {sel:'#indBtn', t:'Indicadores', d:'Más de 30 indicadores (medias, RSI, MACD, VWAP…), cada uno con su explicación. Clic en la línea de un indicador para ajustarlo, quitarlo o ponerle una alerta.'},
-  {sel:'#vgBtn', t:'Resumen y avisos', d:'Elige qué vigilar (RSI, cruces, barridos, operaciones grandes…) y en qué temporalidades: lo ves en una tabla sobre el gráfico y te avisa. También tiene el Diario de tus operaciones.'},
+  {sel:'#vgBtn', t:'Resumen y avisos', d:'Elige qué vigilar (RSI, cruces, barridos, operaciones grandes…) y en qué temporalidades: te avisa y, si quieres, lo ves en una tabla debajo del gráfico. También tiene el Diario de tus operaciones.'},
   {sel:'#alBtn', t:'Alertas', d:'Aquí <b>creas</b> alertas de precio, de indicadores y de dibujos, con aviso al móvil por Telegram. <kbd>Alt A</kbd> crea una en el precio del cursor.'},
   {sel:'#ncBtn', t:'Historial de avisos', d:'Todo lo que ya ha <b>saltado</b>: alertas, cascadas de liquidaciones, zonas y movimientos de Bitunix. El número son los que aún no has visto.'},
   {sel:'#wlBtn', t:'Lista de seguimiento', d:'Tus monedas con su precio y cuánto se han movido (eliges 5 min, 1 h, 24 h…). Arriba, Mercado cripto: dominancia de BTC y ETH y el mercado entero; clic para ver su gráfico.'},
@@ -15424,31 +15686,12 @@ $('tour').addEventListener('click', e => { const b = e.target.closest('[data-tou
 addEventListener('keydown', e => { if (!TR.on) return; if (e.key === 'Escape'){ e.preventDefault(); tourEnd(); } else if (e.key === 'ArrowRight'){ e.preventDefault(); if (TR.i < TOUR.length - 1){ TR.i++; tourShow(); } else tourEnd(); } else if (e.key === 'ArrowLeft'){ e.preventDefault(); TR.i = Math.max(0, TR.i - 1); tourShow(); } }, true);
 addEventListener('resize', () => { if (TR.on) tourShow(); });
 $('tourBtn').addEventListener('click', () => { openCfg(false); tourStart(); });
-// primera vez: guía automática; si ya usabas la app, se ofrece una vez
+// la primera vez no se abre nada encima del gráfico: solo un aviso corto que dice dónde está la guía
 if (!EMB && !navigator.webdriver && !localStorage.getItem('graficos.tour')){   // (en pruebas automáticas no se muestra)
-  if (PRO_FIRST_RUN) setTimeout(welcomeOpen, 900);
-  else { localStorage.setItem('graficos.tour', 'ofrecida'); setTimeout(() => toast('Novedad: guía y espacios de trabajo', 'Abre la paleta con Ctrl + K y escribe «guía» para verla, o prueba los espacios de trabajo en la barra derecha.', 'info', 8000), 2500); }
-}
-
-// Bienvenida (solo la primera vez): elegir cómo empezar, con los nombres de la barra derecha a la vista
-function welcomeOpen(){
-  const d = document.createElement('div'); d.id = 'welDlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-  d.innerHTML = `<div class="welBox"><h2>Bienvenido a Gráficos</h2>
-    <p>Gráficos de criptomonedas en directo, con dibujos, indicadores, alertas al móvil y tu cuenta de Bitunix. ¿Cómo quieres empezar?</p>
-    <button data-w="clean"><b>Sencillo</b><small>Solo velas y volumen. Lo mejor si empiezas: luego añades lo que quieras.</small></button>
-    <button data-w="swing"><b>Completo</b><small>Con estructura SMC, order blocks, FVG, liquidez, EMA 50/200 y RSI, en 1h.</small></button>
-    <button data-w="skip" class="ghost"><b>Ya sé usarla</b><small>Entrar tal cual, sin la guía.</small></button>
-    <p class="welTip">En cualquier momento: <kbd>F1</kbd> abre el manual y <kbd>Ctrl K</kbd> busca cualquier función.</p></div>`;
-  document.body.append(d);
-  d.addEventListener('click', e => {
-    const b = e.target.closest('[data-w]'); if (!b) return;
-    const w = b.dataset.w; d.remove();
-    if (w === 'skip') return;
-    uxSet({labels:true});                                       // los botones de la derecha con su nombre
-    if (w === 'clean'){ cfg.vg.box = false; store.save(cfg); try{ vgRender(); }catch(e2){} }
-    wsApply(w, true);
-    setTimeout(tourStart, 700);
-  });
+  localStorage.setItem('graficos.tour', 'ofrecida');
+  if (PRO_FIRST_RUN) setTimeout(() => toast('Bienvenido a Gráficos', matchMedia('(max-width:600px)').matches
+    ? 'Para añadir cosas, abre ☰ y pulsa Indicadores. En ☰ → Más tienes la guía de uso.' : 'Para añadir cosas, pulsa Indicadores en la barra derecha. Con F1 se abre la guía de uso.', 'info', 7000), 1500);
+  else setTimeout(() => toast('Novedad: guía y espacios de trabajo', 'Abre la paleta con Ctrl + K y escribe «guía» para verla, o prueba los espacios de trabajo en la barra derecha.', 'info', 8000), 2500);
 }
 
 /* ---------- 4. Gráficos sincronizados (diseño de varios gráficos) ---------- */
@@ -15471,7 +15714,7 @@ if (EMB){
       const price = d.sym === cfg.symbol && d.p != null ? d.p : bars[a].close;
       try{ chart.setCrosshairPosition(price, bars[a].time, candles); }catch(x){}
     }
-    if (d.type === 'graficos-setTf2' && d.tf !== cfg.tf){ const b = document.querySelector(`#tfs [data-tf="${d.tf}"]`); if (b){ PRO_TF_REMOTE = true; b.click(); PRO_TF_REMOTE = false; } }
+    if (d.type === 'graficos-setTf2' && d.tf !== cfg.tf){ const b = document.querySelector(`#tfs [data-tf="${d.tf}"]`); if (b && !b.disabled){ if (window.SYNCV) SYNCV.remote = true; PRO_TF_REMOTE = true; b.click(); PRO_TF_REMOTE = false; } }
   });
 }
 // los dibujos y niveles del mismo par se ven en todos los gráficos abiertos
@@ -15480,15 +15723,108 @@ addEventListener('storage', e => {
   if (e.key === dwKey()){ try{ drawings = JSON.parse(e.newValue || '[]'); }catch(x){ return; } if (selId && !drawings.some(d => d.id === selId)) selId = null; syncDtb(); drawLayer.update(); }
   if (e.key === lvKey()){ try{ levels = JSON.parse(e.newValue || '[]'); }catch(x){ return; } selLevel = null; drawLevels(); drawLayer.update(); }
 });
-// opciones de sincronización en el menú de diseño
+// opciones de sincronización en el menú de diseño. Al encender una, los demás se igualan al momento con este gráfico
 {
-  const box = $('laySync').closest('label');
-  box.insertAdjacentHTML('afterend', '<label title="Al mover el ratón por un gráfico, la cruz aparece en el mismo momento en los demás"><input type="checkbox" id="laySyncCross">Sincronizar la cruz del cursor</label><label title="Al cambiar la temporalidad en un gráfico, cambia en todos"><input type="checkbox" id="laySyncTf">Cambiar la temporalidad en todos</label>');
-  const sync = () => { const L = layoutGet() || {}; $('laySyncCross').checked = L.syncCross !== false; $('laySyncTf').checked = L.syncTf === true; };
+  const sync = () => {
+    const L = layoutGet() || {}, rng = L.syncRange === true;
+    $('laySyncCross').checked = L.syncCross !== false; $('laySyncTf').checked = L.syncTf === true;
+    $('laySyncRange').checked = rng; $('laySyncTime').checked = rng || L.syncTime === true; $('laySyncTime').disabled = rng;
+    $('laySyncTimeT').textContent = rng ? 'Ya incluido en «Rango de fechas»' : 'Mueves uno y los demás van a la misma fecha, cada uno con su zoom';
+    $('layOne').hidden = L.n > 1;
+  };
+  const bind = (id, key, then) => $(id).addEventListener('change', () => { const L = layoutGet() || {n:1, kind:'1'}; L[key] = $(id).checked; layoutSet(L); sync(); if (EMB && L[key] && then) then(); });
   $('layBtn').addEventListener('click', () => setTimeout(sync, 0));
-  $('laySyncCross').addEventListener('change', () => { const L = layoutGet() || {n:1, kind:'1'}; L.syncCross = $('laySyncCross').checked; layoutSet(L); });
-  $('laySyncTf').addEventListener('change', () => { const L = layoutGet() || {n:1, kind:'1'}; L.syncTf = $('laySyncTf').checked; layoutSet(L); });
+  bind('laySyncCross', 'syncCross');
+  bind('laySyncTf', 'syncTf', () => parent.postMessage({type:'graficos-tf', from:PANE, tf:cfg.tf}, '*'));
+  bind('laySyncTime', 'syncTime', () => SYNCV.send(true));
+  bind('laySyncRange', 'syncRange', () => SYNCV.send(true));
   sync();
+}
+
+/* Tiempo y rango de fechas: el gráfico que estás moviendo manda su tramo visible y los demás se colocan.
+   Solo manda quien acaba de recibir el ratón, la rueda, el dedo o una tecla; así no se empujan unos a otros.
+   Bordes: en lightweight-charts el izquierdo es la posición «from» y el derecho «to + 1» (0 = apertura de la primera vela). */
+if (EMB){
+  const MAX = 12000, MIN = 10;                 // velas que se llegan a pedir para ir a una fecha antigua, y las mínimas que se enseñan
+  let view = null, touched = 0, raf = 0, sent = '', busy = false, timer = null, lastTf = '';
+  const mode = () => { const L = layoutGet() || {}; return L.syncRange === true ? 'range' : L.syncTime === true ? 'time' : ''; };
+  const ready = () => !RP && !GAP.run && barsKey && bars.length > 1;
+  const chip = t => { $('syncChip').hidden = !t; $('syncChip').textContent = t || ''; };
+  const mine = () => { touched = Date.now(); };
+  for (const t of ['pointerdown', 'wheel', 'touchmove', 'keydown']) addEventListener(t, mine, {capture:true, passive:true});
+  addEventListener('pointermove', e => { if (e.buttons) mine(); }, {capture:true, passive:true});
+
+  // el gráfico aplica un tramo nuevo en el siguiente dibujado: hasta entonces, al preguntarle contesta el anterior
+  const drawn = () => Promise.race([pause(400), new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))))]);
+  function read(){
+    const r = TS().getVisibleLogicalRange(); if (!r) return null;
+    const last = bars.length - 1;
+    return {a:l2t(r.from), b:l2t(r.to + 1), live:r.to >= last, f:Math.max(0, Math.min(.8, (r.to - last)/(r.to - r.from + 1)))};
+  }
+  function send(force){
+    if (!mode() || !ready()) return;
+    const v = read(); if (!v) return;
+    const k = JSON.stringify(v); if (!force && k === sent) return;
+    sent = k; view = v; chip('');
+    parent.postMessage({type:'graficos-view', from:PANE, view:v}, '*');
+  }
+  // Dónde tiene que quedar este gráfico (en posiciones de vela)
+  function target(m){
+    const r = TS().getVisibleLogicalRange(); if (!r) return null;
+    const last = bars.length - 1, max = Math.max(MIN, Math.floor(paneW()/.5) - 2);
+    let len = r.to - r.from + 1, cut = false;
+    if (m === 'range'){
+      const a = t2l(view.a); len = view.live ? (last + 1 - a)/(1 - view.f) : t2l(view.b) - a;
+      cut = len > max; len = Math.min(max, Math.max(MIN, len));
+    }
+    const to = view.live ? last + view.f*len : Math.min(t2l(view.b) - 1, last + .3*len);
+    return {from:to - len + 1, to, cut};
+  }
+  async function apply(m = mode()){
+    if (!m || !view || !ready()) return;
+    let g = target(m); if (!g) return;
+    if (g.from < 0 && !noMoreHistory && bars.length < MAX){
+      if (bars.length - g.to > MAX) return chip(`En ${cfg.tf} esa fecha queda demasiado lejos: usa una temporalidad mayor en este gráfico`);
+      if (busy) return;                        // al terminar se coloca con lo último que hayas movido
+      busy = true; chip('Buscando las velas de esa fecha…');
+      const id = loadId;
+      try{
+        await pause(200);                      // mientras arrastras no se pide en cada paso
+        for (let k = 0; k < 40 && id === loadId && ready() && view && mode(); k++){
+          g = target(m = mode()); if (!g || g.from >= 0 || noMoreHistory || bars.length >= MAX || bars.length - g.to > MAX) break;
+          const n = bars.length, wait = loadingMore || histBusy;
+          await loadHistoryTo(Math.min(MAX, Math.ceil(n - g.from) + 50));
+          if (bars.length === n){ if (!wait && !noMoreHistory) break; await pause(250); }
+        }
+      }finally{ busy = false; }
+      if (id !== loadId){ if (barsKey) apply(); return; }
+      if (!ready() || !view || !(m = mode())) return chip('');
+      g = target(m); if (!g) return;
+    }
+    if (g.to < MIN/2) return chip(noMoreHistory ? `${cfg.symbol} no tiene velas de esa fecha en ${cfg.tf}` : `En ${cfg.tf} no llegan las velas hasta esa fecha: usa una temporalidad mayor en este gráfico`);
+    chip(g.cut ? `En ${cfg.tf} no cabe todo el rango: se ve la parte final` : '');
+    TS().setVisibleLogicalRange({from:g.from, to:g.to});
+  }
+  TS().subscribeVisibleLogicalRangeChange(() => {
+    if (Date.now() - touched > 2000 || raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; if (Date.now() - touched <= 2000) send(); });
+  });
+  addEventListener('message', e => {
+    const d = e.data || {}; if (d.type !== 'graficos-view2') return;
+    touched = 0; sent = ''; view = d.view; apply();
+  });
+  window.SYNCV = {remote:false, send,
+    // al terminar de cargar otro par u otra temporalidad se sigue en el mismo sitio
+    async loaded(){
+      const rem = this.remote, same = lastTf === cfg.tf, m = mode(), id = loadId; this.remote = false; lastTf = cfg.tf; touched = 0;
+      if (m) await drawn(); if (id !== loadId) return;
+      if (!m){ view = null; chip(''); return; }
+      if (!view){ if (m === 'range' && PANE === 0) send(true); return; }
+      if (rem || same) return apply();
+      // has cambiado tú la temporalidad: misma fecha con el zoom normal de esa temporalidad y, con el rango puesto, los demás lo siguen
+      if (!view.live){ await apply('time'); await drawn(); }
+      if (m === 'range' && id === loadId && $('syncChip').hidden) send(true);
+    }};
 }
 
 /* ---------- 5. Modo concentración ---------- */
