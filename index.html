@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.139.0">
+<meta name="graficos-version" content="1.140.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -534,6 +534,9 @@ label.cfChk{flex-wrap:nowrap;align-items:flex-start;gap:6px}#cfBtGo,#cfLabGo,#cf
 #dtb input[type=color]{width:30px;height:28px;padding:2px;cursor:pointer}
 #dtb select,#dtb button{height:28px;padding:0 6px;font-size:12px}
 #dtb button{cursor:pointer}
+#dtb input[type=range]{width:120px;height:28px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--accent);cursor:pointer}
+@media(pointer:coarse){#dtb input[type=range]{height:40px}}
+.tl-rz1 #chart canvas{cursor:nwse-resize!important}.tl-rz2 #chart canvas{cursor:nesw-resize!important}
 #dtb label{display:flex;align-items:center;gap:4px}
 #dtb input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent)}
 #dtbDel:hover{color:var(--down)}
@@ -1253,6 +1256,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     <div id="dtb" role="toolbar" aria-label="Editar dibujo">
       <input type="color" id="dtbColor" aria-label="Color">
       <select id="dtbWidth" aria-label="Grosor"><option value="1">1 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option></select>
+      <label id="dtbEmo" title="Tamaño del emoji: mueve la barrita, o estira el emoji por una esquina">Tamaño<input type="range" id="dtbEmoR" min="0" max="100" step="0.5" aria-label="Tamaño del emoji"></label>
       <select id="dtbStyle" aria-label="Estilo"><option value="solid">——</option><option value="dashed">- - -</option><option value="dotted">· · ·</option></select>
       <label id="dtbExtL"><input type="checkbox" id="dtbExt">Extender</label>
       <button id="dtbText">Editar texto</button>
@@ -2110,7 +2114,7 @@ Cada icono guarda varias herramientas: pasa el ratón por encima y pulsa la **fl
 | Posiciones y medición | Posición larga y corta, perfil de volumen de un rango, rango de precio, rango de fechas | Entrada, stop y objetivo con su riesgo/beneficio y tamaño; volumen por precio; distancias |
 | Pincel y formas | Pincel, resaltador, flecha, marcas de flecha, rectángulo, elipse, triángulo | Dibujar a mano y marcar zonas (OB, rangos, sesiones) |
 | Texto | Texto y nota con fondo | Apuntar ideas |
-| Emojis | 250 emojis en 3D, con buscador | Marcar un sitio de un vistazo: una entrada, un muro, una noticia. Busca por palabra («toro», «alerta», «dinero») o salta a un grupo con los iconos de arriba; los últimos que uses salen los primeros. En su barra eliges el tamaño, de Pequeño a Gigante, y la app lo recuerda |
+| Emojis | 250 emojis en 3D, con buscador | Marcar un sitio de un vistazo: una entrada, un muro, una noticia. Busca por palabra («toro», «alerta», «dinero») o salta a un grupo con los iconos de arriba; los últimos que uses salen los primeros. El tamaño lo pones tú: selecciónalo y estira una esquina, o mueve la barrita «Tamaño». El siguiente sale con el último tamaño que usaste |
 | Analizar tramo | Dos líneas con una estrella | Ver qué pasó en unas velas concretas |
 | Regla | Medir | Distancia en precio, %, tiempo y velas (o Mayús + arrastrar) |
 | Lupa | Ampliar | Arrastra un recuadro y lo ves en grande. Aparece otra lupa con «−» para volver |
@@ -2138,7 +2142,7 @@ El **pincel** y el **resaltador** siguen en la mano para hacer varios trazos; co
 ### Editar un dibujo
 
 1. Haz clic en el dibujo para seleccionarlo: aparece una barra con color, grosor, estilo, coordenadas (⌖), alerta (campana) y borrar.
-2. Arrastra sus puntos para moverlo. Doble clic en un texto para cambiarlo. En el **canal paralelo** tienes 6 puntos: las 4 esquinas giran o alargan el canal sin cambiar su anchura, y el punto central de cada línea la desplaza para hacerlo más ancho o más estrecho. Arrastrando el relleno mueves el canal entero. Si hay dibujos unos encima de otros (por ejemplo, un canal de 1h que cubre uno de 5m), al pinchar dentro del relleno se coge el **más pequeño**; para coger el grande, pincha en sus líneas, en sus puntos o en una parte de su relleno donde no haya otro.
+2. Arrastra sus puntos para moverlo. Doble clic en un texto para cambiarlo. Un **emoji** se mueve arrastrándolo por el centro y cambia de tamaño al estirar una **esquina**. En el **canal paralelo** tienes 6 puntos: las 4 esquinas giran o alargan el canal sin cambiar su anchura, y el punto central de cada línea la desplaza para hacerlo más ancho o más estrecho. Arrastrando el relleno mueves el canal entero. Si hay dibujos unos encima de otros (por ejemplo, un canal de 1h que cubre uno de 5m), al pinchar dentro del relleno se coge el **más pequeño**; para coger el grande, pincha en sus líneas, en sus puntos o en una parte de su relleno donde no haya otro.
 3. **Supr** lo borra.
 
 **Coordenadas: precio y hora exactos.** Haz **doble clic** en el dibujo (o pulsa el botón **⌖** de su barra) y escribe el precio y la fecha y hora de cada punto, como en TradingView. Pulsa **Aplicar** (o Intro). Sirve para poner una línea justo en 48.000 o un canal desde un mínimo concreto sin afinar con el ratón. En la posición larga o corta escribes la entrada, el stop, el objetivo y hasta cuándo llega. **Ctrl + Z** lo deshace.
@@ -6856,12 +6860,13 @@ const isFree = d => d.type === 'brush' || d.type === 'marker';          // trazo
 const isTemp = t => t === 'measure' || t === 'zoom' || t === 'tramo';    // herramientas que no dejan un dibujo guardado
 // Patrones por puntos: nombre de cada punto
 const PTL = {xabcd:['X','A','B','C','D'], abcd:['A','B','C','D'], hch:['','Hombro','','Cabeza','','Hombro',''], tripat:['A','B','C','D'], elliott:['0','1','2','3','4','5'], abc:['0','A','B','C']};
-const EMO_SIZES = [[1, 'Pequeño'], [2, 'Mediano'], [3, 'Grande'], [4, 'Muy grande'], [7, 'Gigante']];
+// Tamaño libre de los emojis: d.width guarda el tamaño en pasos de 12 px (1 = 24 px), con decimales
+const EMO_MIN = 16, EMO_MAX = 400, emoPx = w => 24 + ((w || 1) - 1)*12, emoW = px => 1 + (Math.max(EMO_MIN, Math.min(EMO_MAX, px)) - 24)/12;
 const EMOJIS = {'Trading':['🚀','📈','📉','🎯','🛑','✅','❌','⚠️','🐂','🐻','🐋','💰','💎','🔥','🧊','⏳'], 'Marcas':['⭐','❗','❓','👀','👆','👇','👉','👈','🟢','🔴','🟡','🔵','🔒','🔔','📌','🏁'], 'Caras':['😀','😎','🤔','😱','😴','😡','🤑','🤯','👍','👎','🙏','💪','👏','🤝','🍀','🎉']};
 let emojiSel = '🚀';
 // Emojis en 3D (emojis.js, junto a este archivo; se carga solo cuando hace falta). Si no está, se usan los del sistema.
 const EMO = {state:0, img:new Map(), recent:[], size:2};
-try{ const v = JSON.parse(localStorage.getItem('graficos.emojis') || '{}'); if (Array.isArray(v.r)) EMO.recent = v.r.filter(x => typeof x === 'string' && x.length < 12).slice(0, 9); if (EMO_SIZES.some(z => z[0] === v.s)) EMO.size = v.s; }catch(e){}
+try{ const v = JSON.parse(localStorage.getItem('graficos.emojis') || '{}'); if (Array.isArray(v.r)) EMO.recent = v.r.filter(x => typeof x === 'string' && x.length < 12).slice(0, 9); if (Number.isFinite(v.s) && v.s) EMO.size = emoW(emoPx(v.s)); }catch(e){}
 const emoSave = () => { try{ localStorage.setItem('graficos.emojis', JSON.stringify({r:EMO.recent, s:EMO.size})); }catch(e){} };
 function emoLoad(){
   if (EMO.state) return; EMO.state = 1;
@@ -7026,7 +7031,8 @@ function handlesOf(d){
     case 'channel': case 'flat': case 'disjoint': case 'regression': { const g = chanGeom(d); return g ? g.handles : []; }
     case 'hray': return [{k:0, ...P[0]}];
     case 'vline': return [{k:0, x:P[0].x, y:H/2}];
-    case 'text': case 'note': case 'emoji': case 'brush': case 'marker': return [];
+    case 'emoji': { const b = emojiBox(d); return [{k:0, x:b.x, y:b.y}, {k:1, x:b.x + b.w, y:b.y}, {k:2, x:b.x + b.w, y:b.y + b.h}, {k:3, x:b.x, y:b.y + b.h}]; }   // esquinas: cambian el tamaño
+    case 'text': case 'note': case 'brush': case 'marker': return [];
     case 'long': case 'short': { const g = posGeom(d);
       return [{k:0, x:g.x0, y:g.yE}, {k:1, x:g.x0, y:g.ySL}, {k:2, x:g.x0, y:g.yTP}, {k:3, x:g.x1, y:g.yE}]; }
     default: return P.map((p, k) => ({k, ...p}));
@@ -7051,17 +7057,19 @@ function textBox(d, ctx){
   const w = (ctx ? (ctx.font = `${size}px Inter, system-ui, sans-serif`, ctx.measureText(d.text || '').width) : (d.text || '').length*size*0.55) + 12;
   return {x:p.x, y:p.y - size/2 - 5, w, h:size + 10, size};
 }
-const emojiBox = d => { const p = scr(d.pts[0]), s = 24 + ((d.width || 1) - 1)*12; return {x:p.x - s/2 - 3, y:p.y - s/2 - 3, w:s + 6, h:s + 6, s, cx:p.x, cy:p.y}; };
+const emojiBox = d => { const p = scr(d.pts[0]), s = emoPx(d.width); return {x:p.x - s/2 - 3, y:p.y - s/2 - 3, w:s + 6, h:s + 6, s, cx:p.x, cy:p.y}; };
 let measureCtx = document.createElement('canvas').getContext('2d');
 // Qué dibujo hay bajo el ratón. Orden: 1) los puntos (asas) de cualquier dibujo, empezando por el seleccionado;
 // 2) las líneas y bordes; 3) el relleno, y de los rellenos el MÁS PEQUEÑO. Así un canal grande dibujado encima
 // (por ejemplo en 1h) no tapa al canal pequeño de 5m que queda dentro.
 // Con el dedo (fat) el margen es mayor: primero se busca lo que está justo debajo, luego una línea cercana y al final un relleno.
 // Las asas solo cuentan en el dibujo ya seleccionado, y se coge la más cercana.
+// En un emoji, las esquinas solo cuentan si está seleccionado y si se toca más cerca de la esquina que del centro (si no, uno pequeño no se podría mover)
+const gripOk = (d, h, x, y) => { if (d.type !== 'emoji') return true; if (d.id !== selId) return false; const p = scr(d.pts[0]); return Math.hypot(h.x - x, h.y - y) < Math.hypot(p.x - x, p.y - y); };
 function hitTest(x, y, fat){
   if (fat){
     const d = getSel();
-    if (d){ const h = handlesOf(d).map(h => ({k:h.k, r:Math.hypot(h.x - x, h.y - y)})).sort((a, b) => a.r - b.r)[0]; if (h && h.r <= 24) return {d, k:h.k}; }
+    if (d){ const h = handlesOf(d).map(h => ({k:h.k, r:Math.hypot(h.x - x, h.y - y)})).sort((a, b) => a.r - b.r)[0]; if (h && h.r <= 24 && gripOk(d, handlesOf(d).find(q => q.k === h.k), x, y)) return {d, k:h.k}; }
     const near = hitScan(x, y, 6, false); return near && near.edge ? near : hitScan(x, y, 14, false);
   }
   return hitScan(x, y, 6, true);
@@ -7070,7 +7078,7 @@ function hitScan(x, y, T, handles){
   const W = paneW();
   const order = drawings.map((d, i) => i).reverse();
   const si = drawings.findIndex(d => d.id === selId); if (si >= 0){ order.splice(order.indexOf(si), 1); order.unshift(si); }
-  if (handles) for (const i of order){ const d = drawings[i]; for (const h of handlesOf(d)) if (Math.hypot(h.x - x, h.y - y) <= 8) return {d, k:h.k}; }
+  if (handles) for (const i of order){ const d = drawings[i]; for (const h of handlesOf(d)) if (Math.hypot(h.x - x, h.y - y) <= 8 && gripOk(d, h, x, y)) return {d, k:h.k}; }
   const polyArea = P => Math.abs(P.reduce((a, p, k) => { const q = P[(k + 1) % P.length]; return a + p.x*q.y - q.x*p.y; }, 0))/2;
   const box = (xa, xb, ya, yb) => {                          // borde del rectángulo o dentro
     const inside = x >= xa - T && x <= xb + T && y >= ya - T && y <= yb + T; if (!inside) return null;
@@ -7833,18 +7841,19 @@ function syncDtbBase(){
   const d = getSel(), bar = $('dtb'), L = selLevel;
   bar.classList.toggle('show', (!!d && !hideDrawings) || !!L);
   if (L){
-    $('dtbColor').value = L.c || '#f0b90b'; dtbSizes(false); $('dtbWidth').value = L.w || 1; $('dtbStyle').value = L.s || 'solid';
+    $('dtbColor').value = L.c || '#f0b90b'; $('dtbWidth').value = L.w || 1; $('dtbStyle').value = L.s || 'solid';
     $('dtbColor').style.display = $('dtbStyle').style.display = $('dtbWidth').style.display = '';
-    $('dtbExtL').style.display = 'none'; $('dtbText').style.display = ''; $('dtbSwing').style.display = 'none';
+    $('dtbEmo').style.display = 'none'; $('dtbExtL').style.display = 'none'; $('dtbText').style.display = ''; $('dtbSwing').style.display = 'none';
     return;
   }
   if (!d) return;
-  dtbSizes(d.type === 'emoji'); $('dtbColor').value = d.color; $('dtbWidth').value = d.width || 1; $('dtbStyle').value = d.style || 'solid';
+  $('dtbColor').value = d.color; $('dtbWidth').value = d.width || 1; $('dtbStyle').value = d.style || 'solid';
   const pos = d.type === 'long' || d.type === 'short';
   const emo = d.type === 'emoji', fre = isFree(d);
   $('dtbColor').style.display = pos || emo ? 'none' : '';
   $('dtbStyle').style.display = pos || isTextT(d) || emo || fre || d.type === 'arrowUp' || d.type === 'arrowDn' ? 'none' : '';
-  $('dtbWidth').style.display = pos ? 'none' : '';
+  $('dtbWidth').style.display = pos || emo ? 'none' : '';
+  $('dtbEmo').style.display = emo ? '' : 'none'; if (emo) emoSizeSync(d);
   $('dtbExtL').style.display = d.type === 'rect' || d.type === 'fib' ? '' : 'none';
   $('dtbCoord').style.display = fre ? 'none' : '';
   $('dtbExt').checked = !!d.ext;
@@ -7852,12 +7861,26 @@ function syncDtbBase(){
   $('dtbSwing').style.display = d.type === 'long' || d.type === 'short' ? '' : 'none';
   $('dtbCalc').style.display = d.type === 'long' || d.type === 'short' ? '' : 'none';
 }
-// El mismo desplegable sirve para el grosor de las líneas y para el tamaño de los emojis
-function dtbSizes(emo){
-  const w = $('dtbWidth'), k = emo ? 'emo' : 'px'; if (w.dataset.k === k) return;
-  w.dataset.k = k; w.setAttribute('aria-label', emo ? 'Tamaño' : 'Grosor'); w.title = emo ? 'Tamaño del emoji' : '';
-  w.innerHTML = (emo ? EMO_SIZES : [1, 2, 3, 4].map(n => [n, n + ' px'])).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+// Barrita del tamaño de los emojis: sin medidas fijas. Va en proporción, para afinar igual de bien en los pequeños que en los grandes
+function emoSizeSync(d){
+  const px = Math.round(emoPx(d.width)); $('dtbEmoR').value = 100*Math.log(px/EMO_MIN)/Math.log(EMO_MAX/EMO_MIN); $('dtbEmoR').setAttribute('aria-valuetext', px + ' píxeles');
 }
+let emoSizing = false;                                     // un solo paso de «deshacer» por cada arrastre de la barrita
+$('dtbEmoR').addEventListener('input', e => {
+  const d = getSel(); if (!d || d.type !== 'emoji') return;
+  if (!emoSizing){ emoSizing = true; snapshot(); }
+  const px = EMO_MIN*Math.pow(EMO_MAX/EMO_MIN, e.target.value/100);
+  d.width = emoW(px); e.target.setAttribute('aria-valuetext', Math.round(px) + ' píxeles'); drawLayer.update();
+});
+$('dtbEmoR').addEventListener('change', () => { emoSizing = false; const d = getSel(); if (!d || d.type !== 'emoji') return; EMO.size = d.width; emoSave(); saveDrawings(); });
+$('dtbEmoR').addEventListener('pointerup', e => { const t = e.target; setTimeout(() => t.blur(), 0); });      // así Supr y Ctrl + Z vuelven a ir al gráfico
+// El cursor avisa de que la esquina se puede estirar
+$('chart').addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  const d = getSel(), c = $('wrap').classList; let k = -1;
+  if (d && d.type === 'emoji' && tool === 'cursor' && !hideDrawings && !lockDraw){ if (drag && drag.d === d) k = drag.k; else if (!drag){ const q = local(e), h = hitTest(q.x, q.y); if (h && h.d === d) k = h.k; } }
+  c.toggle('tl-rz1', k === 0 || k === 2); c.toggle('tl-rz2', k === 1 || k === 3);
+});
 const editSel = fn => { const d = getSel(); if (!d) return; snapshot(); fn(d); saveDrawings(); drawLayer.update(); };
 const editLevel = fn => { snapshot(true); fn(selLevel); saveLevels(); drawLevels(); if ($('lv').classList.contains('open')) renderLevelList(); };
 $('dtbColor').addEventListener('change', e => selLevel ? editLevel(l => l.c = e.target.value) : editSel(d => d.color = e.target.value));
@@ -7865,7 +7888,7 @@ $('dtbColor').addEventListener('input', e => {
   if (selLevel){ selLevel.c = e.target.value; drawLevels(); return; }
   const d = getSel(); if (d){ d.color = e.target.value; drawLayer.update(); }
 });
-$('dtbWidth').addEventListener('change', e => selLevel ? editLevel(l => l.w = +e.target.value) : editSel(d => { d.width = +e.target.value; if (d.type === 'emoji'){ EMO.size = d.width; emoSave(); } }));
+$('dtbWidth').addEventListener('change', e => selLevel ? editLevel(l => l.w = +e.target.value) : editSel(d => d.width = +e.target.value));
 $('dtbStyle').addEventListener('change', e => selLevel ? editLevel(l => l.s = e.target.value) : editSel(d => d.style = e.target.value));
 $('dtbExt').addEventListener('change', e => editSel(d => d.ext = e.target.checked));
 $('dtbDel').addEventListener('click', () => deleteSel());
@@ -8017,7 +8040,7 @@ chartEl.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !bars.length || textEditing) return;
   const pt = local(e);
   if (e.pointerType === 'touch' && !e.isPrimary && (drag || tapSel)){      // segundo dedo: era un pellizco, no un arrastre
-    tapSel = null; if (drag && drag.d){ if (drag.moved){ drag.d.pts = drag.orig; undoStack.pop(); syncUndoBtns(); } drag = null; loupeOff(); lockChart(false); drawLayer.update(); return; }
+    tapSel = null; if (drag && drag.d){ if (drag.moved){ drag.d.pts = drag.orig; drag.d.width = drag.origW; undoStack.pop(); syncUndoBtns(); } drag = null; loupeOff(); lockChart(false); drawLayer.update(); return; }
   }
   if (AIM && inPane(pt)){ e.preventDefault(); e.stopPropagation(); aimDown(e, pt); return; }
   if (!inPane(pt)){ const o = tool === 'cursor' && !creating && indAt(pt); if (o) selectInd(o, pt); else clearSelInd(); return; }
@@ -8048,7 +8071,7 @@ chartEl.addEventListener('pointerdown', e => {
     take();
     if (selLevel) selectLevel(null);
     selId = h.d.id; syncDtb();
-    drag = {d:h.d, k:h.k, start:pt, orig:JSON.parse(JSON.stringify(h.d.pts)), moved:false, pid:e.pointerId};
+    drag = {d:h.d, k:h.k, start:pt, orig:JSON.parse(JSON.stringify(h.d.pts)), origW:h.d.width, moved:false, pid:e.pointerId};
     if (finger && h.k !== -1){ const q = handlesOf(h.d).find(o => o.k === h.k); if (q){ drag.off = {x:pt.x - q.x, y:pt.y - q.y}; drag.start = {x:q.x, y:q.y}; } }   // el punto no salta hasta el dedo
     drawLayer.update();
     return;
@@ -8098,6 +8121,9 @@ addEventListener('pointermove', e => {
   if (drag.k === -1){
     const dl = Math.round(x2l(pt.x) - x2l(drag.start.x)), dp = y2p(pt.y) - y2p(drag.start.y);
     d.pts = o.map(p => ({t: l2t(t2l(p.t) + dl), p: p.p + dp}));
+  } else if (d.type === 'emoji'){                            // esquina: crece o encoge desde el centro
+    const c = scr(o[0]), far = q => Math.max(Math.abs(q.x - c.x), Math.abs(q.y - c.y));
+    d.width = emoW(emoPx(drag.origW) + 2*(far(pt) - far(drag.start))); emoSizeSync(d);
   } else if (d.type === 'long' || d.type === 'short'){
     const a = anchorAt(pt.x, pt.y);
     if (drag.k === 0){ d.pts[0] = {t:a.t, p:a.p}; }
@@ -8123,7 +8149,7 @@ addEventListener('pointermove', e => {
     else d.pts[drag.k] = a;
   }
   drawLayer.update();
-  if (drag.off) loupeAt(d, drag.k, fing);
+  if (drag.off && d.type !== 'emoji') loupeAt(d, drag.k, fing);
   if ((d.type === 'long' || d.type === 'short') && d.id === calcLinkId) calcFromDrawing(d);
 });
 addEventListener('pointerup', e => {
@@ -8152,7 +8178,7 @@ addEventListener('pointerup', e => {
         }
       }
       else if (drag.level){ if (drag.level.p !== drag.origP) askMoveLevel(drag.level, drag.origP); else { undoStack.pop(); syncUndoBtns(); } }
-      else saveDrawings();
+      else { saveDrawings(); if (drag.d.type === 'emoji' && drag.k !== -1){ EMO.size = drag.d.width; emoSave(); } }
     }
     drag = null;
   }
