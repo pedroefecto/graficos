@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.138.0">
+<meta name="graficos-version" content="1.139.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -1066,9 +1066,17 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 @media(pointer:coarse){#dtb select,#dtb button{height:40px;min-width:40px}#dtb input[type=color]{width:40px;height:40px}}
 @media(max-width:600px){#dtb{top:auto;bottom:34px;left:6px;right:auto;max-width:calc(100% - 12px);transform:none;flex-wrap:wrap;gap:5px;padding:5px}#dtb select{padding:0 2px}
 .ux-full.ux-draw #tools{display:flex!important}}
-/* Pantalla completa: solo el gráfico */
+/* Pantalla completa. En el PC se quedan la barra de arriba y la de dibujo; en el móvil, solo el gráfico */
 #chart,#wrap{touch-action:none}
-.ux-full header,.ux-full #tools,.ux-full #rbar{display:none!important}
+@media(max-width:600px){.ux-full header,.ux-full #tools,.ux-full #rbar{display:none!important}}
+.ux-full #appbar{display:none}
+/* Barra derecha escondida: queda una pestaña fina en el borde para sacarla (en el móvil lo hace ☰) */
+#rbTab{display:none;position:relative;width:20px;height:auto;flex:none;padding:0;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--dim);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#rbTab:hover,#rbTab:focus-visible{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,var(--panel))}
+#rbTab svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rbTab span{writing-mode:vertical-rl;font-size:11px;letter-spacing:.04em}
+#rbTab .dot{width:8px;height:8px;border-radius:4px;background:var(--accent)}#rbTab .dot[hidden]{display:none}
+@media(min-width:601px){.ux-rhide #rbar{display:none}.ux-rhide #rbTab{display:flex}.ux-rhide #toasts{right:32px}}
+@media(max-width:600px){#rbar #rbHideBtn{display:none}}
 .ux-full #vgBox{display:none}
 #fullBar{position:absolute;top:6px;right:72px;z-index:7;display:flex;gap:6px}#fullBar[hidden]{display:none}
 #fullBar button{width:38px;height:38px;border-radius:19px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -1186,7 +1194,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
   <div id="status" class="wait"><i></i><span>Conectando…</span></div>
   <button id="refreshBtn" title="Actualizar el gráfico (Mayús + clic: recargar todo)" aria-label="Actualizar el gráfico"><svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16.2 3.5v3.2H13"/></svg></button>
   <div class="snapw">
-    <button id="fullBtn" title="Pantalla completa: solo el gráfico (F)" aria-label="Pantalla completa" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3.5 8V3.5H8M12 3.5h4.5V8M16.5 12v4.5H12M8 16.5H3.5V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="fullBtn" title="Pantalla completa (Mayús + F)" aria-label="Pantalla completa" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3.5 8V3.5H8M12 3.5h4.5V8M16.5 12v4.5H12M8 16.5H3.5V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="snapBtn" title="Captura del gráfico (Alt + S)" aria-label="Captura del gráfico" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M3 6.5h3l1.5-2h5l1.5 2h3v9H3z"/><circle cx="10" cy="11" r="3"/></svg></button>
     <div id="snapMenu" role="menu">
       <button data-snap="save" role="menuitem">Guardar imagen<kbd>Alt + S</kbd></button>
@@ -1751,9 +1759,11 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
     <button id="pineBtn" aria-haspopup="dialog" title="Editor de scripts (tipo Pine Script)" aria-label="Editor de scripts"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg></button>
     <hr>
     <button id="guiaBtn" aria-haspopup="dialog" title="Manual de usuario: funciones y uso paso a paso (F1)" aria-label="Guía de uso"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></button>
+    <button id="rbHideBtn" title="Esconder esta barra para dar más sitio al gráfico. Para sacarla, pulsa la pestaña «Paneles» del borde" aria-label="Esconder la barra derecha"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
     <button id="kbBtn" aria-haspopup="dialog" title="Atajos de teclado (?)" aria-label="Atajos de teclado"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M6 14h1M9 14h6M17 14h1"/></svg></button>
     <button id="bkBtn" aria-expanded="false" aria-controls="bk" title="Copia de seguridad" aria-label="Copia de seguridad"><svg viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 9a4.2 4.2 0 0 1 .2 8.4"/><path d="M12 20v-8M9 14.5l3-3 3 3"/></svg><span class="dot" id="bkDot"></span></button>
   </nav>
+  <button id="rbTab" title="Sacar la barra de paneles: Buscar, Indicadores, Resumen, Alertas…" aria-label="Sacar la barra de paneles"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Paneles</span><i class="dot" id="rbTabDot" hidden></i></button>
 </main>
 <div id="toasts" aria-live="polite"></div>
 <div id="chartMenu" role="menu" aria-label="Menú del gráfico"></div>
@@ -1890,6 +1900,7 @@ Los **icebergs**, **spoofs**, **barridos** y **muros** no son indicadores suelto
 | Bitunix | Tu cuenta: posiciones y órdenes (sale cuando la conectas) |
 | Ajustes | Todas las opciones de la app |
 | **Más** | Abre una lista con lo que se usa menos (ver abajo) |
+| **Esconder** | Guarda esta barra y da más sitio al gráfico. Queda una pestaña fina, **Paneles**, en el borde: púlsala para sacarla. La app recuerda cómo la dejaste. Un punto en la pestaña = hay avisos sin ver |
 
 Dentro de **Más**:
 
@@ -1937,6 +1948,15 @@ Cambian de golpe capas, indicadores, tipo de gráfico y temporalidad.
 
 **Deshacer.** Al borrar una alerta o quitar un par de la lista sale un aviso con **Deshacer** durante unos segundos. Lo mismo al quitar un **indicador**, el **volumen** o un **nivel de precio** (también «Quitar todos» y «Borrar todos»). En el PC, los dibujos, los indicadores y los niveles se recuperan además con **Ctrl + Z**, hasta que cambies de par. **¿Para qué sirve?** Para que un clic sin querer no te haga perder lo que tenías puesto. Si ocultas los dibujos con el ojo, arriba del gráfico sale **«Dibujos ocultos · Mostrar»**, y al elegir una herramienta de dibujo se vuelven a ver solos.
 
+### Pantalla completa (Mayús + F)
+
+**¿Para qué sirve?** Para ver el gráfico lo más grande posible y seguir trabajando. Desaparecen las pestañas del navegador, la barra de Windows y la tabla Resumen. Se quedan la barra de arriba y la de dibujo, así que puedes dibujar y cambiar de par o de temporalidad.
+
+- **Entrar:** botón de las cuatro esquinas (arriba a la derecha) o **Mayús + F**.
+- **Buscar, Indicadores, Resumen, Alertas…:** la barra derecha empieza escondida. Pulsa la pestaña **Paneles** del borde derecho para sacarla, y **Esconder** (abajo del todo) para guardarla.
+- **Salir:** el mismo botón, **Mayús + F** o **Esc**. Si estás a medio dibujo, en la app del PC el primer **Esc** solo cancela el dibujo y el siguiente sale. En la web, **Esc** sale siempre a la primera; para cancelar un dibujo, pulsa la cruz de la barra izquierda.
+- En el móvil se queda solo el gráfico, con el lápiz en la esquina para dibujar.
+
 ### Modo concentración (Alt + Z)
 
 Oculta todo menos las velas, el precio y tus posiciones: indicadores, scripts, SMC, sesiones, perfil de volumen, order flow, liquidaciones, dibujos y niveles. Se activa con **Alt + Z** o en la flechita del **ojo** de la barra izquierda → **Ocultarlo todo**. Arriba aparece una etiqueta «Modo concentración · Salir». Al pulsarlo otra vez, todo vuelve como estaba.
@@ -1947,6 +1967,7 @@ Oculta todo menos las velas, el precio y tus posiciones: indicadores, scripts, S
 | --- | --- |
 | Ctrl + K | Paleta de comandos |
 | Alt + Z | Modo concentración |
+| Mayús + F | Pantalla completa |
 | Alt + R | Restablecer la vista del gráfico |
 | Alt + A | Alerta en el precio del cursor |
 | Alt + clic | Nivel de precio donde haces clic |
@@ -11944,7 +11965,7 @@ function kbRender(){
     ['Dibujar', [['Cursor · cancelar lo que estés haciendo', 'Esc'], ...toolKeys, ['Medir', 'Mayús + arrastrar']]],
     ['Editar', [['Borrar el dibujo o nivel seleccionado', 'Supr'], ['Deshacer', 'Ctrl + Z'], ['Rehacer', 'Ctrl + Y'], ['Editar un texto o el texto de un nivel', 'Doble clic']]],
     ['Niveles y alertas', [['Nivel de precio donde haces clic', 'Alt + clic'], ['Alerta en el precio del cursor', 'Alt + A']]],
-    ['Herramientas', [['Captura del gráfico', 'Alt + S'], ['Esta lista de atajos', '?'], ['Guía de uso', 'F1'], ['Modo Bookmap', 'Alt + B'], ...(APP ? [['Pantalla completa', 'F11'], ['Agrandar / reducir la interfaz', 'Ctrl + = / Ctrl + −'], ['Tamaño normal de la interfaz', 'Ctrl + 0']] : [])]],
+    ['Herramientas', [['Captura del gráfico', 'Alt + S'], ['Esta lista de atajos', '?'], ['Guía de uso', 'F1'], ['Modo Bookmap', 'Alt + B'], ['Pantalla completa', 'Mayús + F'], ...(APP ? [ ['Agrandar / reducir la interfaz', 'Ctrl + = / Ctrl + −'], ['Tamaño normal de la interfaz', 'Ctrl + 0']] : [])]],
     ['Repetición de mercado', [['Siguiente vela', '→'], ['Reproducir / pausar', 'Espacio'], ['Cancelar al elegir el punto de inicio', 'Esc']]]
   ];
   $('kbBody').innerHTML = G.map(([h, rows]) => `<div class="kbg"><h3>${h}</h3>${rows.map(([a, k]) =>
@@ -15222,9 +15243,9 @@ const uxRgba = (hex, a) => { const h = hex.replace('#', ''), n = parseInt(h.leng
   more.setAttribute('aria-haspopup', 'menu'); more.setAttribute('aria-expanded', 'false'); more.setAttribute('aria-controls', 'rbMore');
   more.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg><span class="dot" id="rbMoreDot"></span>';
   rb.append(more);
-  const groups = [['cmdBtn', 'indBtn', 'vgBtn', 'cfBtn'], ['alBtn', 'ncBtn', 'wlBtn', 'bxBtn'], ['cfgBtn', 'rbMoreBtn']];
+  const groups = [['cmdBtn', 'indBtn', 'vgBtn', 'cfBtn'], ['alBtn', 'ncBtn', 'wlBtn', 'bxBtn'], ['cfgBtn', 'rbMoreBtn', 'rbHideBtn']];
   const MORE = [['wsBtn', 'obBtn', 'lvBtn', 'pineBtn'], ['guiaBtn', 'kbBtn', 'bkBtn']];
-  const NAMES = {rbMoreBtn:'Más', vgBtn:'Resumen', cmdBtn:'Buscar', wsBtn:'Espacios', ncBtn:'Historial', indBtn:'Indicadores', cfBtn:'Estudios', obBtn:'Objetos', pineBtn:'Scripts', alBtn:'Alertas', lvBtn:'Niveles', wlBtn:'Lista', bxBtn:'Bitunix', cfgBtn:'Ajustes', guiaBtn:'Guía', kbBtn:'Atajos', bkBtn:'Copias'};
+  const NAMES = {rbMoreBtn:'Más', rbHideBtn:'Esconder', vgBtn:'Resumen', cmdBtn:'Buscar', wsBtn:'Espacios', ncBtn:'Historial', indBtn:'Indicadores', cfBtn:'Estudios', obBtn:'Objetos', pineBtn:'Scripts', alBtn:'Alertas', lvBtn:'Niveles', wlBtn:'Lista', bxBtn:'Bitunix', cfgBtn:'Ajustes', guiaBtn:'Guía', kbBtn:'Atajos', bkBtn:'Copias'};
   rb.querySelectorAll('hr').forEach(h => h.remove());
   groups.forEach((g, i) => { if (i){ const hr = document.createElement('hr'); rb.append(hr); } for (const id of g){ const b = get(id); if (!b) continue; rb.append(b);
     b.dataset.tip = b.title || b.getAttribute('aria-label'); b.removeAttribute('title');
@@ -15297,6 +15318,8 @@ function cmdItems(){
   const L = [], add = (cat, name, run, extra = {}) => L.push({cat, name, run, ...extra});
   const click = id => () => { const b = $(id); if (b) b.click(); };
   // Paneles
+  add('Paneles', rbHidden() ? 'Sacar la barra derecha' : 'Esconder la barra derecha', () => rbSet(rbHidden()), {hint:'Deja más sitio al gráfico'});
+  add('Gráfico', FULL.on ? 'Salir de pantalla completa' : 'Pantalla completa', () => setFull(!FULL.on), {key:'Mayús + F', hint:'Esconde las barras del navegador y de Windows'});
   add('Paneles', 'Indicadores', click('indBtn'), {hint:'Añadir, quitar y ajustar indicadores'});
   add('Paneles', 'Objetos del gráfico', () => openOb(true), {hint:'Todo lo que hay puesto y cómo quitarlo'});
   add('Paneles', 'Editor de scripts', click('pineBtn'), {hint:'Scripts tipo Pine y estrategias'});
@@ -15664,7 +15687,7 @@ const TOUR = [
   {sel:'#chart', t:'El gráfico', d:'Rueda del ratón para acercar, arrastra para moverte y clic derecho para el menú rápido. ¡Listo! Esta guía la vuelves a ver con Ctrl + K → «guía».'}
 ];
 const TR = {i:0, on:false};
-function tourStart(){ TR.i = 0; TR.on = true; $('tour').hidden = false; tourShow(); localStorage.setItem('graficos.tour', '1'); }
+function tourStart(){ rbSet(true); TR.i = 0; TR.on = true; $('tour').hidden = false; tourShow(); localStorage.setItem('graficos.tour', '1'); }
 function tourEnd(){ TR.on = false; $('tour').hidden = true; }
 function tourShow(){
   const s = TOUR[TR.i], el = document.querySelector(s.sel);
@@ -19238,23 +19261,41 @@ setInterval(() => { djBx(); const b = $('djBox'); if (b && djLoad().some(e => !e
 Graficos.dj = {bxTick:djBx, get bx(){ return bx; }, open:djOpen, close:djClose, stats:djStats, snap:djSnap, get list(){ return djLoad(); }, render:djRender};
 
 // ---------- Pantalla completa y gestos en el móvil ----------
-// Pantalla completa: esconde la cabecera y las barras para que el gráfico ocupe todo; en el iPhone (donde Safari no deja
+// Pantalla completa. En el PC esconde lo de fuera (pestañas del navegador, barra de Windows) y la barra derecha, y deja
+// la de arriba y la de dibujo. En el móvil esconde todas las barras para que el gráfico ocupe todo; en el iPhone (donde Safari no deja
 // poner una página a pantalla completa) lo hace con la propia página, y si la abres desde el icono de la pantalla de inicio
 // tampoco se ven las barras de Safari. Gestos: pellizcar sobre el gráfico hace zoom al GRÁFICO, no a la página.
-const FULL = {on:false};
+const FULL = {on:false, rb:false};       // rb: barra derecha sacada mientras dura la pantalla completa
 const fullBar = document.createElement('div'); fullBar.id = 'fullBar'; fullBar.hidden = true;
 fullBar.innerHTML = `<button id="fullFit" title="Ver las últimas velas a tamaño normal" aria-label="Ajustar gráfico">⟲</button><button id="fullExit" title="Salir de pantalla completa (Esc)" aria-label="Salir de pantalla completa">✕</button><button id="drawBtn" title="Herramientas de dibujo" aria-label="Herramientas de dibujo" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M4 16l1-4 8.5-8.5a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L8 15z M12.5 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>`;
 $('wrap').append(fullBar);
 function setFull(on){
   FULL.on = on; document.documentElement.classList.toggle('ux-full', on);
-  $('fullBtn').setAttribute('aria-pressed', on); fitShow();
+  FULL.rb = false; rbSync();
+  $('fullBtn').setAttribute('aria-pressed', on); $('fullBtn').title = on ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa (Mayús + F)'; fitShow();
   const d = document, el = d.documentElement;
   try{
-    if (on && el.requestFullscreen && !d.fullscreenElement) el.requestFullscreen().catch(() => {});
+    if (on && el.requestFullscreen && !d.fullscreenElement) el.requestFullscreen().then(() => { if (FULL.on) return escLock(true); }).catch(() => {});
+    if (!on) escLock(false);
     if (!on && d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(() => {});
   }catch(e){}
   requestAnimationFrame(() => { try{ chart.timeScale().applyOptions({}); }catch(e){} });
 }
+// En la app, el primer Esc cancela el dibujo y el siguiente sale. En la web no se pide: Chrome puede sacar un permiso para «usar tu teclado», y ahí Esc sale siempre
+function escLock(on){ try{ const k = navigator.keyboard; if (APP && k && k.lock) return on ? k.lock(['Escape']).catch(() => {}) : k.unlock(); }catch(e){} }
+const escBusy = () => tool !== 'cursor' || !!creating || !!selId || !!selLevel || !!measureD || !$('rbMore').hidden || !!document.querySelector('#tmenu.open,#snapMenu.open,#ctMenu.open,[role=dialog].open');
+// Barra derecha: se esconde con su botón y se saca con la pestaña del borde. Fuera de pantalla completa se recuerda;
+// la pantalla completa empieza siempre con ella escondida
+const rbHidden = () => FULL.on ? !FULL.rb : !!cfg.rbHide;
+function rbSync(){ document.documentElement.classList.toggle('ux-rhide', rbHidden()); }
+function rbSet(show){ if (FULL.on) FULL.rb = show; else { cfg.rbHide = !show; store.save(cfg); } rbSync(); }
+$('rbHideBtn').addEventListener('click', () => { rbSet(false); $('rbTab').focus({preventScroll:true}); $('rbTab').blur(); });
+$('rbTab').addEventListener('click', () => rbSet(true));
+{ // punto en la pestaña si hay avisos sin ver, porque el número de Historial no se ve
+  const m = $('ncCount'), upd = () => { $('rbTabDot').hidden = !(m && m.textContent.trim() && m.textContent.trim() !== '0'); };
+  if (m) new MutationObserver(upd).observe(m, {childList:true, characterData:true, subtree:true}); upd();
+}
+rbSync();
 function fitChart(){ try{ const ts = chart.timeScale(); ts.applyOptions({barSpacing:Math.max(4, Math.min(12, (cfg.barSpacing || 8)))}); ts.scrollToRealTime(); candles.priceScale().applyOptions({autoScale:true}); }catch(e){} }
 $('fullBtn').addEventListener('click', () => setFull(!FULL.on));
 $('fullExit').addEventListener('click', () => setFull(false));
@@ -19262,8 +19303,8 @@ $('fullFit').addEventListener('click', fitChart);
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && FULL.on && !/iPhone|iPad/.test(navigator.userAgent)) setFull(false); });
 document.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
-  if (e.key === 'Escape' && FULL.on){ setFull(false); }
-  else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey){ setFull(!FULL.on); }
+  if (e.key === 'Escape' && FULL.on){ if (!escBusy()) setFull(false); }
+  else if (e.code === 'KeyF' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('[role=dialog].open')){ e.preventDefault(); e.stopPropagation(); setFull(!FULL.on); }   // con Mayús: la F sola escribe en el buscador de pares, como las demás letras
 });
 // iPhone/iPad: el pellizco nunca agranda la página entera (solo el gráfico), porque luego es muy difícil volver
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), {passive:false});
@@ -19277,7 +19318,7 @@ $('wrap').addEventListener('touchend', e => {
   const t = Date.now(); if (t - lastTap < 350){ fitChart(); lastTap = 0; } else lastTap = t;
 }, {passive:true, capture:true});
 // en el móvil, el botón ⟲ siempre a mano (no solo en pantalla completa)
-const mq = matchMedia('(max-width:600px)'), fitShow = () => { fullBar.hidden = !(FULL.on || mq.matches); $('fullExit').hidden = !FULL.on; };
+const mq = matchMedia('(max-width:600px)'), fitShow = () => { fullBar.hidden = !mq.matches; $('fullExit').hidden = !FULL.on; };
 mq.addEventListener ? mq.addEventListener('change', fitShow) : mq.addListener(fitShow);
 // que el zoom no se pueda ir a extremos de los que cuesta volver
 try{ chart.timeScale().applyOptions({minBarSpacing:0.5, maxBarSpacing:60}); }catch(e){}
