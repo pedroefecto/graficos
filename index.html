@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.129.0">
+<meta name="graficos-version" content="1.130.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -605,6 +605,9 @@ label.cfChk{flex-wrap:nowrap;align-items:flex-start;gap:6px}#cfBtGo,#cfLabGo,#cf
 .toast.info{border-color:var(--line);border-left-color:var(--dim)}
 body:has(#nc.open) #toasts,body:has(#ob.open) #toasts,body:has(#al.open) #toasts,body:has(#lv.open) #toasts,body:has(#cfg.open) #toasts,body:has(#bk.open) #toasts,body:has(#cf.open) #toasts,body:has(#ps.open) #toasts{right:450px}
 body:has(#wl.open) #toasts{right:250px}
+/* con la ventana de Indicadores abierta, el aviso con «Deshacer» va por encima */
+body:has(#indDlg.open) #toasts{z-index:61}
+@media(max-width:600px){body:has(#indDlg.open) #toasts{top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:none}}
 @media(max-width:700px){body:has(#al.open) #toasts,body:has(#lv.open) #toasts,body:has(#cfg.open) #toasts{right:58px}}
 @keyframes tin{from{transform:translateY(-6px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}}
@@ -1884,7 +1887,7 @@ Cambian de golpe capas, indicadores, tipo de gráfico y temporalidad.
 
 **Guardar lo que tengo ahora como espacio** crea uno tuyo con lo que tengas puesto: escribe un nombre y pulsa **Guardar**. La casilla **Cambiar también la temporalidad** decide si poner, volver o quitar un espacio cambia la temporalidad.
 
-**Deshacer.** Al borrar una alerta o quitar un par de la lista sale un aviso con **Deshacer** durante unos segundos. Los dibujos y los indicadores se recuperan con **Ctrl + Z**. Si ocultas los dibujos con el ojo, arriba del gráfico sale **«Dibujos ocultos · Mostrar»**, y al elegir una herramienta de dibujo se vuelven a ver solos.
+**Deshacer.** Al borrar una alerta o quitar un par de la lista sale un aviso con **Deshacer** durante unos segundos. Lo mismo al quitar un **indicador**, el **volumen** o un **nivel de precio** (también «Quitar todos» y «Borrar todos»). En el PC, los dibujos, los indicadores y los niveles se recuperan además con **Ctrl + Z**, hasta que cambies de par. **¿Para qué sirve?** Para que un clic sin querer no te haga perder lo que tenías puesto. Si ocultas los dibujos con el ojo, arriba del gráfico sale **«Dibujos ocultos · Mostrar»**, y al elegir una herramienta de dibujo se vuelven a ver solos.
 
 ### Modo concentración (Alt + Z)
 
@@ -2397,7 +2400,7 @@ En el panel Alertas, cada una dice si «se vigila en segundo plano». Los pares 
 
 | Dónde | Cómo |
 | --- | --- |
-| En un precio | **Alt + A** con el cursor en ese precio, o clic derecho → Añadir alerta |
+| En un precio | En **Alertas** la casilla trae ya el precio actual: cámbialo y pulsa **Crear alerta**. O **Alt + A** con el cursor en ese precio, o clic derecho → Añadir alerta |
 | Panel Alertas → Nueva alerta → Precio | Elige cruza / al alza / a la baja, el precio, un mensaje y el sonido |
 | Panel Alertas → Nueva alerta → Indicador | Cuando un indicador cruza un valor o el precio (p. ej. RSI cruza 70); «solo al cierre de vela» evita falsas señales |
 | En un dibujo (línea, canal, rectángulo, Fibonacci…) | Selecciónalo y pulsa la **campana** de su barra (o Alt + A): cruces de cada línea o entrar / salir del canal (ver abajo) |
@@ -5816,7 +5819,7 @@ function volMaSync(){
 function volSet(ch){ Object.assign(cfg, ch); store.save(cfg); if ($('volOn')) $('volOn').checked = !!cfg.vol; if ($('volPaneOn')) $('volPaneOn').checked = !!cfg.volPane; if (bars.length) renderAll(); else rebuildIndSeries(); updateLegend(null); }
 function volAct(act, btn){
   if (act === 'eye') volSet({volHide:!cfg.volHide});
-  if (act === 'del'){ volSet({vol:false}); toastUndo('Volumen quitado', 'Para volver a ponerlo: Indicadores → «Volumen», o Ajustes → Gráfico → Volumen.', () => volSet({vol:true}), 8000); }
+  if (act === 'del'){ goneAdd('vol', [{i:0, v:1}], 'Volumen quitado', 'Para volver a ponerlo: Indicadores → «Volumen», o Ajustes → Gráfico → Volumen.'); volSet({vol:false}); }
   if (act === 'cfg') volCfgOpen(btn);
   if (act === 'info') indInfoOpen('volbars', null, btn);
 }
@@ -5878,6 +5881,8 @@ function addInd(id){
   return inst;
 }
 function removeInd(uid){
+  const at = cfg.inds.findIndex(i => i.uid === uid); if (at < 0) return;
+  { const v = cfg.inds[at], D = IND[v.id]; goneAdd('inds', [{i:at, v}], 'Indicador quitado', D ? D.short(indInputs(D, v)) : ''); }
   cfg.inds = cfg.inds.filter(i => i.uid !== uid); saveInds();
   rebuildIndSeries(); renderInds(); updateLegend(null); setTimeout(indExtrasSync, 0);
   if (indDlgUid === uid) closeIndDlg(); else if ($('indDlg').classList.contains('open')) renderIndLibrary();
@@ -5956,15 +5961,17 @@ function renderIndLibrary(){
   }
   syncDupBtns();
   $('indDedup').onclick = () => {
-    const seen = new Set(), before = cfg.inds.length;
+    const seen = new Set(), before = [...cfg.inds];
     cfg.inds = cfg.inds.filter(i => { const k = dupKey(i); if (seen.has(k)) return false; seen.add(k); return true; });
+    const out = before.map((v, i) => ({i, v})).filter(x => !cfg.inds.includes(x.v));
+    goneAdd('inds', out, 'Repetidos quitados', `${out.length} indicador${out.length === 1 ? '' : 'es'} repetido${out.length === 1 ? '' : 's'}`);
     saveInds(); rebuildIndSeries(); renderInds(); updateLegend(null); renderIndLibrary();
-    toast('Repetidos quitados', `${before - cfg.inds.length} indicador${before - cfg.inds.length === 1 ? '' : 'es'} repetido${before - cfg.inds.length === 1 ? '' : 's'}`, 'info', 3000);
   };
   let clearArm = null;
   $('indClear').onclick = () => {
     if (!clearArm){ $('indClear').textContent = '¿Seguro? Pulsa otra vez'; clearArm = setTimeout(() => { clearArm = null; const b = $('indClear'); if (b) b.textContent = 'Quitar todos'; }, 3000); return; }
     clearTimeout(clearArm); clearArm = null;
+    { const n = cfg.inds.length; goneAdd('inds', cfg.inds.map((v, i) => ({i, v})), `${n} indicador${n === 1 ? '' : 'es'} quitado${n === 1 ? '' : 's'}`); }
     cfg.inds = []; saveInds(); rebuildIndSeries(); renderInds(); updateLegend(null); renderIndLibrary();
   };
   $('indQ').addEventListener('input', draw);
@@ -6528,7 +6535,7 @@ function renderLevelList(focusIdx, focusField){
     t.addEventListener('input', () => { l.t = t.value.slice(0, 40); commit(); });
     c.addEventListener('input', () => { l.c = c.value; commit(); });
     st.addEventListener('change', () => { l.s = st.value; commit(); });
-    d.addEventListener('click', () => { levels.splice(i, 1); commit(); renderLevelList(); });
+    d.addEventListener('click', () => levelsDel([l]));
     row.append(on, p, t, c, st, d); list.append(row);
     if (i === focusIdx) setTimeout(() => (focusField === 'text' ? t : p).focus(), 0);
   });
@@ -7327,10 +7334,45 @@ function saveDrawings(){ try{ localStorage.setItem(dwKey(), JSON.stringify(drawi
 // withLevels: guarda también los niveles (solo en cambios hechos sobre un nivel desde el gráfico)
 function snapshot(withLevels = false){ undoStack.push(JSON.stringify({d:drawings, l: withLevels ? levels : null})); if (undoStack.length > 60) undoStack.shift(); redoStack = []; syncUndoBtns(); }
 function syncUndoBtns(){ const u = document.getElementById('undoBtn'), r = document.getElementById('redoBtn'); if (u) u.disabled = !undoStack.length; if (r) r.disabled = !redoStack.length; }
+/* Borrar indicadores, niveles o el volumen: en la pila va solo lo borrado y su sitio, y al deshacer se vuelve a poner.
+   Así no se pierde lo que se haya cambiado después en los demás. */
+let goneN = 0;
+function goneAdd(kind, items, title, body = ''){
+  if (!items.length) return;
+  const g = JSON.parse(JSON.stringify({n:++goneN, kind, items, key:lvKey()}));
+  undoStack.push(JSON.stringify({gone:g})); if (undoStack.length > 60) undoStack.shift(); redoStack = []; syncUndoBtns();
+  toastUndo(title, body || (TOUCH ? '' : 'También con Ctrl + Z'), () => {
+    const k = undoStack.findIndex(x => x.startsWith('{"gone":{"n":' + g.n + ','));
+    if (k >= 0){ undoStack.splice(k, 1); syncUndoBtns(); } else if (kind !== 'lv' ? goneThere(g) : g.key === lvKey()) return;      // ya se había recuperado con Ctrl + Z
+    goneBack(g);
+  });
+}
+const goneThere = g => g.kind === 'vol' ? !!cfg.vol : g.items.every(x => cfg.inds.some(i => i.uid === x.v.uid));
+const goneRefresh = () => { if ($('indDlg').classList.contains('open') && !indDlgUid) renderIndLibrary(); try{ if ($('ob').classList.contains('open')) obRender(); }catch(e){} };
+function goneIndsDraw(){ saveInds(); rebuildIndSeries(); renderInds(); updateLegend(null); setTimeout(indExtrasSync, 0); goneRefresh(); }
+function goneLvDraw(){ if (selLevel && !levels.includes(selLevel)) selLevel = null; saveLevels(); drawLevels(); if ($('lv').classList.contains('open')) renderLevelList(); syncDtb(); drawLayer.update(); goneRefresh(); }
+function goneBack(g){
+  const put = (list, id) => { for (const x of g.items) if (!list.some(y => y[id] === x.v[id])) list.splice(Math.min(x.i, list.length), 0, JSON.parse(JSON.stringify(x.v))); return list; };
+  if (g.kind === 'vol'){ volSet({vol:true}); goneRefresh(); }
+  else if (g.kind === 'inds'){ put(cfg.inds, 'uid'); goneIndsDraw(); }
+  else if (g.key === lvKey()){ put(levels, 'id'); for (const l of levels) if (l.p === null) l.p = NaN; goneLvDraw(); }
+  else try{ localStorage.setItem(g.key, JSON.stringify(put(JSON.parse(localStorage.getItem(g.key) || '[]'), 'id'))); }catch(e){}      // se cambió de par entre medias
+}
+function goneAgain(g){
+  if (g.kind === 'vol'){ volSet({vol:false}); goneRefresh(); }
+  else if (g.kind === 'inds'){ const u = new Set(g.items.map(x => x.v.uid)); cfg.inds = cfg.inds.filter(i => !u.has(i.uid)); goneIndsDraw(); }
+  else { const u = new Set(g.items.map(x => x.v.id)); levels = levels.filter(l => !u.has(l.id)); goneLvDraw(); }
+}
+function levelsDel(list){
+  const items = levels.map((v, i) => ({i, v})).filter(x => list.includes(x.v)); if (!items.length) return;
+  const one = items.length === 1 ? items[0].v : null; goneAdd('lv', items, one ? 'Nivel borrado' : `${items.length} niveles borrados`, one && isFinite(one.p) ? `${one.t ? '«' + one.t + '» ' : ''}${fmt(one.p)}` : '');
+  levels = levels.filter(l => !list.includes(l)); goneLvDraw();
+}
 // Rehacer: vuelve a aplicar lo último que se deshizo
 function redo(){
   if (!redoStack.length) return;
   const o = JSON.parse(redoStack.pop());
+  if (o.gone){ undoStack.push(JSON.stringify(o)); syncUndoBtns(); goneAgain(o.gone); return; }
   if (o.indsRemove){ removeAllIndicators(true); syncUndoBtns(); return; }
   undoStack.push(JSON.stringify({d:drawings, l: o.l ? levels : null}));
   drawings = o.d; if (!drawings.some(d => d.id === selId)) selId = null;
@@ -7340,6 +7382,7 @@ function redo(){
 function undo(){
   if (!undoStack.length) return;
   const o = JSON.parse(undoStack.pop());
+  if (o.gone){ redoStack.push(JSON.stringify(o)); syncUndoBtns(); goneBack(o.gone); return; }
   if (o.inds){                                   // deshacer «Eliminar indicadores»
     redoStack.push(JSON.stringify({indsRemove:true})); syncUndoBtns();
     cfg.inds = o.inds; saveInds(); rebuildIndSeries(); renderInds();
@@ -7661,9 +7704,7 @@ $('dtbSwing').addEventListener('click', () => {
 });
 function deleteSel(){
   if (selLevel){
-    snapshot(true); levels = levels.filter(l => l !== selLevel); selLevel = null;
-    saveLevels(); drawLevels(); if ($('lv').classList.contains('open')) renderLevelList(); syncDtb(); drawLayer.update();
-    return;
+    levelsDel([selLevel]); return;
   }
   if (!getSel()) return;
   if (lockDraw){ lockedToast(); return; }
@@ -8957,6 +8998,15 @@ $('dtbAlert').addEventListener('click', () => {
   if (selLevel) addAlert({kind:'level', ref:selLevel.id});
   else { const d = getSel(); if (d && ALERT_LINE_TYPES.has(d.type)) daOpen(d); }
 });
+// La casilla del precio trae ya el precio actual y lo sigue hasta que la tocas; si la dejas vacía, vuelve a ponerlo
+const AL_AUTO = {v:'', ok:''};
+function alFill(force){
+  const el = $('alPrice'), b = bars[bars.length - 1];
+  if (!b || !barsKey || !$('al').classList.contains('open') || !force && document.activeElement === el || el.value.trim() && el.value !== AL_AUTO.v) return;
+  if (AL_AUTO.ok && AL_AUTO.ok === el.value) return;      // ya se avisó: se queda quieto para poder confirmarla
+  AL_AUTO.v = (+b.close).toFixed(pricePrec).replace('.', ','); AL_AUTO.ok = ''; el.value = AL_AUTO.v;
+}
+$('alPrice').addEventListener('blur', () => setTimeout(alFill, 0));
 $('alCreate').addEventListener('click', () => {
   if (alType === 'ind'){
     const src = $('aiSrc').value, tgt = $('aiTgt').value;
@@ -8970,9 +9020,12 @@ $('alCreate').addEventListener('click', () => {
     $('alMsg').value = ''; return;
   }
   const v = parsePrice($('alPrice').value);
+  if (v > 0 && $('alPrice').value === AL_AUTO.v && AL_AUTO.ok !== AL_AUTO.v){      // sin tocar: es el precio de ahora y saltaría en el acto
+    AL_AUTO.ok = AL_AUTO.v; $('alPrice').focus(); toast('Ese es el precio de ahora', 'Saltaría enseguida. Cámbialo, o pulsa otra vez «Crear alerta» si la quieres ahí.', 'info', 5000); return;
+  }
   if (!(v > 0)){ $('alPrice').focus(); toast('Falta el precio', 'Escribe el precio de la alerta', 'info', 3000); return; }
   addAlert({kind:'price', price:roundP(v), cond:$('alCond').value, msg:$('alMsg').value.trim().slice(0, 80), once:$('alOnce').checked, sound:$('alSndOne').value});
-  $('alPrice').value = ''; $('alMsg').value = '';
+  $('alPrice').value = ''; $('alMsg').value = ''; AL_AUTO.v = AL_AUTO.ok = ''; alFill(true);
 });
 $('alPrice').addEventListener('keydown', e => { if (e.key === 'Enter') $('alCreate').click(); });
 chart.subscribeCrosshairMove(p => { crossPrice = p && p.point && (p.paneIndex === undefined || p.paneIndex === 0) ? candles.coordinateToPrice(p.point.y) : null; });
@@ -8990,7 +9043,7 @@ addEventListener('keydown', e => {
 function openAlerts(open){
   if (open) closeSides('al');
   $('al').classList.toggle('open', open); $('alBtn').setAttribute('aria-expanded', open);
-  if (open){ renderAlerts(); renderAlertLog(); awStatus(); }
+  if (open){ if ($('alPrice').value === AL_AUTO.v){ $('alPrice').value = ''; AL_AUTO.v = AL_AUTO.ok = ''; } alFill(true); renderAlerts(); renderAlertLog(); awStatus(); }
 }
 function renderAlerts(){
   try{ drawLayer.update(); }catch(e){}
@@ -9513,7 +9566,7 @@ function updateHeader(){
      (en 1d, el cierre de ayer). Mientras tanto se enseña el último precio del mercado, si ya se tiene. */
   const wait = cfg.market === 'bitunix' && !RP && b.closed && b.time + tfSeconds(cfg.tf) <= serverNow()/1000 - 1;
   const dl = wait && DS.key === dsKey() && DS.d && DS.d.last && Date.now() - DS.d.at < 40000 ? DS.d.last : null, now = dl || b.close;
-  $('last').textContent = fmt(now);
+  $('last').textContent = fmt(now); alFill();
   $('last').className = (dl ? now < b.close : prev && b.close < prev.close) ? 'down' : 'up';
   // cambio en 24 h: contra el precio de hace 24 h que da el propio mercado, así sale igual en todas las temporalidades
   const el = $('chg');
@@ -10066,7 +10119,7 @@ $('lvClear').addEventListener('click', () => {
     return;
   }
   clearTimeout(clearArmed); clearArmed = null; $('lvClear').textContent = 'Borrar todos';
-  levels = []; saveLevels(); drawLevels(); renderLevelList();
+  levelsDel([...levels]);
 });
 $('lvBulkAdd').addEventListener('click', () => {
   let ok = 0, bad = 0;
@@ -12850,7 +12903,7 @@ function selIndAction(a){
     if (a === 'cfg'){ clearSelInd(); openIndSettings(inst.uid); }
     if (a === 'alert'){ clearSelInd(); iaOpen(inst); }
     if (a === 'eye'){ setIndHidden(inst, !inst.hidden); clearSelInd(); }
-    if (a === 'del'){ clearSelInd(); removeInd(inst.uid); toast('Indicador quitado', IND[inst.id] ? IND[inst.id].name || '' : '', 'info', 2500); }
+    if (a === 'del'){ clearSelInd(); removeInd(inst.uid); }
   } else {
     const sc = cfg.scripts.find(x => x.id === o.id); if (!sc){ clearSelInd(); return; }
     if (a === 'cfg'){ clearSelInd(); openScrSettings(sc.id); }
@@ -14715,7 +14768,7 @@ $('obBody').addEventListener('click', e => {
   if (a === 'dloc'){ const d = drawings.find(x => x.id === id); if (d && d.pts && d.pts[0]){ selId = id; syncDtb(); obGoto(d.pts[0].t, d.pts[0].p); drawLayer.update(); } }
   if (a === 'lloc' || a === 'ldel'){ const l = levels.find(x => String(x.id) === id); if (!l) return;
     if (a === 'lloc'){ selLevel = l; obGoto(null, l.p); drawLevels(); drawLayer.update(); syncDtb(); }
-    else { snapshot(true); levels = levels.filter(x => x !== l); if (selLevel === l) selLevel = null; saveLevels(); drawLevels(); syncDtb(); drawLayer.update(); } }
+    else levelsDel([l]); }
   if (a === 'adel'){ const al = alerts[+id]; if (al){ const i = +id; alerts = alerts.filter(x => x !== al); saveAlerts(); drawAlertLines(); renderAlerts(); drawLayer.update();
     toastUndo('Alerta borrada', describeAlert(al), () => { alerts.splice(Math.min(i, alerts.length), 0, al); saveAlerts(); drawAlertLines(); renderAlerts(); obRender(); }); } }
   if (a === 'aloc'){ const d = drawings.find(x => x.id === id); if (d && d.pts && d.pts[0]){ selId = id; syncDtb(); obGoto(d.pts[0].t, d.pts[0].p); drawLayer.update(); } }
