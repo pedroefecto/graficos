@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.131.0">
+<meta name="graficos-version" content="1.132.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -629,6 +629,8 @@ body:has(#indDlg.open) #toasts{z-index:61}
 #legend .lzRow{align-items:center;column-gap:8px;height:24px;color:var(--ink)}#legend .lzRow[hidden],.ux-focus #legend .lzRow{display:none}
 #legend .lzRow input{pointer-events:auto;width:110px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
 #legend .lzRow button{pointer-events:auto;min-width:34px;height:20px;min-height:0;padding:0 5px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}#legend .lzRow button:hover{background:rgba(128,138,150,.22)}
+#legend .lzRow .lzHide{min-width:22px;color:var(--dim)}#legend .lzRow svg{display:block;width:15px;height:15px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6}#legend .lzRow .lzOpen{display:none;min-width:24px}
+#legend .lzRow.mini{padding:0 2px}#legend .lzRow.mini>*{display:none}#legend .lzRow.mini .lzOpen{display:block}
 #legend .wsRow{align-items:center;column-gap:4px;row-gap:2px;padding:0 2px}.ux-focus #legend .wsRow{display:none}
 #legend .wsRow button{pointer-events:auto;height:22px;min-height:0;padding:0 6px;border:0;border-radius:5px;background:transparent;color:var(--dim);font:inherit;cursor:pointer;white-space:nowrap}#legend .wsRow button:hover{color:var(--ink);background:rgba(128,138,150,.18)}#legend .wsRow .wsNew{color:var(--accent);font-weight:600}#legend .wsRow b{color:var(--accent);font-weight:600;margin:0}
 .ileg{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:5px;padding:1px 4px;min-height:24px}
@@ -1024,7 +1026,7 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #rbar{width:40px;gap:2px;padding:4px 0;overflow-y:auto;scrollbar-width:none}#rbar::-webkit-scrollbar{display:none}#rbar button{width:34px;height:34px;flex:none}
 #cfHud{display:none!important}
 #legend{left:6px;right:64px;font-size:10.5px;line-height:1.45}
-#legend .lzRow{height:32px}#legend .lzRow input{width:120px;height:32px}#legend .lzRow button{min-width:40px;height:32px}
+#legend .lzRow{height:32px;flex-wrap:nowrap;column-gap:4px}#legend .lzRow input{width:96px;min-width:60px;height:32px}#legend .lzRow button,#legend .lzRow .lzHide,#legend .lzRow .lzOpen{min-width:40px;height:32px}
 .ileg{flex-wrap:wrap;row-gap:0;max-width:100%;box-sizing:border-box}
 #dirBadge{left:auto;right:6px;bottom:auto;top:44px;transform:none;max-width:62%;font-size:10px;padding:4px 7px;text-align:left}
 }
@@ -2350,7 +2352,7 @@ Una cascada de rombos magenta en una caída suele ser la capitulación final. Se
 1. Clic derecho → **Zonas de liquidación** (o Ajustes → Liquidaciones → Mostrar las zonas).
 2. Detrás de las velas ves dónde se liquidarían las posiciones abiertas. Cuanto más claro, más liquidaciones; al tocarlas el precio, desaparecen.
 3. A la derecha: magenta = liquidaciones de largos (debajo del precio), cian = de cortos (encima), con las tres zonas más fuertes etiquetadas en precio y $.
-4. Arriba a la izquierda del gráfico sale **Liquidaciones · Contraste** mientras las zonas están puestas. Hacia la derecha se ven más zonas; hacia la izquierda destacan solo las más fuertes. Pulsa el número para volver a lo normal (1,0). Al quitar las zonas, desaparece.
+4. Arriba a la izquierda del gráfico sale **Liquidaciones · Contraste** mientras las zonas están puestas. Hacia la derecha se ven más zonas; hacia la izquierda destacan solo las más fuertes. Pulsa el número para volver a lo normal (1,0). Con la **✕** la escondes sin quitar las zonas: queda solo un icono pequeño (◐), y al pulsarlo vuelve a salir. La app recuerda cómo la dejaste. Al quitar las zonas, desaparece del todo.
 
 **¿Para qué sirve el contraste a mano?** Para distinguir las zonas importantes sin abrir Ajustes: cada moneda y temporalidad pide un contraste distinto.
 
@@ -14531,13 +14533,15 @@ document.addEventListener('visibilitychange', lqTipHide);
 
 /* ---------- Contraste a mano, en la leyenda del gráfico, mientras se ven las zonas ---------- */
 const lzRow = document.createElement('div'); lzRow.className = 'lzRow'; lzRow.hidden = true;
-lzRow.innerHTML = '<span>Liquidaciones · Contraste</span><input type="range" min="0.3" max="4" step="0.1" aria-label="Contraste de las zonas de liquidación"><button type="button"></button>';
-const lzRange = lzRow.querySelector('input'), lzVal = lzRow.querySelector('button');
+lzRow.innerHTML = '<span>Liquidaciones · Contraste</span><input type="range" min="0.3" max="4" step="0.1" aria-label="Contraste de las zonas de liquidación"><button type="button" class="lzVal"></button>'
+  + '<button type="button" class="lzHide" title="Ocultar esta barrita (las zonas siguen puestas)" aria-label="Ocultar el contraste">✕</button>'
+  + '<button type="button" class="lzOpen" title="Contraste de las zonas de liquidación" aria-label="Mostrar el contraste de las zonas de liquidación"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>';
+const lzRange = lzRow.querySelector('input'), lzVal = lzRow.querySelector('.lzVal');
 lzRange.title = 'A la derecha, las zonas se ven más; a la izquierda, solo destacan las más fuertes';
 lzVal.title = 'Volver al contraste normal (1,0)';
 function lzChip(){
   const lg = $('legend'); if (lg.querySelector('.lhead') && lzRow.parentNode !== lg) lg.append(lzRow);
-  lzRow.hidden = !cfg.lq.zones;
+  lzRow.hidden = !cfg.lq.zones; lzRow.classList.toggle('mini', !!cfg.lzMini);
   const c = +cfg.lq.contrast || 1; lzRange.value = c; lzVal.textContent = numES(c, 1);
 }
 // Solo cambia cómo se pinta: no hace falta volver a calcular las zonas
@@ -14546,6 +14550,8 @@ lzRange.addEventListener('input', () => lzContrast(+lzRange.value));
 lzRange.addEventListener('change', () => lzContrast(+lzRange.value, true));
 lzRange.addEventListener('pointerup', () => lzRange.blur());   // para que los atajos del teclado sigan funcionando
 lzVal.addEventListener('click', () => { lzContrast(1, true); lzVal.blur(); });
+// Ocultar la barrita sin quitar las zonas: queda solo el icono para volver a sacarla
+for (const [c, mini] of [['.lzHide', true], ['.lzOpen', false]]) lzRow.querySelector(c).addEventListener('click', e => { cfg.lzMini = mini; store.save(cfg); lzChip(); e.currentTarget.blur(); });
 
 /* ---------- Panel de resumen ---------- */
 const lqPanelEl = document.createElement('div'); lqPanelEl.id = 'lqPanel'; lqPanelEl.hidden = true; $('wrap').append(lqPanelEl);
