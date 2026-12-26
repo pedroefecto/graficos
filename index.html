@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.133.2">
+<meta name="graficos-version" content="1.134.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -2687,6 +2687,7 @@ La conexión solo funciona dentro de tu ordenador y con una clave que cambia cad
 | El mapa de calor del libro empieza vacío | Es normal: el libro no tiene historial, se va pintando desde que lo activas |
 | Arriba pone «Reconectando» | Se cortó la conexión; se recupera sola, tarde lo que tarde. No hace falta recargar |
 | Arriba pone «Poniendo al día…» | El PC ha estado dormido o hubo un corte: está pidiendo las velas que faltan. Dura un momento |
+| El libro o el Bookmap se quedan parados (por ejemplo, tras dormir el PC) | Espera un momento: la app se da cuenta y vuelve a conectar sola, en menos de un minuto |
 | El gráfico no carga y pone que no consigue conectar | Lo sigue intentando sola. Si tu internet funciona en otras páginas, el que falla es el mercado |
 | Las alertas no llegan con el PC apagado | Necesitas el **vigilante** en un servidor (ver Alertas) |
 | Hay algo en el gráfico que no sé qué es | Abre **Objetos** (icono de capas) y quítalo desde ahí |
@@ -4327,6 +4328,37 @@ const PANE = window.top !== window ? +((location.hash.match(/pane=(\d+)/) || [])
 const EMB = PANE >= 0;
 // Puente con la app de escritorio (preload de Electron). En el navegador vale null.
 const APP = window.graficosApp || (() => { try{ return window.top.graficosApp || null; }catch(e){ return null; } })();
+/* Ninguna petición puede quedarse colgada para siempre (pasa al dormir el PC o si se corta internet): a los 60 s se
+   da por fallida y quien la pidió vuelve a intentarlo. Sin esto, una sola colgada dejaba parado su apartado. */
+if (window.AbortController){
+  const fetch0 = window.fetch.bind(window);
+  window.fetch = (url, o) => {
+    if (o && o.signal) return fetch0(url, o);
+    const c = new AbortController(); setTimeout(() => c.abort(new Error('la conexión no responde')), 60000);
+    return fetch0(url, {...(o || {}), signal:c.signal});
+  };
+}
+/* Con la ventana escondida o minimizada no hace falta pintar 60 veces por segundo: se pinta unas 4. Los precios, las
+   alertas y las grabaciones siguen igual. Al volver, se pinta al momento. En la web lo hace el propio navegador. */
+const VIS = {off:false, q:new Map(), n:0};
+if (window.graficosApp && window.graficosApp.onVisible){
+  const raf0 = window.requestAnimationFrame.bind(window), caf0 = window.cancelAnimationFrame.bind(window);
+  const run = id => { const x = VIS.q.get(id); if (!x) return; VIS.q.delete(id); clearTimeout(x.t); x.cb(performance.now()); };
+  window.requestAnimationFrame = cb => {
+    if (!VIS.off) return raf0(cb);
+    const id = -(++VIS.n); VIS.q.set(id, {cb, t:setTimeout(run, 250, id)}); return id;
+  };
+  window.cancelAnimationFrame = id => { if (id < 0){ const x = VIS.q.get(id); if (x){ clearTimeout(x.t); VIS.q.delete(id); } } else caf0(id); };
+  const vis = on => { if (VIS.off === !on) return; VIS.off = !on; if (on) for (const id of [...VIS.q.keys()]) try{ run(id); }catch(e){ console.error(e); } };
+  window.graficosApp.onVisible(vis);
+  for (const ev of ['pointermove', 'pointerdown', 'keydown', 'focus']) addEventListener(ev, () => { if (VIS.off) vis(true); }, true);   // por si faltara el aviso
+}
+/* Conexión muerta sin avisar: se da por cerrada y su propio «onclose» la vuelve a abrir. */
+function sockKick(ws){
+  if (!ws || ws.readyState > 1) return false;
+  const f = ws.onclose; ws.onopen = ws.onclose = ws.onmessage = ws.onerror = null;
+  try{ ws.close(); }catch(e){} if (f) f.call(ws); return true;
+}
 /* En la web (iPhone) «Bolsa y forex» no carga: Yahoo no deja leer datos desde una página web (solo desde la app de
    escritorio). Si estaba elegido, se pasa a Binance Futuros. (Bitunix sí va, a través del intermediario de Cloudflare.) */
 const WEB_ONLY_PC = APP ? null : cfg.market === 'yahoo' ? cfg.market : '';
@@ -5474,7 +5506,12 @@ function liquidityEngine(B, swings, tolMult = 0.1){
    3. VISTA — Lightweight Charts
    ===================================================================== */
 const LW = LightweightCharts;
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// Se piden muchas veces por fotograma y casi nunca cambian: se recuerdan 1 s (y se olvidan al cambiar de tema)
+const cssC = new Map(); let cssAt = 0;
+const css = n => {
+  const t = performance.now(); if (t - cssAt > 1000){ cssC.clear(); cssAt = t; }
+  let v = cssC.get(n); if (v === undefined){ v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); cssC.set(n, v); } return v;
+};
 const $ = id => document.getElementById(id);
 
 const fmtTime = new Intl.DateTimeFormat('es-ES', {day:'2-digit', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit'});
@@ -5752,8 +5789,24 @@ function updateIndLegends(idx){
   placePaneLegends();
 }
 // Actualiza solo los valores si las filas son las mismas (los botones y el estado del ratón se conservan)
+// Lo normal es que solo cambien números: entonces se cambian los textos y no se crea nada nuevo
+function patchText(el, html){
+  const P = html.split(/(<[^>]*>)/), O = el._p; el._p = P;
+  if (!O || O.length !== P.length) return false;
+  const ch = [];
+  for (let i = 0; i < P.length; i++) if (P[i] !== O[i]){ if (i & 1 || !P[i] || !O[i] || P[i].includes('&') || O[i].includes('&')) return false; ch.push(i); }
+  let T = el._tn;
+  if (!T){ T = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) T.push(w.currentNode); }
+  el._tn = null;
+  const at = new Map(); let n = 0; for (let i = 0; i < P.length; i += 2) if (O[i]) at.set(i, n++);
+  if (n !== T.length || ch.some(i => T[at.get(i)].data !== O[i] || !el.contains(T[at.get(i)]))) return false;
+  for (const i of ch) T[at.get(i)].data = P[i];
+  el._tn = T; return true;
+}
 function patchHTML(el, html){
   if (el._h === html) return;
+  if (patchText(el, html)){ el._h = html; return; }
+  el._tn = null;
   const t = document.createElement('div'); t.innerHTML = html;
   const oldRows = [...el.children], newRows = [...t.children];
   const sig = rows => rows.map(r => (r.dataset.uid || r.dataset.sid || '') + '|' + r.className.replace(/\b(hov|sel)\b/g, '').trim() + '|' + (r.querySelector('.ib') ? r.querySelector('.ib').innerHTML : '')).join(',');
@@ -9343,6 +9396,7 @@ function onTick(c){
   checkDrawCloseAlerts();
   updateHeader();
   if (!hovering) updateLegend(null);
+  else if (LEG.p && LEG.p.time === bars[bars.length - 1].time) updateLegend(LEG.p);   // con el ratón en la vela actual, también en directo
 }
 
 // Una vela que llega como "cerrada" ya se ha añadido con push; si el WS manda
@@ -9417,8 +9471,23 @@ function wakeUp(){
   if (feed && feed.wake && barsKey) feed.wake();
 }
 let wakeAt = Date.now();
-setInterval(() => { const n = Date.now(), slept = n - wakeAt > 20000; wakeAt = n; if (slept) wakeUp(); }, 5000);
-addEventListener('online', () => setTimeout(wakeUp, 800));
+setInterval(() => { const n = Date.now(), slept = n - wakeAt > 20000; wakeAt = n; if (slept){ wakeUp(); socksWake(); } }, 5000);
+addEventListener('online', () => setTimeout(() => { wakeUp(); socksWake(); }, 800));
+// El libro, las operaciones, las liquidaciones y el grabador también se reconectan al despertar (antes podían quedarse congelados)
+function socksWake(){
+  hmKick(); sockKick(OF.ws);
+  for (const s of [...XB.socks, ...LIQ.socks, ...REC.socks]) sockKick(s.ws);
+}
+function hmKick(){ if (sockKick(HM.ws)) HM.synced = false; }
+// Vigilante: una conexión abierta que lleva demasiado sin enviar nada está muerta
+setInterval(() => {
+  const old = (s, ms) => s.at && Date.now() - s.at > ms;
+  if (HM.ws && old(HM, 45000)) hmKick();
+  if (OF.ws && old(OF, 120000)) sockKick(OF.ws);
+  for (const s of XB.socks) if (old(s, 45000)) sockKick(s.ws);
+  for (const s of LIQ.socks) if (s.id !== 'bn' && old(s, 70000)) sockKick(s.ws);   // Binance no contesta al «ping» y puede pasar rato sin liquidaciones
+  for (const s of REC.socks) if (old(s, 120000)) sockKick(s.ws);
+}, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeUp(); });
 
 function onTickSafe(c){
@@ -9792,11 +9861,13 @@ function barAt(t){
 const valAt = (arr, t) => { for (let i = arr.length-1; i >= 0 && arr[i].time >= t; i--) if (arr[i].time === t) return arr[i].value; return null; };
 
 let hovering = false;
+const LEG = {t:undefined, at:0, p:null};   // lo último que se enseñó en la leyenda
 function updateLegend(param){
+  LEG.t = undefined;
   let b;
   if (param && param.time !== undefined){
     const d = param.seriesData.get(candles);
-    b = d ? bars.find(x => x.time === param.time) || d : null;
+    const x = d && bars[barIndex(param.time)]; b = d ? x && x.time === param.time ? x : d : null;
   }
   if (!b) b = bars[bars.length-1];
   if (!b) { $('legend').innerHTML = ''; return; }
@@ -9814,13 +9885,15 @@ function updateLegend(param){
   // la leyenda no se rehace entera en cada tick: así no se pierde el ratón ni el clic en sus botones
   let head = $('legend').querySelector('.lhead');
   if (!head){ $('legend').innerHTML = '<div class="lhead"></div>' + IL_ROW; head = $('legend').querySelector('.lhead'); ilFold(); try{ wsChip(); }catch(e){} try{ lzChip(); }catch(e){} }
-  const inner = h.slice(5, -6); if (head._h !== inner){ head.innerHTML = inner; head._h = inner; }
+  const inner = h.slice(5, -6); if (head._h !== inner){ if (!patchText(head, inner)){ head.innerHTML = inner; head._tn = null; } head._h = inner; }
   updateIndLegends(barIndex(b.time));
 }
 function barIndex(t){ let lo = 0, hi = bars.length - 1; while (lo <= hi){ const m = (lo + hi) >> 1; if (bars[m].time === t) return m; if (bars[m].time < t) lo = m + 1; else hi = m - 1; } return bars.length - 1; }
 chart.subscribeCrosshairMove(p => {
-  hovering = !!(p && p.time !== undefined);
-  updateLegend(p);
+  hovering = !!(p && p.time !== undefined); LEG.p = p;
+  const t = hovering ? p.time : null, now = performance.now();
+  if (t === LEG.t && now - LEG.at < 200) return;          // misma vela: no hay nada nuevo que escribir
+  updateLegend(p); LEG.t = t; LEG.at = now;
 });
 
 const STATUS_TIP = {
@@ -13499,9 +13572,9 @@ function ofFlush(){
 }
 function ofConnect(gen){
   if (gen !== OF.gen) return;
-  const ws = new WebSocket(OF_WS[ofMkt()] + cfg.symbol.toLowerCase() + '@aggTrade'); OF.ws = ws;
+  const ws = new WebSocket(OF_WS[ofMkt()] + cfg.symbol.toLowerCase() + '@aggTrade'); OF.ws = ws; OF.at = Date.now();
   ws.onmessage = ev => {
-    if (gen !== OF.gen) return;
+    if (gen !== OF.gen) return; OF.at = Date.now();
     let t; try{ t = JSON.parse(ev.data); }catch(e){ return; } if (!t || t.e !== 'aggTrade') return;
     if (!OF.liveFirst) OF.liveFirst = t.a;
     if (t.a <= OF.maxId) return; OF.maxId = t.a;
@@ -13610,6 +13683,13 @@ setInterval(() => {
   if (OF.dirty){ OF.dirty = false; ofFlush(); fpPrim.update(); bigPrim.update(); }
   if (cfg.ctype === 'fp' && OF.key && bars.length && ofHidSig !== OF.min.size + '|' + OF.fromMs + '|' + cfg.tf) ofHideCandles();
 }, 1000);
+// Con la app abierta días, los minutos se acumulaban sin fin: se guardan los de las últimas 48 h
+setInterval(() => {
+  if (!OF.key || OF.loading) return;
+  const cut = Math.floor(Date.now()/60000 - 2880)*60; let n = 0;
+  for (const mt of OF.min.keys()) if (mt < cut){ OF.min.delete(mt); n++; }
+  if (n){ OF.fromMs = Math.max(OF.fromMs, cut*1000); fpCache.clear(); }
+}, 1800000);
 setInterval(() => { if (cfg.ctype === 'fp' && OF.key && !OF.loading) ofRedrawSoon(true); }, 15000);   // velas nuevas con datos
 
 class FootprintPrim {
@@ -13798,10 +13878,10 @@ function hmEnsure(){
 function hmConnect(gen){
   if (gen !== HM.gen) return;
   const list = HM_WS[hmMkt()], url = list[HM.wsIdx % list.length] + cfg.symbol.toLowerCase() + '@depth@100ms';
-  const ws = new WebSocket(url); HM.ws = ws; HM.synced = false; HM.buf = []; let got = false;
+  const ws = new WebSocket(url); HM.ws = ws; HM.at = Date.now(); HM.synced = false; HM.buf = []; let got = false;
   ws.onopen = () => { if (gen === HM.gen) setTimeout(() => hmSnapshot(gen), 300); };
   ws.onmessage = ev => {
-    if (gen !== HM.gen) return; got = true;
+    if (gen !== HM.gen) return; got = true; HM.at = Date.now();
     let d; try{ d = JSON.parse(ev.data); }catch(e){ return; } if (!d || d.e !== 'depthUpdate') return;
     if (!HM.synced){ HM.buf.push(d); if (HM.buf.length > 3000) HM.buf.shift(); return; }
     if (!hmApplyEv(d)){ HM.synced = false; HM.buf = [d]; hmSnapshot(gen); }
@@ -13815,9 +13895,11 @@ function hmConnect(gen){
   ws.onerror = () => { try{ ws.close(); }catch(e){} };
 }
 async function hmSnapshot(gen){
-  if (gen !== HM.gen || HM.snapping) return; HM.snapping = true;
+  // cada par lleva su propia marca: si se cambia de par con la foto a medias, el nuevo no se queda esperando a la del viejo
+  if (gen !== HM.gen || HM.snapping === gen) return; HM.snapping = gen;
+  const free = () => { if (HM.snapping === gen) HM.snapping = 0; };
   try{
-    if (Date.now() - HM.snapAt < 4000) await ofSleep(4000);
+    if (Date.now() - HM.snapAt < 4000){ await ofSleep(4000); if (gen !== HM.gen) return; }
     HM.snapAt = Date.now();
     const r = await fetch(HM_REST[hmMkt()] + cfg.symbol, {cache:'no-store'});
     if (!r.ok) throw new Error('Error ' + r.status);
@@ -13834,10 +13916,10 @@ async function hmSnapshot(gen){
       if (!hmApplyEv(d)){ ok = false; break; }
     }
     HM.buf = [];
-    if (!ok){ HM.snapping = false; return hmSnapshot(gen); }
+    if (!ok){ free(); return hmSnapshot(gen); }
     HM.synced = true; HM.err = ''; HM.retry = 0; HM.dirty = true; hmUI();
-  }catch(e){ if (gen === HM.gen){ HM.err = 'Libro: ' + (e.message || 'error'); hmUI(); setTimeout(() => { HM.snapping = false; hmSnapshot(gen); }, 8000); return; } }
-  HM.snapping = false;
+  }catch(e){ if (gen === HM.gen){ HM.err = 'Libro: ' + (e.message || 'error'); hmUI(); setTimeout(() => { free(); hmSnapshot(gen); }, 8000); return; } }
+  free();
 }
 // Aplica un evento comprobando que no falta ninguno (si falta, hay que volver a sincronizar)
 function hmApplyEv(d){
@@ -14092,9 +14174,9 @@ function lqSock(gen, id, url, onOpen, onMsg){
   const s = {id, retry:0, ws:null, rt:0, ping:0, ok:false}; LIQ.socks.push(s);
   const go = () => {
     if (gen !== LIQ.gen) return;
-    let ws; try{ ws = new WebSocket(url()); }catch(e){ return; } s.ws = ws; let got = false;
+    let ws; try{ ws = new WebSocket(url()); }catch(e){ return; } s.ws = ws; s.at = Date.now(); let got = false;
     ws.onopen = () => { got = true; s.ok = true; s.retry = 0; if (onOpen){ const pf = onOpen(ws); if (pf) s.ping = setInterval(() => { try{ pf(); }catch(e){} }, 20000); } lqUI(); };
-    ws.onmessage = ev => { if (gen !== LIQ.gen || ev.data === 'pong') return; let d; try{ d = JSON.parse(ev.data); }catch(e){ return; } onMsg(d); };
+    ws.onmessage = ev => { s.at = Date.now(); if (gen !== LIQ.gen || ev.data === 'pong') return; let d; try{ d = JSON.parse(ev.data); }catch(e){ return; } onMsg(d); };
     ws.onclose = () => { clearInterval(s.ping); s.ok = false; if (gen !== LIQ.gen) return; if (!got && id === 'bn') LIQ.st.bnIdx = (LIQ.st.bnIdx + 1) % 2;
       s.rt = setTimeout(go, Math.min(30000, 1000*2 ** s.retry++)); lqUI(); };
     ws.onerror = () => { try{ ws.close(); }catch(e){} };
@@ -14110,6 +14192,13 @@ function lqPush(T, sd, p, q, ex){
   lqCascCheck(sd);
 }
 addEventListener('beforeunload', lqSave);
+// Liquidaciones guardadas de pares que hace más de 7 días que no se abren: ya no valen y ocupan sitio
+if (!EMB) setTimeout(() => { try{
+  for (const k of Object.keys(localStorage)) if (k.startsWith('graficos.liq.')){
+    const s = localStorage.getItem(k) || '', last = parseFloat(s.slice(s.lastIndexOf('[') + 1));
+    if (!(last >= Date.now() - 7*86400000)) localStorage.removeItem(k);
+  }
+}catch(e){} }, 20000);
 // Cascada: muchas liquidaciones de un lado en 60 s
 function lqCascCheck(sd){
   const now = Date.now(), mn = lqCascMin(); let usd = 0, n = 0; const exs = new Set();
@@ -14423,28 +14512,36 @@ class LiqZonesPrim {
   }
   render(W, H, hr, vr){
     const c = this._c; if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
-    const g = c.getContext('2d'), img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer);
+    const g = c.getContext('2d'); let img = this._img;
+    if (!img || img.width !== W || img.height !== H) img = this._img = g.createImageData(W, H);
+    const px = new Uint32Array(img.data.buffer); px.fill(0);
     const ts = chart.timeScale(), sp = ts.options().barSpacing, step = LZ.step;
     const yc = new Map(), yOf = k => { let v = yc.get(k); if (v === undefined){ const y = candles.priceToCoordinate((LZ.lo + k)*step); v = y == null ? NaN : y*vr; yc.set(k, v); } return v; };
     const rowPx = Math.abs(yOf(0) - yOf(1)), grp = rowPx >= 1 ? 1 : Math.ceil(1/rowPx);
     const vrng = ts.getVisibleLogicalRange(); if (!vrng) return;
     const a = Math.max(0, Math.floor(vrng.from) - LZ.first - 1), b = LZ.cols.length - 1;
-    const smp = []; for (let i = Math.max(0, a); i <= b; i += Math.max(1, Math.floor((b - a)/120))){ const q = LZ.cols[i]; for (let j = 0; j < q.length; j += 2) if (q[j] > 0) smp.push(q[j]); }
+    const all = [], jmp = Math.max(1, Math.floor((b - a)/120)); let ns = 0; for (let i = Math.max(0, a); i <= b; i += jmp){ all.push(LZ.cols[i]); ns += (LZ.cols[i].length + 1) >> 1; }
+    let smp = new Float32Array(ns); ns = 0; for (const q of all) for (let j = 0; j < q.length; j += 2) if (q[j] > 0) smp[ns++] = q[j]; smp = smp.subarray(0, ns);
     g.clearRect(0, 0, W, H); if (!smp.length) return;
-    smp.sort((x, y) => x - y);
+    smp.sort();
     const C = +cfg.lq.contrast || 1, md = smp[Math.floor(smp.length*0.6)], hi = smp[Math.min(smp.length - 1, Math.floor(smp.length*0.995))];
     const lLo = Math.log(md*grp), lSpan = Math.log(Math.max(hi*grp/C, md*grp*1.5)) - lLo;
+    // las filas que se ven, calculadas una sola vez para todas las columnas
+    const J = [], R0 = [], R1 = [];
+    for (let j = 0; j < LZ.n; j += grp){
+      let yA = yOf(j + grp), yB = yOf(j); if (!(yA === yA) || !(yB === yB)) continue; if (yA > yB){ const z = yA; yA = yB; yB = z; }
+      const r0 = Math.max(0, Math.round(yA)), r1 = Math.min(H, Math.max(r0 + 1, Math.round(yB))); if (r0 >= H || r1 <= 0) continue;
+      J.push(j); R0.push(r0*W); R1.push(r1*W);
+    }
     for (let i = Math.max(0, a); i <= b; i++){
       const xc = ts.logicalToCoordinate(LZ.first + i); if (xc == null) continue;
       const xA = Math.max(0, Math.round((xc - sp/2)*hr)), xB = Math.min(W, i === b ? W : Math.round((xc + sp/2)*hr)); if (xB <= xA) continue;
       const q = LZ.cols[i];
-      for (let j = 0; j < q.length; j += grp){
-        let v = 0; for (let k = j; k < j + grp && k < q.length; k++) v += q[k]; if (v <= 0) continue;
+      for (let n = 0; n < J.length; n++){
+        const j = J[n]; let v = 0; for (let k = j; k < j + grp && k < q.length; k++) v += q[k]; if (v <= 0) continue;
         let t = (Math.log(v) - lLo)/lSpan; if (t < 0.03) continue; if (t > 1) t = 1;
-        let yA = yOf(j + grp), yB = yOf(j); if (!(yA === yA) || !(yB === yB)) continue; if (yA > yB){ const z = yA; yA = yB; yB = z; }
-        const r0 = Math.max(0, Math.round(yA)), r1 = Math.min(H, Math.max(r0 + 1, Math.round(yB))); if (r0 >= H || r1 <= 0) continue;
         const col = HM_LUT[Math.round(t*255)];
-        for (let y = r0; y < r1; y++){ const o = y*W; px.fill(col, o + xA, o + xB); }
+        for (let o = R0[n], e = R1[n]; o < e; o += W) for (let x = o + xA, z = o + xB; x < z; x++) px[x] = col;
       }
     }
     g.putImageData(img, 0, 0);
@@ -14846,7 +14943,7 @@ const uxNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-
 // ---------- Apariencia y accesibilidad ----------
 function uxApply(){
   const R = document.documentElement;
-  R.classList.toggle('ux-cb', !!cfg.ux.cb); volUpC = uxRgba(css('--up'), .45); volDnC = uxRgba(css('--down'), .45);
+  R.classList.toggle('ux-cb', !!cfg.ux.cb); cssC.clear(); volUpC = uxRgba(css('--up'), .45); volDnC = uxRgba(css('--down'), .45);
   R.classList.toggle('ux-labels', !!cfg.ux.labels); R.classList.toggle('ux-hc', !!cfg.ux.hc); R.classList.toggle('ux-calm', !!cfg.ux.calm);
   R.classList.toggle('ux-cb', !!cfg.ux.cb);
   if (typeof applyChartType === 'function'){ applyChartType(); if (bars.length) renderAll(); }
@@ -15277,6 +15374,7 @@ const THEMES = {
 function themeApply(){
   const t = THEMES[cfg.theme] ? cfg.theme : 'oscuro', R = document.documentElement;
   R.classList.remove('th-claro', 'th-medianoche'); if (t !== 'oscuro') R.classList.add('th-' + t);
+  cssC.clear();
   const th = THEMES[t];
   chart.applyOptions({layout:{background:{type:'solid', color:css('--bg')}, textColor:css('--dim'), panes:{separatorColor:css('--line'), separatorHoverColor:th.sep}},
     grid:{vertLines:{color:th.grid}, horzLines:{color:th.grid}}, rightPriceScale:{borderColor:css('--line')}, timeScale:{borderColor:css('--line')}});
@@ -15706,12 +15804,19 @@ async function bmDbFlush(){
   BMDB.t = 0; const q = BMDB.q; BMDB.q = []; if (!q.length) return;
   const db = await bmDb(); if (!db) return;
   try{ const tx = db.transaction('rec', 'readwrite'), st = tx.objectStore('rec'); for (const r of q) st.put(r);
-    // borrar lo de más de 24 h (una vez cada hora)
-    if (Date.now() - BMDB.pruneAt > 3600000){ BMDB.pruneAt = Date.now(); const y = bmDbY(), lim = Date.now() - BM_DAY;
-      for (const k of ['b', 'c', 't', 'v', 'e']) st.delete(IDBKeyRange.bound([y, k, 0], [y, k, lim])); }
+    if (Date.now() - BMDB.pruneAt > 3600000) bmDbPrune(st);
   }catch(e){}
 }
 addEventListener('beforeunload', () => { if (BMDB.q.length) bmDbFlush(); });
+// Borrar lo de más de 24 h, una vez cada hora y de TODOS los pares (lo de los que ya no se abren se quedaba para siempre).
+// Se salta de par en par sin leer los datos.
+function bmDbPrune(st){
+  BMDB.pruneAt = Date.now(); const lim = Date.now() - BM_DAY, r = st.openKeyCursor();
+  r.onsuccess = () => { const c = r.result; if (!c) return; const [y, k, t] = c.key;
+    if (t <= lim) st.delete(IDBKeyRange.bound([y, k, 0], [y, k, lim]));
+    c.continue([y, k, Number.MAX_SAFE_INTEGER]); };
+}
+if (!EMB) setTimeout(async () => { const db = await bmDb(); if (db && !BMDB.pruneAt) try{ bmDbPrune(db.transaction('rec', 'readwrite').objectStore('rec')); }catch(e){} }, 90000);
 // guardar: libro (±2 %, comprimido a 16 bits) y operaciones cada 5 s; todo el libro cada 30 s
 function bmDiskTick(col, mid){
   const now = Date.now(), t5 = Math.floor(now/BM_D5);
@@ -15757,7 +15862,7 @@ async function bmDiskLoad(){
   BM.disk = new Map([...BM.disk.entries()].sort((a, b) => a[0] - b[0])); BM.diskC = new Map([...BM.diskC.entries()].sort((a, b) => a[0] - b[0])); BM.dtr = new Map([...BM.dtr.entries()].sort((a, b) => a[0] - b[0]));
   if (!BM.step && B.length) BM.step = B[B.length - 1].d.st;
   if (!BM.step2 && C.length) BM.step2 = C[C.length - 1].d.st;
-  BM.cache.clear(); if (BM.on) bmDraw(true);
+  BM.cache.clear(); BM.trC = BM.vpC = null; if (BM.on) bmDraw(true);
 }
 // Compras / ventas a mercado en 5m, 30m, 4h y 1d (velas de Binance: volumen comprador)
 async function bmSumFetch(){
@@ -16115,9 +16220,27 @@ function bmLayout(){
   return {W, H, PW, PH, xEnd:PW - BM_LAY.margin};
 }
 let bmLastDraw = 0;
+const BM_HMS = new Intl.DateTimeFormat('es-ES', {hour:'2-digit', minute:'2-digit', second:'2-digit'}), BM_HM = new Intl.DateTimeFormat('es-ES', {hour:'2-digit', minute:'2-digit'});
+// Lo mismo que bmTrRange, pero los tramos ya cerrados se recuerdan unos segundos en vez de sumarlos en cada fotograma
+function bmTrC(sA, sB){
+  const now = Date.now(), sl = cfg.bm.slice; if ((sB + 1)*sl > now - 10000) return bmTrRange(sA, sB);
+  let C = BM.trC; if (!C || C.tr !== BM.tr || C.dtr !== BM.dtr || C.sl !== sl || C.n > 12000) C = BM.trC = {tr:BM.tr, dtr:BM.dtr, sl, n:0, by:new Map()};
+  const w = sB - sA; let m = C.by.get(w); if (!m) C.by.set(w, m = new Map());
+  let e = m.get(sA); if (e && e.exp > now) return e.v;
+  if (!e) C.n++; e = {v:bmTrRange(sA, sB), exp:now + 5000 + Math.random()*5000}; m.set(sA, e); return e.v;
+}
+// Perfil de volumen de los minutos mA a mB: los cerrados se suman una vez cada 5 s y el actual se añade encima
+function bmVpRows(mA, mB, dstep){
+  const now = Date.now(), live = Math.floor(now/60000) - 1, r = kk => Math.floor(kk*BM.step/dstep);
+  const add = (R, m) => { const mp = BM.vpm.get(m); if (!mp) return; for (const [kk, e] of mp){ const k = r(kk), o = R.get(k); if (o){ o[0] += e[0]; o[1] += e[1]; } else R.set(k, [e[0], e[1]]); } };
+  const key = [mA, Math.min(mB, live - 1), dstep, BM.step, BM.vpm.size].join('|'); let C = BM.vpC;
+  if (!C || C.key !== key || C.vpm !== BM.vpm || now - C.at > 5000){ C = BM.vpC = {key, vpm:BM.vpm, at:now, rows:new Map()}; for (let m = mA; m <= mB && m < live; m++) add(C.rows, m); }
+  if (mB < live) return C.rows;
+  const R = new Map(); for (const [k, o] of C.rows) R.set(k, [o[0], o[1]]); for (let m = Math.max(mA, live); m <= mB; m++) add(R, m); return R;
+}
 function bmDraw(force){
   if (!BM.on || !BM.cv) return;
-  const now = Date.now(); if (!force && now - bmLastDraw < 28) return; bmLastDraw = now;
+  const now = Date.now(); if (!force && now - bmLastDraw < (VIS.off && !BM.win ? 1000 : 28)) return; bmLastDraw = now;
   if (now - (BM.readAt || 0) > 1000){ BM.readAt = now; try{ bmReadUpdate(); }catch(e){} }
   const cv = BM.cv, dpr = (cv.ownerDocument.defaultView || window).devicePixelRatio || 1, L = bmLayout(); if (!L) return;
   if (cv.width !== Math.round(L.W*dpr) || cv.height !== Math.round(L.H*dpr)){ cv.width = Math.round(L.W*dpr); cv.height = Math.round(L.H*dpr); }
@@ -16192,11 +16315,7 @@ function bmDraw(force){
   ctx.setLineDash([]);
   // 1b) perfil de volumen de lo que se ve, con su POC (precio con más volumen)
   if (cfg.bm.vp !== false && BM.step){
-    const tA = Math.max(now - BM_DAY, BM.tEnd - xEnd/pps*sl), tB = BM.tEnd, rowsV = new Map(); let vmx = 0, poc = null;
-    for (let m = Math.floor(tA/60000); m <= Math.floor(tB/60000); m++){
-      const mp = BM.vpm.get(m); if (!mp) continue;
-      for (const [kk, e] of mp){ const r = Math.floor(kk*BM.step/dstep); const o = rowsV.get(r) || [0, 0]; o[0] += e[0]; o[1] += e[1]; rowsV.set(r, o); }
-    }
+    const tA = Math.max(now - BM_DAY, BM.tEnd - xEnd/pps*sl), tB = BM.tEnd, rowsV = bmVpRows(Math.floor(tA/60000), Math.floor(tB/60000), dstep); let vmx = 0, poc = null;
     for (const [r, o] of rowsV){ const t = o[0] + o[1]; if (t > vmx){ vmx = t; poc = r; } }
     if (vmx){
       const VW = Math.min(150, PW*0.16), rh = Math.max(1, dstep/BM.span*PH - (dstep/BM.span*PH > 3 ? 1 : 0));
@@ -16214,7 +16333,7 @@ function bmDraw(force){
   // 2) burbujas de volumen (en relieve), agrupadas para no amontonarse
   const kb = Math.max(k, Math.ceil(9/pps/k)*k), buckets = [];
   for (let s0 = Math.floor(sStart/kb)*kb; s0 <= sEnd; s0 += kb){
-    const t = bmTrRange(s0, s0 + kb - 1), {bq, bn, sq, sn} = t;
+    const t = bmTrC(s0, s0 + kb - 1), {bq, bn, sq, sn} = t;
     if (bn + sn > 0) buckets.push({x:xOfS(s0) + kb*pps/2, s0, bq, bn, sq, sn});
   }
   if (buckets.length){ const arr = buckets.map(b => Math.max(b.bn, b.sn)).sort((a, b) => a - b); const r = arr[Math.floor(arr.length*0.97)] || arr[arr.length - 1]; BM.dotRef = BM.dotRef ? BM.dotRef*0.8 + r*0.2 : r; }
@@ -16258,7 +16377,7 @@ function bmDraw(force){
     };
     const showMk = e => e.type === 'sig' || (cfg.bm.det !== false && cfg.bm.mk[e.type] !== false && !(e.n < (thr[e.type] || 0)));
     const wantLab = e => e.type === 'sig' || lab === 'all' || (lab === 'big' && e.n >= 2*(thr[e.type] || 0));
-    const list = BM.ev.filter(showMk).slice().sort((a, b) => (b.type === 'sig') - (a.type === 'sig') || b.n - a.n);   // primero las señales y las grandes
+    const list = BM.ev.filter(e => { const x = xOfT(e.t); return x >= -20 && x <= PW + 20 && showMk(e); }).sort((a, b) => (b.type === 'sig') - (a.type === 'sig') || b.n - a.n);   // primero las señales y las grandes
     for (const e of list){
       const x = xOfT(e.t), y = yOf(e.p); if (x < -20 || x > PW + 20 || y < -20 || y > PH + 20) continue;
       ctx.lineWidth = 2;
@@ -16441,7 +16560,7 @@ function bmDraw(force){
     ctx.fillStyle = on ? '#fff' : '#8a94a3'; ctx.font = '600 11px ' + F; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lab, x + tabW/2 - 1, ty + 10);
   }
   ty += 25;
-  const tMin = +cfg.bm.tapeMin > 0 ? +cfg.bm.tapeMin : bmTapeAuto(), tf2 = new Intl.DateTimeFormat('es-ES', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  const tMin = +cfg.bm.tapeMin > 0 ? +cfg.bm.tapeMin : bmTapeAuto(), tf2 = BM_HMS;
   const rowsMax = Math.floor((H - ty - 4)/19);
   let shown = 0;
   const EXC = {B:'#f0b90b', Y:'#f7a600', O:'#d7dce3'};
@@ -16511,7 +16630,7 @@ function bmDraw(force){
   }
   const cv2 = []; let cum = 0, cmin = 0, cmax = 0;
   for (let g = gStart; g <= gEnd; g++){
-    const tr = bmTrRange(g*k, g*k + k - 1), d = tr.bq - tr.sq, any = tr.any;
+    const tr = bmTrC(g*k, g*k + k - 1), d = tr.bq - tr.sq, any = tr.any;
     if (!any && !cv2.length) continue;
     cum += d; cmin = Math.min(cmin, cum); cmax = Math.max(cmax, cum); cv2.push([xOfS(g*k) + colW/2, cum]);
   }
@@ -16531,7 +16650,7 @@ function bmDraw(force){
   ctx.fillStyle = '#5d6673'; ctx.font = '10px ' + F; ctx.fillText(cfg.symbol.replace(/USDT$/, ''), xl + BM_LAY.lad/2, cy0 + 60);
   // 8) eje de tiempo
   const tyA = PH + ih + ch; ctx.fillStyle = '#060f1b'; ctx.fillRect(0, tyA, PW + BM_LAY.cob, BM_LAY.time);
-  const tFmt = new Intl.DateTimeFormat('es-ES', tStep >= 60 ? {hour:'2-digit', minute:'2-digit'} : {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  const tFmt = tStep >= 60 ? BM_HM : BM_HMS;
   ctx.fillStyle = '#8a94a3'; ctx.font = '11px ' + F; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let t = Math.floor(BM.tEnd/1000/tStep)*tStep; ; t -= tStep){ const x = xOfT(t*1000); if (x < 20) break; if (x > PW - 20) continue; ctx.fillText(tFmt.format(new Date(t*1000)), x, tyA + BM_LAY.time/2); }
   // 9) cruz y ficha
@@ -16542,7 +16661,7 @@ function bmDraw(force){
     const p = pOf(m.y), s = sEnd - Math.floor((xEnd - m.x)/pps), t = s*sl;
     const c = lay.at(s), r = Math.floor(p/dstep), qb = c ? bmSum(c, r*G, G) : 0;
     const s0 = Math.floor(s/kb)*kb, trr = bmTrRange(s0, s0 + kb - 1), bn = trr.bn, sn = trr.sn;
-    const lines = [new Intl.DateTimeFormat('es-ES', {hour:'2-digit', minute:'2-digit', second:'2-digit'}).format(new Date(t)), 'Precio: ' + fmt(p),
+    const lines = [BM_HMS.format(new Date(t)), 'Precio: ' + fmt(p),
       'En el libro: ' + (qb ? numES(qb, qb < 10 ? 3 : 1) + ' (' + ofQ(qb*p) + ' $)' : '—')];
     if (bn || sn) lines.push('Compras: ' + ofQ(bn) + ' $ · Ventas: ' + ofQ(sn) + ' $');
     const hit = (BM.evHits || []).find(h => Math.hypot(h.x - m.x, h.y - m.y) < 12);
@@ -16574,9 +16693,9 @@ function xbSock(gen, url, onOpen, onMsg, st){
   const s = {retry:0, ws:null, rt:0, ping:0}; XB.socks.push(s);
   const go = () => {
     if (gen !== XB.gen) return;
-    let ws; try{ ws = new WebSocket(url); }catch(e){ return; } s.ws = ws;
+    let ws; try{ ws = new WebSocket(url); }catch(e){ return; } s.ws = ws; s.at = Date.now();
     ws.onopen = () => { s.retry = 0; const pf = onOpen(ws); if (pf) s.ping = setInterval(() => { try{ pf(); }catch(e){} }, 20000); };
-    ws.onmessage = ev => { if (gen !== XB.gen || ev.data === 'pong') return; let d; try{ d = JSON.parse(ev.data); }catch(e){ return; } onMsg(d); };
+    ws.onmessage = ev => { s.at = Date.now(); if (gen !== XB.gen || ev.data === 'pong') return; let d; try{ d = JSON.parse(ev.data); }catch(e){ return; } onMsg(d); };
     ws.onclose = () => { clearInterval(s.ping); st.ok = false; if (gen !== XB.gen) return; s.rt = setTimeout(go, Math.min(30000, 1000*2 ** s.retry++)); };
     ws.onerror = () => { try{ ws.close(); }catch(e){} };
   };
@@ -17246,8 +17365,8 @@ function recStart(){
     const go = () => {
       if (gen !== REC.gen) return;
       let ws; try{ ws = new WebSocket(list[REC.idx[kind] % list.length] + streams.join('/')); }catch(e){ return; }
-      s.ws = ws; let got = false;
-      ws.onmessage = ev => { got = true; s.ok = true; try{ const j = JSON.parse(ev.data), st = j.stream || '', d = j.data || j; onMsg(st.split('@')[0].toUpperCase() || (d.s || '').toUpperCase(), st, d); }catch(e){} };
+      s.ws = ws; s.at = Date.now(); let got = false;
+      ws.onmessage = ev => { got = true; s.ok = true; s.at = Date.now(); try{ const j = JSON.parse(ev.data), st = j.stream || '', d = j.data || j; onMsg(st.split('@')[0].toUpperCase() || (d.s || '').toUpperCase(), st, d); }catch(e){} };
       ws.onclose = () => { s.ok = false; if (gen !== REC.gen) return; if (!got) REC.idx[kind]++; s.rt = setTimeout(go, got ? 2000 : 8000); };
       ws.onerror = () => { try{ ws.close(); }catch(e){} };
     };
@@ -17539,8 +17658,9 @@ chart.subscribeCrosshairMove(p => {
   if (!p || !p.point || !p.time || (p.paneIndex !== undefined && p.paneIndex !== 0) || !patInst()){ patTip.hidden = true; return; }
   const hits = PAT.list.filter(x => x.t === p.time && !(PAT.p && PAT.p.ver === 'hechos' && x.live));
   if (!hits.length){ patTip.hidden = true; return; }
-  patTip.innerHTML = hits.map(x => `<b class="${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : ''}">${esc(PAT_DEF[x.k].name)}${x.live ? ' · formándose' : ''}${x.zone ? ' · en zona' : ''}</b>` +
+  const ph = hits.map(x => `<b class="${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : ''}">${esc(PAT_DEF[x.k].name)}${x.live ? ' · formándose' : ''}${x.zone ? ' · en zona' : ''}</b>` +
     (x.live ? '<i>La vela no ha cerrado: puede desaparecer.</i>' : '') + `<span>${esc(patStatText(x.k))}</span>`).join('');
+  if (patTip._h !== ph){ patTip.innerHTML = ph; patTip._h = ph; }
   patTip.hidden = false;
   const W = $('wrap').clientWidth, tw = patTip.offsetWidth, th = patTip.offsetHeight;
   patTip.style.left = (p.point.x + 16 + tw > W - 80 ? p.point.x - tw - 16 : p.point.x + 16) + 'px';
@@ -18482,6 +18602,7 @@ async function vgLoad(tf){
     const x = Object.assign(cfBase(B, tf), {i:B.length - 1, c:B[B.length - 1].close, n:B.length, tfS});
     const sg = TR_RULES.map(r => trSignal(B, r)); x.vgT = B.map((_, i) => i < 220 ? null : sg.reduce((s, S) => s + S[i], 0));
     VG.data[k] = {cur, x, t:B[B.length - 1].time};
+    const own = cfg.market + ':' + cfg.symbol + '|', ks = Object.keys(VG.data).filter(z => !z.startsWith(own)); for (const z of ks.slice(0, -12)) delete VG.data[z];   // solo los últimos pares vistos
     vgEvalTf(tf);
   }catch(e){} finally{ VG.busy[k] = false; }
 }
