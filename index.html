@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.130.0">
+<meta name="graficos-version" content="1.131.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -626,6 +626,9 @@ body:has(#indDlg.open) #toasts{z-index:61}
 #legend>div:empty{display:none}
 #legend b{font-weight:500;color:var(--dim);margin-right:2px}
 #legend .ilegs{display:flex;flex-wrap:wrap;column-gap:12px}
+#legend .lzRow{align-items:center;column-gap:8px;height:24px;color:var(--ink)}#legend .lzRow[hidden],.ux-focus #legend .lzRow{display:none}
+#legend .lzRow input{pointer-events:auto;width:110px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
+#legend .lzRow button{pointer-events:auto;min-width:34px;height:20px;min-height:0;padding:0 5px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}#legend .lzRow button:hover{background:rgba(128,138,150,.22)}
 #legend .wsRow{align-items:center;column-gap:4px;row-gap:2px;padding:0 2px}.ux-focus #legend .wsRow{display:none}
 #legend .wsRow button{pointer-events:auto;height:22px;min-height:0;padding:0 6px;border:0;border-radius:5px;background:transparent;color:var(--dim);font:inherit;cursor:pointer;white-space:nowrap}#legend .wsRow button:hover{color:var(--ink);background:rgba(128,138,150,.18)}#legend .wsRow .wsNew{color:var(--accent);font-weight:600}#legend .wsRow b{color:var(--accent);font-weight:600;margin:0}
 .ileg{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:5px;padding:1px 4px;min-height:24px}
@@ -1021,6 +1024,7 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #rbar{width:40px;gap:2px;padding:4px 0;overflow-y:auto;scrollbar-width:none}#rbar::-webkit-scrollbar{display:none}#rbar button{width:34px;height:34px;flex:none}
 #cfHud{display:none!important}
 #legend{left:6px;right:64px;font-size:10.5px;line-height:1.45}
+#legend .lzRow{height:32px}#legend .lzRow input{width:120px;height:32px}#legend .lzRow button{min-width:40px;height:32px}
 .ileg{flex-wrap:wrap;row-gap:0;max-width:100%;box-sizing:border-box}
 #dirBadge{left:auto;right:6px;bottom:auto;top:44px;transform:none;max-width:62%;font-size:10px;padding:4px 7px;text-align:left}
 }
@@ -2346,6 +2350,9 @@ Una cascada de rombos magenta en una caída suele ser la capitulación final. Se
 1. Clic derecho → **Zonas de liquidación** (o Ajustes → Liquidaciones → Mostrar las zonas).
 2. Detrás de las velas ves dónde se liquidarían las posiciones abiertas. Cuanto más claro, más liquidaciones; al tocarlas el precio, desaparecen.
 3. A la derecha: magenta = liquidaciones de largos (debajo del precio), cian = de cortos (encima), con las tres zonas más fuertes etiquetadas en precio y $.
+4. Arriba a la izquierda del gráfico sale **Liquidaciones · Contraste** mientras las zonas están puestas. Hacia la derecha se ven más zonas; hacia la izquierda destacan solo las más fuertes. Pulsa el número para volver a lo normal (1,0). Al quitar las zonas, desaparece.
+
+**¿Para qué sirve el contraste a mano?** Para distinguir las zonas importantes sin abrir Ajustes: cada moneda y temporalidad pide un contraste distinto.
 
 Es una estimación con el interés abierto, el ratio largos/cortos de los traders top y el funding de Binance (últimos 30 días; antes, con el volumen). Aleja el gráfico en vertical para ver las zonas lejanas.
 
@@ -8192,7 +8199,7 @@ function snapDraw(){
   g.font = F(12); g.fillStyle = css('--dim'); g.textAlign = 'right';
   g.fillText(when + '  ·  Gráficos', out.width - 12 * k, mid); g.textAlign = 'left';
   // leyenda (indicadores y valores) arriba a la izquierda, como en pantalla
-  const lines = [...$('legend').children].filter(el => !el.classList.contains('wsRow')).map(el => el.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(1, 6);
+  const lines = [...$('legend').children].filter(el => !el.classList.contains('wsRow') && !el.classList.contains('lzRow')).map(el => el.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(1, 6);
   let y = H + 8 * k;
   g.font = F(12);
   for (const ln of lines){
@@ -9788,7 +9795,7 @@ function updateLegend(param){
         + `</div>`;
   // la leyenda no se rehace entera en cada tick: así no se pierde el ratón ni el clic en sus botones
   let head = $('legend').querySelector('.lhead');
-  if (!head){ $('legend').innerHTML = '<div class="lhead"></div><div class="ilegs"></div>'; head = $('legend').querySelector('.lhead'); try{ wsChip(); }catch(e){} }
+  if (!head){ $('legend').innerHTML = '<div class="lhead"></div><div class="ilegs"></div>'; head = $('legend').querySelector('.lhead'); try{ wsChip(); }catch(e){} try{ lzChip(); }catch(e){} }
   const inner = h.slice(5, -6); if (head._h !== inner){ head.innerHTML = inner; head._h = inner; }
   updateIndLegends(barIndex(b.time));
 }
@@ -11122,7 +11129,7 @@ const HELP = {
   lqCasc:'Cuánto dinero liquidado de un mismo lado en 1 minuto cuenta como cascada. Vacío = automático (2M en BTC, 1M en ETH, menos en monedas pequeñas).',
   lqZones:'Pinta detrás de las velas dónde <b>se liquidarían</b> las posiciones abiertas, como el mapa de liquidaciones de Coinglass. Es una <b>estimación</b> con el <b>interés abierto real</b> de Binance: cuando sube, se abren posiciones (largas o cortas según las compras y ventas agresivas) a 5x, 10x, 20x, 25x, 50x y 100x y se calcula su precio de liquidación; cuando baja, se cierran en proporción; cuando el precio toca un nivel, se borra (esas posiciones ya se liquidaron). Así los importes en dólares son realistas. Si en «Información al pasar el ratón» eliges «Rombos y zonas fuertes», al dejar el ratón quieto sobre una zona ves su importe y su distancia. Las franjas brillantes son zonas con mucha liquidez de stops y liquidaciones: el precio suele ir a buscarlas, y al barrerlas suele girar.',
   lqLook:'Cuánto tiempo se supone que siguen abiertas las posiciones. Con más velas aparecen zonas más antiguas que aún no se han tocado; con menos, solo cuentan las posiciones recientes.',
-  lqContrast:'Sube el contraste si casi todo se ve oscuro; bájalo si todo se ve amarillo y no distingues las zonas importantes.',
+  lqContrast:'Sube el contraste si casi todo se ve oscuro; bájalo si todo se ve amarillo y no distingues las zonas importantes. Mientras las zonas están puestas, lo tienes también <b>sobre el gráfico</b>, arriba a la izquierda.',
   lqSide:'Muestra a la derecha cuánto hay acumulado ahora en cada precio: magenta = liquidaciones de largos (por debajo del precio), cian = de cortos (por encima). Etiqueta las tres zonas más fuertes de cada lado con su precio y su importe estimado.',
   hmOn:'Pinta detrás de las velas las <b>órdenes límite</b> que hay en el libro de Binance a cada precio y en cada momento, como Bookmap: cuanto más clara la franja (de azul a amarillo y blanco), más liquidez espera en ese precio. Sirve para ver dónde están los <b>muros</b> de compra y venta, si se mantienen o desaparecen cuando el precio llega (<b>spoofing</b>), y hacia dónde puede ir el precio a buscar liquidez. Binance no da el historial del libro, así que se va dibujando desde que lo activas y mientras la app esté abierta.',
   hmContrast:'Sube el contraste si casi todo se ve oscuro y solo destacan uno o dos muros; bájalo si todo se ve amarillo y no distingues lo importante.',
@@ -14522,10 +14529,28 @@ for (const ev of ['pointerdown', 'wheel', 'keydown', 'blur']) addEventListener(e
 document.addEventListener('pointerout', e => { if (!e.relatedTarget) lqTipHide(); });   // el ratón sale de la ventana
 document.addEventListener('visibilitychange', lqTipHide);
 
+/* ---------- Contraste a mano, en la leyenda del gráfico, mientras se ven las zonas ---------- */
+const lzRow = document.createElement('div'); lzRow.className = 'lzRow'; lzRow.hidden = true;
+lzRow.innerHTML = '<span>Liquidaciones · Contraste</span><input type="range" min="0.3" max="4" step="0.1" aria-label="Contraste de las zonas de liquidación"><button type="button"></button>';
+const lzRange = lzRow.querySelector('input'), lzVal = lzRow.querySelector('button');
+lzRange.title = 'A la derecha, las zonas se ven más; a la izquierda, solo destacan las más fuertes';
+lzVal.title = 'Volver al contraste normal (1,0)';
+function lzChip(){
+  const lg = $('legend'); if (lg.querySelector('.lhead') && lzRow.parentNode !== lg) lg.append(lzRow);
+  lzRow.hidden = !cfg.lq.zones;
+  const c = +cfg.lq.contrast || 1; lzRange.value = c; lzVal.textContent = numES(c, 1);
+}
+// Solo cambia cómo se pinta: no hace falta volver a calcular las zonas
+function lzContrast(v, save){ cfg.lq = {...cfg.lq, contrast:v}; lzPrim._sig = ''; lzPrim.update(); lzChip(); if ($('lqContrast')) $('lqContrast').value = v; if (save) store.save(cfg); }
+lzRange.addEventListener('input', () => lzContrast(+lzRange.value));
+lzRange.addEventListener('change', () => lzContrast(+lzRange.value, true));
+lzRange.addEventListener('pointerup', () => lzRange.blur());   // para que los atajos del teclado sigan funcionando
+lzVal.addEventListener('click', () => { lzContrast(1, true); lzVal.blur(); });
+
 /* ---------- Panel de resumen ---------- */
 const lqPanelEl = document.createElement('div'); lqPanelEl.id = 'lqPanel'; lqPanelEl.hidden = true; $('wrap').append(lqPanelEl);
 function lqPanel(){
-  const el = lqPanelEl; el.hidden = !cfg.lq.panel; if (!cfg.lq.panel) return;
+  lzChip(); const el = lqPanelEl; el.hidden = !cfg.lq.panel; if (!cfg.lq.panel) return;
   const now = Date.now(), sums = [3600e3, 4*3600e3, 86400e3].map(w => { let l = 0, s = 0; for (let i = LIQ.list.length - 1; i >= 0; i--){ const x = LIQ.list[i]; if (x[0] < now - w) break; if (x[1] > 0) l += x[2]*x[3]; else s += x[2]*x[3]; } return [l, s]; });
   let big = null; const exT = [0, 0, 0];
   for (const x of LIQ.list){ if (x[0] < now - 86400e3) continue; const u = x[2]*x[3]; exT[x[4] || 0] += u; if (!big || u > big[2]*big[3]) big = x; }
@@ -14612,7 +14637,8 @@ $('lqRealMin').addEventListener('change', () => lqSet({realMin:Math.max(0, +$('l
 for (const e of LQ_EX) $('lqEx_' + e.id).addEventListener('change', () => lqSet({ex:{...cfg.lq.ex, [e.id]:$('lqEx_' + e.id).checked}}));
 $('lqZones').addEventListener('change', () => lzToggle($('lqZones').checked));
 $('lqLook').addEventListener('change', () => lqSet({look:+$('lqLook').value}));
-$('lqContrast').addEventListener('input', () => lqSet({contrast:+$('lqContrast').value}));
+$('lqContrast').addEventListener('input', () => lzContrast(+$('lqContrast').value));
+$('lqContrast').addEventListener('change', () => lzContrast(+$('lqContrast').value, true));
 $('lqSide').addEventListener('change', () => lqSet({side:$('lqSide').checked}));
 $('lqPanelOn').addEventListener('change', () => lqSet({panel:$('lqPanelOn').checked}));
 $('lqAlert').addEventListener('change', () => lqSet({alert:$('lqAlert').checked}));
