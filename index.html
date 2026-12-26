@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.132.0">
+<meta name="graficos-version" content="1.133.1">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -625,7 +625,12 @@ body:has(#indDlg.open) #toasts{z-index:61}
 #legend>div,.plegend{width:max-content;max-width:100%;background:rgba(15,18,22,.78);padding:0 6px;border-radius:4px;text-shadow:none;margin-bottom:2px;box-sizing:border-box}
 #legend>div:empty{display:none}
 #legend b{font-weight:500;color:var(--dim);margin-right:2px}
-#legend .ilegs{display:flex;flex-wrap:wrap;column-gap:12px}
+#legend .ilegs{display:flex;flex-wrap:wrap;column-gap:12px;min-width:0}
+#legend .ilRow{flex-wrap:nowrap;align-items:flex-start;column-gap:2px}#legend .ilRow:has(.ilegs:empty){display:none}
+#legend .ilRow>button{pointer-events:auto;flex:none;width:22px;height:24px;min-height:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--dim);cursor:pointer}#legend .ilRow>button:hover{color:var(--ink);background:rgba(128,138,150,.22)}
+#legend .ilRow>button svg{display:block;width:15px;height:15px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#legend .ilRow .ilOpen,#legend .ilRow.mini .ilegs,#legend .ilRow.mini .ilHide{display:none}#legend .ilRow.mini .ilOpen{display:block;width:24px;color:var(--ink)}#legend .ilRow.mini{padding:0 2px}#legend .lzRow.mini .lzOpen{height:24px;padding:0}
+.ux-focus #legend .lzRow.mini:not([hidden]),.ux-focus #legend .ilRow .ilHide,.ux-focus #legend .ilRow.mini:not(:has(.ilegs:empty)){display:none}
 #legend .lzRow{align-items:center;column-gap:8px;height:24px;color:var(--ink)}#legend .lzRow[hidden],.ux-focus #legend .lzRow{display:none}
 #legend .lzRow input{pointer-events:auto;width:110px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
 #legend .lzRow button{pointer-events:auto;min-width:34px;height:20px;min-height:0;padding:0 5px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}#legend .lzRow button:hover{background:rgba(128,138,150,.22)}
@@ -1026,6 +1031,7 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #rbar{width:40px;gap:2px;padding:4px 0;overflow-y:auto;scrollbar-width:none}#rbar::-webkit-scrollbar{display:none}#rbar button{width:34px;height:34px;flex:none}
 #cfHud{display:none!important}
 #legend{left:6px;right:64px;font-size:10.5px;line-height:1.45}
+#legend .ilRow>button{width:32px}#legend .ilRow.mini .ilOpen,#legend .lzRow.mini .lzOpen{width:40px;height:32px}
 #legend .lzRow{height:32px;flex-wrap:nowrap;column-gap:4px}#legend .lzRow input{width:96px;min-width:60px;height:32px}#legend .lzRow button,#legend .lzRow .lzHide,#legend .lzRow .lzOpen{min-width:40px;height:32px}
 .ileg{flex-wrap:wrap;row-gap:0;max-width:100%;box-sizing:border-box}
 #dirBadge{left:auto;right:6px;bottom:auto;top:44px;transform:none;max-width:62%;font-size:10px;padding:4px 7px;text-align:left}
@@ -2000,6 +2006,7 @@ También sale en **Indicadores → En el gráfico**, con los mismos botones.
 - **Arrastrar**: moverte en el tiempo. **Rueda**: zoom. **Arrastrar el eje de precios**: estirar o encoger en vertical.
 - **Alt + R** o clic derecho → **Restablecer visualización**: vuelve a la vista normal. Al cambiar de par o de mercado no hace falta: la escala de precios se ajusta sola a la moneda nueva. Si solo cambias de temporalidad, se queda como la tengas.
 - La **leyenda** (arriba a la izquierda) muestra apertura, máximo, mínimo, cierre, % y volumen de la vela bajo el cursor, y los valores de cada indicador.
+- **Ocultar los textos de los indicadores** (EMA 20, EMA 50…): pulsa la flechita **‹** al final de su fila. Las líneas siguen en el gráfico y queda solo un icono pequeño con unas ondas; púlsalo y vuelven a salir. La app recuerda cómo lo dejaste. ¿Para qué sirve? Para ver más velas, sobre todo si tienes muchos indicadores o la pantalla es pequeña.
 - El **estado** de la cabecera dice si estás en vivo, reconectando o esperando datos. **Tras un corte o al despertar el PC** el gráfico vuelve solo y rellena las velas que faltan. El botón ⟳ recarga el gráfico (Mayús + clic recarga toda la app).
 
 ### Varios gráficos a la vez
@@ -5782,6 +5789,15 @@ function onLegendClick(e){
   if (b.dataset.act === 'del') removeInd(inst.uid);
 }
 $('legend').addEventListener('click', onLegendClick);
+// Fila de indicadores de la leyenda (EMAs…): se puede esconder; las líneas siguen en el gráfico y queda un icono para volver a sacarla
+const IL_ROW = '<div class="ilRow"><div class="ilegs"></div>'
+  + '<button type="button" class="ilHide" title="Ocultar estos textos (las líneas siguen en el gráfico)" aria-label="Ocultar los textos de los indicadores"><svg viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5"/></svg></button>'
+  + '<button type="button" class="ilOpen" title="Mostrar los indicadores y sus valores" aria-label="Mostrar los indicadores y sus valores"><svg viewBox="0 0 20 20"><path d="M2 14c4 0 5-8 9-8 3 0 4 3 7 3"/><path d="M2 17c5 0 7-5 16-5" opacity=".6"/></svg></button></div>';
+function ilFold(){ const r = $('legend').querySelector('.ilRow'); if (r) r.classList.toggle('mini', !!cfg.ilMini); }
+$('legend').addEventListener('click', e => {
+  const b = e.target.closest('.ilHide,.ilOpen'); if (!b) return;
+  cfg.ilMini = b.classList.contains('ilHide'); store.save(cfg); ilFold(); b.blur();
+});
 $('wrap').addEventListener('click', e => { if (e.target.closest('.plegend')) onLegendClick(e); });
 
 // --- ficha de un indicador (botón «i»): qué es, para qué sirve, cómo se lee y qué es cada color ---
@@ -9797,7 +9813,7 @@ function updateLegend(param){
         + `</div>`;
   // la leyenda no se rehace entera en cada tick: así no se pierde el ratón ni el clic en sus botones
   let head = $('legend').querySelector('.lhead');
-  if (!head){ $('legend').innerHTML = '<div class="lhead"></div><div class="ilegs"></div>'; head = $('legend').querySelector('.lhead'); try{ wsChip(); }catch(e){} try{ lzChip(); }catch(e){} }
+  if (!head){ $('legend').innerHTML = '<div class="lhead"></div>' + IL_ROW; head = $('legend').querySelector('.lhead'); ilFold(); try{ wsChip(); }catch(e){} try{ lzChip(); }catch(e){} }
   const inner = h.slice(5, -6); if (head._h !== inner){ head.innerHTML = inner; head._h = inner; }
   updateIndLegends(barIndex(b.time));
 }
