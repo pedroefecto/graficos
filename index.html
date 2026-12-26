@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.133.1">
+<meta name="graficos-version" content="1.133.2">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -634,7 +634,7 @@ body:has(#indDlg.open) #toasts{z-index:61}
 #legend .lzRow{align-items:center;column-gap:8px;height:24px;color:var(--ink)}#legend .lzRow[hidden],.ux-focus #legend .lzRow{display:none}
 #legend .lzRow input{pointer-events:auto;width:110px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
 #legend .lzRow button{pointer-events:auto;min-width:34px;height:20px;min-height:0;padding:0 5px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}#legend .lzRow button:hover{background:rgba(128,138,150,.22)}
-#legend .lzRow .lzHide{min-width:22px;color:var(--dim)}#legend .lzRow svg{display:block;width:15px;height:15px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6}#legend .lzRow .lzOpen{display:none;min-width:24px}
+#legend .lzRow .lzHide{min-width:22px;color:var(--dim)}#legend .lzRow .lzHide:hover{color:var(--ink)}#legend .lzRow .lzHide svg{stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#legend .lzRow svg{display:block;width:15px;height:15px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6}#legend .lzRow .lzOpen{display:none;min-width:24px}
 #legend .lzRow.mini{padding:0 2px}#legend .lzRow.mini>*{display:none}#legend .lzRow.mini .lzOpen{display:block}
 #legend .wsRow{align-items:center;column-gap:4px;row-gap:2px;padding:0 2px}.ux-focus #legend .wsRow{display:none}
 #legend .wsRow button{pointer-events:auto;height:22px;min-height:0;padding:0 6px;border:0;border-radius:5px;background:transparent;color:var(--dim);font:inherit;cursor:pointer;white-space:nowrap}#legend .wsRow button:hover{color:var(--ink);background:rgba(128,138,150,.18)}#legend .wsRow .wsNew{color:var(--accent);font-weight:600}#legend .wsRow b{color:var(--accent);font-weight:600;margin:0}
@@ -2359,7 +2359,7 @@ Una cascada de rombos magenta en una caída suele ser la capitulación final. Se
 1. Clic derecho → **Zonas de liquidación** (o Ajustes → Liquidaciones → Mostrar las zonas).
 2. Detrás de las velas ves dónde se liquidarían las posiciones abiertas. Cuanto más claro, más liquidaciones; al tocarlas el precio, desaparecen.
 3. A la derecha: magenta = liquidaciones de largos (debajo del precio), cian = de cortos (encima), con las tres zonas más fuertes etiquetadas en precio y $.
-4. Arriba a la izquierda del gráfico sale **Liquidaciones · Contraste** mientras las zonas están puestas. Hacia la derecha se ven más zonas; hacia la izquierda destacan solo las más fuertes. Pulsa el número para volver a lo normal (1,0). Con la **✕** la escondes sin quitar las zonas: queda solo un icono pequeño (◐), y al pulsarlo vuelve a salir. La app recuerda cómo la dejaste. Al quitar las zonas, desaparece del todo.
+4. Arriba a la izquierda del gráfico sale **Liquidaciones · Contraste** mientras las zonas están puestas. Hacia la derecha se ven más zonas; hacia la izquierda destacan solo las más fuertes. Pulsa el número para volver a lo normal (1,0). Con la flechita **‹** la escondes sin quitar las zonas: queda solo un icono pequeño (◐), y al pulsarlo vuelve a salir. La app recuerda cómo la dejaste. Al quitar las zonas, desaparece del todo.
 
 **¿Para qué sirve el contraste a mano?** Para distinguir las zonas importantes sin abrir Ajustes: cada moneda y temporalidad pide un contraste distinto.
 
@@ -14550,7 +14550,7 @@ document.addEventListener('visibilitychange', lqTipHide);
 /* ---------- Contraste a mano, en la leyenda del gráfico, mientras se ven las zonas ---------- */
 const lzRow = document.createElement('div'); lzRow.className = 'lzRow'; lzRow.hidden = true;
 lzRow.innerHTML = '<span>Liquidaciones · Contraste</span><input type="range" min="0.3" max="4" step="0.1" aria-label="Contraste de las zonas de liquidación"><button type="button" class="lzVal"></button>'
-  + '<button type="button" class="lzHide" title="Ocultar esta barrita (las zonas siguen puestas)" aria-label="Ocultar el contraste">✕</button>'
+  + '<button type="button" class="lzHide" title="Ocultar esta barrita (las zonas siguen puestas)" aria-label="Ocultar el contraste"><svg viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5"/></svg></button>'
   + '<button type="button" class="lzOpen" title="Contraste de las zonas de liquidación" aria-label="Mostrar el contraste de las zonas de liquidación"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>';
 const lzRange = lzRow.querySelector('input'), lzVal = lzRow.querySelector('.lzVal');
 lzRange.title = 'A la derecha, las zonas se ven más; a la izquierda, solo destacan las más fuertes';
