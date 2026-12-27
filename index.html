@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.140.0">
+<meta name="graficos-version" content="1.144.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -540,6 +540,7 @@ label.cfChk{flex-wrap:nowrap;align-items:flex-start;gap:6px}#cfBtGo,#cfLabGo,#cf
 #dtb label{display:flex;align-items:center;gap:4px}
 #dtb input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent)}
 #dtbDel:hover{color:var(--down)}
+#dtbLock[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
 #al .snd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
 #al .snd select,#al .snd button,#alReps{height:32px;font-size:13px}
 #al .snd button{cursor:pointer;padding:0 12px}
@@ -1265,6 +1266,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
       <button id="dtbHide" aria-label="Ocultar esta línea" title="Ocultar esta línea (sigue guardada en Niveles)"><svg viewBox="0 0 20 20"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.2"/><path d="M3 17L17 3"/></svg></button>
       <button id="dtbCoord" aria-label="Coordenadas" title="Coordenadas: precio y fecha exactos de cada punto (doble clic en el dibujo)"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5"/><path d="M10 1.5v4M10 14.5v4M1.5 10h4M14.5 10h4"/></svg></button>
       <button id="dtbAlert" aria-label="Crear alerta en este dibujo" title="Crear alerta en este dibujo: cruces de sus líneas o entrar / salir del canal (Alt + A)"><svg viewBox="0 0 20 20"><path d="M10 3a4.5 4.5 0 0 0-4.5 4.5v3L4 13h12l-1.5-2.5v-3A4.5 4.5 0 0 0 10 3z"/><path d="M8.5 15.5a1.5 1.5 0 0 0 3 0"/></svg></button>
+      <button id="dtbLock" aria-label="Bloquear este dibujo" aria-pressed="false"></button>
       <button id="dtbDel" aria-label="Borrar dibujo" title="Borrar (Supr)"><svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button>
     </div>
     <div id="tramo" role="dialog" aria-label="Analizar tramo" hidden></div>
@@ -2141,9 +2143,18 @@ El **pincel** y el **resaltador** siguen en la mano para hacer varios trazos; co
 
 ### Editar un dibujo
 
-1. Haz clic en el dibujo para seleccionarlo: aparece una barra con color, grosor, estilo, coordenadas (⌖), alerta (campana) y borrar.
+1. Haz clic en el dibujo para seleccionarlo: aparece una barra con color, grosor, estilo, coordenadas (⌖), alerta (campana), **candado** y borrar.
 2. Arrastra sus puntos para moverlo. Doble clic en un texto para cambiarlo. Un **emoji** se mueve arrastrándolo por el centro y cambia de tamaño al estirar una **esquina**. En el **canal paralelo** tienes 6 puntos: las 4 esquinas giran o alargan el canal sin cambiar su anchura, y el punto central de cada línea la desplaza para hacerlo más ancho o más estrecho. Arrastrando el relleno mueves el canal entero. Si hay dibujos unos encima de otros (por ejemplo, un canal de 1h que cubre uno de 5m), al pinchar dentro del relleno se coge el **más pequeño**; para coger el grande, pincha en sus líneas, en sus puntos o en una parte de su relleno donde no haya otro.
 3. **Supr** lo borra.
+
+**Bloquear un dibujo con el candado.** **¿Para qué sirve?** Para no mover un canal o una línea sin querer mientras tocas el gráfico.
+
+1. Haz clic en el dibujo y pulsa el **candado** de su barra. Se pone de color: ya no se mueve, no se cambia de forma y no se borra. Si arrastras encima, se mueve el gráfico.
+2. Para desbloquearlo, haz clic en el dibujo (un clic, sin arrastrar) y pulsa otra vez el candado.
+
+- Es solo para ese dibujo; los demás siguen libres. Para bloquearlos **todos** a la vez usa el candado de la barra izquierda.
+- El candado se guarda: al cerrar y abrir la app sigue puesto. Puedes seguir cambiando su color y grosor, y sus alertas funcionan igual.
+- «Quitar los dibujos» de la papelera deja los que tienen candado. En **Objetos del gráfico** cada dibujo tiene también su candado.
 
 **Coordenadas: precio y hora exactos.** Haz **doble clic** en el dibujo (o pulsa el botón **⌖** de su barra) y escribe el precio y la fecha y hora de cada punto, como en TradingView. Pulsa **Aplicar** (o Intro). Sirve para poner una línea justo en 48.000 o un canal desde un mínimo concreto sin afinar con el ratón. En la posición larga o corta escribes la entrada, el stop, el objetivo y hasta cuándo llega. **Ctrl + Z** lo deshace.
 
@@ -2160,7 +2171,7 @@ Son líneas horizontales con texto y color que se guardan por par. Sirven para m
 | --- | --- |
 | Imán | Al dibujar, los puntos se pegan a la apertura, máximo, mínimo o cierre de la vela. En su flechita: **débil** (solo si estás cerca) o **fuerte** (siempre) |
 | Lápiz con candado | **Seguir dibujando**: la herramienta no se suelta al acabar, para hacer varios dibujos seguidos. Esc para salir |
-| Candado | **Bloquear los dibujos**: no se mueven ni se borran sin querer; al arrastrar encima se mueve el gráfico |
+| Candado | **Bloquear todos los dibujos** (para uno solo, el candado de su barra): no se mueven ni se borran sin querer; al arrastrar encima se mueve el gráfico |
 | Ojo | Oculta o muestra los dibujos. En su flechita: ocultar los indicadores, o **ocultarlo todo** menos las velas, el precio y tus posiciones (Alt + Z) |
 | Flecha atrás | Deshacer (Ctrl + Z); arriba tienes también deshacer y rehacer |
 | Papelera | Elige qué quitar: los dibujos o los indicadores. Ctrl + Z los recupera |
@@ -7069,7 +7080,7 @@ const gripOk = (d, h, x, y) => { if (d.type !== 'emoji') return true; if (d.id !
 function hitTest(x, y, fat){
   if (fat){
     const d = getSel();
-    if (d){ const h = handlesOf(d).map(h => ({k:h.k, r:Math.hypot(h.x - x, h.y - y)})).sort((a, b) => a.r - b.r)[0]; if (h && h.r <= 24 && gripOk(d, handlesOf(d).find(q => q.k === h.k), x, y)) return {d, k:h.k}; }
+    if (d && !d.lock){ const h = handlesOf(d).map(h => ({k:h.k, r:Math.hypot(h.x - x, h.y - y)})).sort((a, b) => a.r - b.r)[0]; if (h && h.r <= 24 && gripOk(d, handlesOf(d).find(q => q.k === h.k), x, y)) return {d, k:h.k}; }
     const near = hitScan(x, y, 6, false); return near && near.edge ? near : hitScan(x, y, 14, false);
   }
   return hitScan(x, y, 6, true);
@@ -7078,7 +7089,7 @@ function hitScan(x, y, T, handles){
   const W = paneW();
   const order = drawings.map((d, i) => i).reverse();
   const si = drawings.findIndex(d => d.id === selId); if (si >= 0){ order.splice(order.indexOf(si), 1); order.unshift(si); }
-  if (handles) for (const i of order){ const d = drawings[i]; for (const h of handlesOf(d)) if (Math.hypot(h.x - x, h.y - y) <= 8 && gripOk(d, h, x, y)) return {d, k:h.k}; }
+  if (handles) for (const i of order){ const d = drawings[i]; if (d.lock) continue; for (const h of handlesOf(d)) if (Math.hypot(h.x - x, h.y - y) <= 8 && gripOk(d, h, x, y)) return {d, k:h.k}; }
   const polyArea = P => Math.abs(P.reduce((a, p, k) => { const q = P[(k + 1) % P.length]; return a + p.x*q.y - q.x*p.y; }, 0))/2;
   const box = (xa, xb, ya, yb) => {                          // borde del rectángulo o dentro
     const inside = x >= xa - T && x <= xb + T && y >= ya - T && y <= yb + T; if (!inside) return null;
@@ -7425,7 +7436,7 @@ function drawOne(ctx, d, W, H, selected){
   if (selected && !(AIM && creating)) for (const h of handlesOf(d)){
     const hot = window.TOUCH && drag && drag.d === d && drag.k === h.k;      // la que se arrastra con el dedo va hueca, para ver la vela de debajo
     ctx.beginPath(); ctx.arc(h.x, h.y, window.TOUCH ? 7.5 : 4.5, 0, Math.PI*2);
-    ctx.fillStyle = '#0f1216'; if (!hot) ctx.fill(); ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#0f1216'; if (!hot) ctx.fill(); ctx.strokeStyle = css(d.lock ? '--dim' : '--accent'); ctx.lineWidth = 1.5; ctx.stroke();
   }
 }
 // Tamaño de posición con el capital y el % de riesgo de Ajustes
@@ -7680,8 +7691,8 @@ const MENUS = {
     + act('hdw', hideDrawings ? 'eye' : 'eyeoff', hideDrawings ? 'Mostrar los dibujos' : 'Ocultar los dibujos', '', null, f)
     + act('hind', indsAllHidden() ? 'eye' : 'eyeoff', indsAllHidden() ? 'Mostrar los indicadores' : 'Ocultar los indicadores', n ? '' : 'No tienes ninguno puesto', null, f || !n)
     + act('hall', f ? 'eye' : 'hideall', f ? 'Volver a mostrarlo todo' : 'Ocultarlo todo (Alt + Z)', f ? '' : 'Deja solo las velas, el precio y tus posiciones'); },
-  clear: () => { const n = drawings.length, m = cfg.inds.length + cfg.scripts.length; return '<h3>Quitar de este gráfico</h3>'
-    + act('cdw', 'trash', n ? `Quitar ${n} dibujo${n === 1 ? '' : 's'}` : 'No hay dibujos', n ? 'Ctrl + Z los recupera' : '', null, !n)
+  clear: () => { const k = drawings.filter(d => d.lock).length, n = drawings.length - k, m = cfg.inds.length + cfg.scripts.length; return '<h3>Quitar de este gráfico</h3>'
+    + act('cdw', 'trash', n ? `Quitar ${n} dibujo${n === 1 ? '' : 's'}` : k ? 'Solo quedan dibujos con candado' : 'No hay dibujos', n ? (k ? `${k} con candado se queda${k === 1 ? '' : 'n'}. ` : '') + 'Ctrl + Z los recupera' : '', null, !n)
     + act('cind', 'trash', m ? `Quitar ${m} indicador${m === 1 ? '' : 'es'}` : 'No hay indicadores', m ? 'Ctrl + Z los recupera' : '', null, !m); }
 };
 const indsAllHidden = () => cfg.inds.length + cfg.scripts.length > 0 && cfg.inds.every(i => i.hidden) && cfg.scripts.every(s => s.hidden);
@@ -7701,7 +7712,7 @@ function menuAct(a){
   if (a === 'hind') hideInds(!indsAllHidden());
   if (a === 'hall') focusSet(!FOCUS.on);
   if (a === 'cind') removeAllIndicators(false);
-  if (a === 'cdw' && drawings.length){ const n = drawings.length; snapshot(); drawings = []; selId = null; saveDrawings(); syncDtb(); drawLayer.update(); toast(`${n} dibujo${n === 1 ? '' : 's'} quitado${n === 1 ? '' : 's'}`, 'Ctrl + Z para deshacer', 'info', 4000); }
+  if (a === 'cdw') clearDrawings('quitado');
 }
 let menuTop = 0;
 // A la altura de su icono, pero siempre entero dentro de la pantalla
@@ -7783,7 +7794,30 @@ function setLock(on){
 }
 { let v = '0'; try{ v = localStorage.getItem('graficos.dibBloq'); }catch(e){} setLock(v === '1'); }
 $('tLock').addEventListener('click', () => { setLock(!lockDraw); toast(lockDraw ? 'Dibujos bloqueados' : 'Dibujos desbloqueados', lockDraw ? 'No se moverán ni se borrarán sin querer' : 'Ya puedes moverlos y borrarlos', 'info', 2500); });
-const lockedToast = () => toast('Dibujos bloqueados', 'Pulsa el candado de la barra izquierda para desbloquearlos', 'info', 3000);
+// Candado de un solo dibujo (d.lock), además del general de la barra izquierda (lockDraw)
+const isLocked = d => lockDraw || !!(d && d.lock);
+const lockedToast = d => lockDraw || !d ? toast('Dibujos bloqueados', 'Pulsa el candado de la barra izquierda para desbloquearlos', 'info', 3000)
+  : toast('Este dibujo está bloqueado', 'Selecciónalo y pulsa el candado de su barra para desbloquearlo', 'info', 3000);
+const LOCK_ICO = {on:'<svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>', off:'<svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V5.5a3 3 0 0 1 5.8-1"/></svg>'};
+function lockBtnSync(d){
+  const b = $('dtbLock'), on = !!d.lock; b.setAttribute('aria-pressed', on); b.innerHTML = on ? LOCK_ICO.on : LOCK_ICO.off;
+  b.setAttribute('aria-label', on ? 'Desbloquear este dibujo' : 'Bloquear este dibujo');
+  b.title = on ? 'Dibujo bloqueado: no se mueve ni se borra. Pulsa para desbloquearlo' : 'Bloquear este dibujo: no se podrá mover ni borrar sin querer';
+}
+function toggleLock(d){
+  snapshot(); if (d.lock) delete d.lock; else d.lock = true;
+  saveDrawings(); syncDtb(); drawLayer.update();
+  if (d.lock) toast('Dibujo bloqueado', 'No se moverá ni se borrará. Al arrastrar encima se mueve el gráfico', 'info', 3000);
+  else toast('Dibujo desbloqueado', lockDraw ? 'Pero sigue puesto el candado general de la barra izquierda' : 'Ya puedes moverlo y borrarlo', 'info', 3000);
+}
+$('dtbLock').addEventListener('click', () => { const d = getSel(); if (d) toggleLock(d); });
+// Quitar todos los dibujos de golpe: los que tienen su candado se quedan
+function clearDrawings(word){
+  const keep = drawings.filter(d => d.lock), n = drawings.length - keep.length, k = keep.length;
+  if (!n){ if (k) toast('No se ha quitado nada', k === 1 ? 'El dibujo que queda tiene el candado puesto' : 'Los dibujos que quedan tienen el candado puesto', 'info', 4000); return; }
+  snapshot(); drawings = keep; if (!getSel()) selId = null; saveDrawings(); syncDtb(); drawLayer.update();
+  toast(`${n} dibujo${n === 1 ? '' : 's'} ${word}${n === 1 ? '' : 's'}`, (k ? `${k} con candado se queda${k === 1 ? '' : 'n'}. ` : '') + 'Ctrl + Z para deshacer', 'info', 4000);
+}
 $('tHide').addEventListener('click', () => { hideDrawings = !hideDrawings; $('tHide').setAttribute('aria-pressed', hideDrawings); $('tHide').innerHTML = svgI(hideDrawings ? 'eyeoff' : 'eye'); $('tHide').title = hideDrawings ? 'Mostrar dibujos' : 'Ocultar dibujos'; $('dwHideChip').hidden = !hideDrawings; if (hideDrawings){ selId = null; syncDtb(); } drawLayer.update(); });
 $('dwHideChip').addEventListener('click', () => { if (hideDrawings) $('tHide').click(); });
 $('tUndo').addEventListener('click', undo);
@@ -7839,6 +7873,7 @@ function syncDtb(){
 }
 function syncDtbBase(){
   const d = getSel(), bar = $('dtb'), L = selLevel;
+  $('dtbLock').style.display = L ? 'none' : ''; if (d) lockBtnSync(d);
   bar.classList.toggle('show', (!!d && !hideDrawings) || !!L);
   if (L){
     $('dtbColor').value = L.c || '#f0b90b'; $('dtbWidth').value = L.w || 1; $('dtbStyle').value = L.s || 'solid';
@@ -7853,7 +7888,7 @@ function syncDtbBase(){
   $('dtbColor').style.display = pos || emo ? 'none' : '';
   $('dtbStyle').style.display = pos || isTextT(d) || emo || fre || d.type === 'arrowUp' || d.type === 'arrowDn' ? 'none' : '';
   $('dtbWidth').style.display = pos || emo ? 'none' : '';
-  $('dtbEmo').style.display = emo ? '' : 'none'; if (emo) emoSizeSync(d);
+  $('dtbEmo').style.display = emo ? '' : 'none'; if (emo){ emoSizeSync(d); $('dtbEmoR').disabled = !!d.lock; }
   $('dtbExtL').style.display = d.type === 'rect' || d.type === 'fib' ? '' : 'none';
   $('dtbCoord').style.display = fre ? 'none' : '';
   $('dtbExt').checked = !!d.ext;
@@ -7878,7 +7913,7 @@ $('dtbEmoR').addEventListener('pointerup', e => { const t = e.target; setTimeout
 $('chart').addEventListener('pointermove', e => {
   if (e.pointerType === 'touch') return;
   const d = getSel(), c = $('wrap').classList; let k = -1;
-  if (d && d.type === 'emoji' && tool === 'cursor' && !hideDrawings && !lockDraw){ if (drag && drag.d === d) k = drag.k; else if (!drag){ const q = local(e), h = hitTest(q.x, q.y); if (h && h.d === d) k = h.k; } }
+  if (d && d.type === 'emoji' && tool === 'cursor' && !hideDrawings && !isLocked(d)){ if (drag && drag.d === d) k = drag.k; else if (!drag){ const q = local(e), h = hitTest(q.x, q.y); if (h && h.d === d) k = h.k; } }
   c.toggle('tl-rz1', k === 0 || k === 2); c.toggle('tl-rz2', k === 1 || k === 3);
 });
 const editSel = fn => { const d = getSel(); if (!d) return; snapshot(); fn(d); saveDrawings(); drawLayer.update(); };
@@ -7892,10 +7927,11 @@ $('dtbWidth').addEventListener('change', e => selLevel ? editLevel(l => l.w = +e
 $('dtbStyle').addEventListener('change', e => selLevel ? editLevel(l => l.s = e.target.value) : editSel(d => d.style = e.target.value));
 $('dtbExt').addEventListener('change', e => editSel(d => d.ext = e.target.checked));
 $('dtbDel').addEventListener('click', () => deleteSel());
-$('dtbText').addEventListener('click', () => { if (selLevel) openLevelText(selLevel); else { const d = getSel(); if (d) openTextEditor(d, false); } });
+$('dtbText').addEventListener('click', () => { if (selLevel) openLevelText(selLevel); else { const d = getSel(); if (d && d.lock) lockedToast(d); else if (d) openTextEditor(d, false); } });
 // Stop estructural: último swing confirmado ANTES de la entrada, por debajo (largo) o por encima (corto)
 $('dtbSwing').addEventListener('click', () => {
   const d = getSel(); if (!d || !(d.type === 'long' || d.type === 'short')) return;
+  if (isLocked(d)){ lockedToast(d); return; }
   const B = bars.length && !bars[bars.length-1].closed ? bars.slice(0, -1) : bars;
   const r = smcLast || smcEngine(B, {len:+cfg.smc.len});
   const long = d.type === 'long', e = d.pts[0].p, le = t2l(d.pts[0].t);
@@ -7915,7 +7951,7 @@ function deleteSel(){
     levelsDel([selLevel]); return;
   }
   if (!getSel()) return;
-  if (lockDraw){ lockedToast(); return; }
+  if (isLocked(getSel())){ lockedToast(getSel()); return; }
   snapshot(); drawings = drawings.filter(d => d.id !== selId); selId = null; saveDrawings(); syncDtb(); drawLayer.update();
 }
 
@@ -7984,7 +8020,7 @@ function newDrawing(type, a){
 const freePt = (x, y) => ({t:l2t(x2l(x)), p:y2p(y)});       // sin pegarse a las velas ni al imán
 function eraseAt(pt){
   const h = hitTest(pt.x, pt.y, window.TOUCH); if (!h) return;
-  if (lockDraw){ lockedToast(); return; }
+  if (isLocked(h.d)){ lockedToast(h.d); return; }
   snapshot(); drawings = drawings.filter(d => d.id !== h.d.id); if (selId === h.d.id) selId = null; saveDrawings(); syncDtb(); drawLayer.update();
 }
 function updateCreating(x, y){
@@ -8067,7 +8103,11 @@ chartEl.addEventListener('pointerdown', e => {
     if (selLevel) selectLevel(null);
     selId = h.d.id; syncDtb(); drawLayer.update(); return;
   }
-  if (h){
+  // Con su propio candado: un clic lo selecciona (para poder quitárselo) y arrastrar mueve el gráfico.
+  // Su relleno deja pasar el clic a los indicadores, niveles y alertas que tenga debajo.
+  const own = h && h.d.lock ? {id:h.d.id, pid:e.pointerId, pt} : null;
+  if (own && h.edge){ tapSel = own; return; }
+  if (h && !own){
     take();
     if (selLevel) selectLevel(null);
     selId = h.d.id; syncDtb();
@@ -8091,6 +8131,7 @@ chartEl.addEventListener('pointerdown', e => {
     drag = {level:L, start:pt, moved:false, origP:L.p};
     return;
   }
+  if (own) tapSel = own;
   if ((selId && !tapSel) || selLevel){ if (!tapSel) selId = null; if (selLevel) selectLevel(null); syncDtb(); drawLayer.update(); }
 }, true);
 
@@ -8330,7 +8371,7 @@ chartEl.addEventListener('dblclick', e => {
   const pt = local(e); if (!inPane(pt)) return;
   if (tool !== 'cursor') return;
   const h = hideDrawings ? null : hitTest(pt.x, pt.y);
-  if (h && lockDraw){ e.stopPropagation(); e.preventDefault(); lockedToast(); return; }
+  if (h && isLocked(h.d)){ e.stopPropagation(); e.preventDefault(); lockedToast(h.d); return; }
   if (h && isFree(h.d)) return;
   if (h && isTextT(h.d)){ e.stopPropagation(); e.preventDefault(); openTextEditor(h.d, false); return; }
   if (h && h.d){ e.stopPropagation(); e.preventDefault(); selId = h.d.id; syncDtb(); drawLayer.update(); cdOpen(h.d); return; }
@@ -9160,7 +9201,7 @@ function cdSpec(d){
 }
 const cdLocal = t => { const z = new Date(t*1000), q = v => String(v).padStart(2, '0'); return `${z.getFullYear()}-${q(z.getMonth() + 1)}-${q(z.getDate())}T${q(z.getHours())}:${q(z.getMinutes())}`; };
 function cdOpen(d){
-  if (lockDraw && d){ lockedToast(); return; }
+  if (d && isLocked(d)){ lockedToast(d); return; }
   if (!d || !d.pts || !d.pts.length) return;
   const T = TOOLS.find(x => x.id === d.type), sp = cdSpec(d);
   const ptT = f => f.i === 'end' ? d.pts[1].t : d.pts[f.i].t, ptP = f => d.pts[f.i].p;
@@ -10271,6 +10312,7 @@ function calcToDrawing(){
   const d = calcLinked(); if (!d) return;
   const e = parsePrice($('cEntry').value), sl = parsePrice($('cStop').value), tp = parsePrice($('cTp').value);
   if (!(e > 0 && sl > 0) || e === sl) return;
+  if (isLocked(d)){ lockedToast(d); calcFromDrawing(d); return; }
   snapshot();
   d.type = sl < e ? 'long' : 'short';
   d.pts[0].p = e; d.pts[1].p = sl;
@@ -13268,10 +13310,7 @@ $('chartMenu').addEventListener('click', e => {
   if (a === 'copy' && v){ try{ navigator.clipboard.writeText(String(v)); toast('Precio copiado', fmt(v), 'info', 2000); }catch(err){} }
   if (a === 'shot') takeShot('save');
   if (a === 'tpl') openPine();
-  if (a === 'deldw' && drawings.length){
-    const n = drawings.length; snapshot(); drawings = []; selId = null; saveDrawings(); syncDtb(); drawLayer.update();
-    toast(`${n} dibujo${n === 1 ? '' : 's'} eliminado${n === 1 ? '' : 's'}`, 'Ctrl + Z para deshacer', 'info', 4000);
-  }
+  if (a === 'deldw') clearDrawings('eliminado');
   if (a === 'delind') removeAllIndicators(false);
 });
 addEventListener('pointerdown', e => { if ($('chartMenu').classList.contains('open') && !e.target.closest('#chartMenu')) closeChartMenu(); }, true);
@@ -14970,6 +15009,8 @@ window.CMP = (() => {
   return {render, tick, load, set, chip, label, wake(){ if (feedC && feedC.wake && B.length) feedC.wake(); }, pick:() => openSym(true, '', true), get it(){ return it; }, get on(){ return on; }, get stat(){ return stat; }, get B(){ return B; }, get err(){ return err; }, line};
 })();
 
+try{ localStorage.removeItem('graficos.salida'); }catch(e){}      // restos del «Mapa de salida» (1.141–1.142), quitado en la 1.143.0
+delete cfg.salPos;
 // Botón de la barra de arriba: pone y quita las zonas de un clic (sin aviso: el propio botón ya dice cómo están)
 $('lzBtn').addEventListener('click', () => { lqSet({zones:!cfg.lq.zones}); $('lzBtn').blur(); });
 
@@ -15156,6 +15197,7 @@ function obFeatures(){
 const OB_ICON = {
   eye:'<svg viewBox="0 0 20 20"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.2"/></svg>',
   cfg:'<svg viewBox="0 0 20 20"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg>',
+  lock:LOCK_ICO.on, unlock:LOCK_ICO.off,
   loc:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"/></svg>',
   del:'<svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg>'};
 const obBtn = (act, id, title, ico) => `<button data-ob="${act}" data-id="${esc(id)}" title="${title}" aria-label="${title}">${OB_ICON[ico]}</button>`;
@@ -15184,7 +15226,7 @@ function obRender(){
     return row(l ? l.name : sc.id, (isStrat ? 'Estrategia' : 'Indicador propio') + (sc.hidden ? ' · oculto' : '') + (rt && rt.error ? ' · con error' : ''), 'Script tipo Pine del editor de scripts. Desde aquí lo ocultas o lo quitas; el código sigue guardado en tu lista del editor.',
       obBtn('seye', sc.id, sc.hidden ? 'Mostrar' : 'Ocultar', 'eye') + obBtn('sedit', sc.id, 'Editar el código', 'cfg') + obBtn('sdel', sc.id, 'Quitar del gráfico', 'del'), sc.hidden); }).join(''));
   // 4) dibujos
-  h += sec('dw', 'Dibujos', drawings.length, drawings.map(d => row(obDrawDesc(d), '', '', obBtn('dloc', d.id, 'Ir al dibujo y seleccionarlo', 'loc') + obBtn('ddel', d.id, 'Borrar', 'del'))).join(''),
+  h += sec('dw', 'Dibujos', drawings.length, drawings.map(d => row(obDrawDesc(d), d.lock ? 'Bloqueado' : '', '', obBtn('dlock', d.id, d.lock ? 'Desbloquear' : 'Bloquear: no se mueve ni se borra', d.lock ? 'lock' : 'unlock') + obBtn('dloc', d.id, 'Ir al dibujo y seleccionarlo', 'loc') + obBtn('ddel', d.id, 'Borrar', 'del'))).join(''),
     drawings.length ? '<button class="obAll" data-ob="dall">Borrar todos los dibujos</button>' : '');
   // 5) niveles
   h += sec('lv', 'Niveles de precio', levels.length, levels.map(l => row(isFinite(l.p) ? fmt(l.p) : '—', l.t || '', '', obBtn('lloc', l.id, 'Ir al nivel', 'loc') + obBtn('ldel', l.id, 'Borrar', 'del'))).join(''));
@@ -15216,8 +15258,10 @@ $('obBody').addEventListener('click', e => {
   if (a === 'seye'){ const sc = cfg.scripts.find(x => x.id === id); if (sc){ sc.hidden = !sc.hidden; store.save(cfg); scrMountAll(); scrBarColorsUpdate(); scrMarkersSync(); updateLegend(null); } }
   if (a === 'sedit'){ openOb(false); openPine(id); }
   if (a === 'sdel') scrRemove(id);
-  if (a === 'ddel'){ snapshot(); drawings = drawings.filter(d => d.id !== id); if (selId === id) selId = null; saveDrawings(); syncDtb(); drawLayer.update(); }
-  if (a === 'dall'){ const n = drawings.length; snapshot(); drawings = []; selId = null; saveDrawings(); syncDtb(); drawLayer.update(); toast(`${n} dibujo${n === 1 ? '' : 's'} borrado${n === 1 ? '' : 's'}`, 'Ctrl + Z para deshacer', 'info', 4000); }
+  if (a === 'dlock'){ const d = drawings.find(x => x.id === id); if (d) toggleLock(d); }
+  if (a === 'ddel' && isLocked(drawings.find(d => d.id === id))) lockedToast(drawings.find(d => d.id === id));
+  else if (a === 'ddel'){ snapshot(); drawings = drawings.filter(d => d.id !== id); if (selId === id) selId = null; saveDrawings(); syncDtb(); drawLayer.update(); }
+  if (a === 'dall') clearDrawings('borrado');
   if (a === 'dloc'){ const d = drawings.find(x => x.id === id); if (d && d.pts && d.pts[0]){ selId = id; syncDtb(); obGoto(d.pts[0].t, d.pts[0].p); drawLayer.update(); } }
   if (a === 'lloc' || a === 'ldel'){ const l = levels.find(x => String(x.id) === id); if (!l) return;
     if (a === 'lloc'){ selLevel = l; obGoto(null, l.p); drawLevels(); drawLayer.update(); syncDtb(); }
