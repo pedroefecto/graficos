@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.145.1">
+<meta name="graficos-version" content="1.148.0">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -521,6 +521,11 @@ label.cfChk{flex-wrap:nowrap;align-items:flex-start;gap:6px}#cfBtGo,#cfLabGo,#cf
 #tools circle,#tmenu circle{fill:var(--ibg)}#tools .f,#tmenu .f{fill:currentColor;stroke:none}
 #tramo{position:absolute;z-index:9;top:44px;left:12px;width:300px;max-width:calc(100% - 24px);max-height:calc(100% - 60px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);padding:12px;font-size:12.5px;color:var(--ink)}
 #tramo[hidden]{display:none}
+#lzSum{position:absolute;z-index:9;left:12px;width:max-content;min-width:200px;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);padding:6px 12px 10px;white-space:nowrap;font-size:12.5px;color:var(--ink)}
+#lzSum .lsH{display:flex;align-items:center;color:var(--dim)}#lzSum .lsH button{margin-left:auto;width:28px;height:28px;padding:0;border:0;background:transparent;color:var(--dim);font-size:18px;cursor:pointer}
+#lzSum .lsT{font-size:21px;font-weight:650;margin:0 0 6px;font-variant-numeric:tabular-nums}
+#lzSum dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}#lzSum dt{color:var(--dim)}#lzSum dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#lzSum i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 #tramo .tmH{display:flex;align-items:center;gap:8px;font-size:13px}#tramo .tmH button{margin-left:auto;width:28px;height:28px;padding:0;border:0;background:transparent;color:var(--dim);font-size:18px;cursor:pointer}
 #tramo .tmS{font-size:14px;font-weight:600;line-height:1.4;margin:8px 0}
 #tramo dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}#tramo dt{color:var(--dim)}#tramo dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
@@ -656,7 +661,7 @@ body:has(#indDlg.open) #toasts{z-index:61}
 #legend .lzRow input{pointer-events:auto;width:110px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
 #legend .lzRow button{pointer-events:auto;min-width:34px;height:20px;min-height:0;padding:0 5px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}#legend .lzRow button:hover{background:rgba(128,138,150,.22)}
 #legend .lzRow .lzHide{min-width:22px;color:var(--dim)}#legend .lzRow .lzHide:hover{color:var(--ink)}#legend .lzRow .lzHide svg{stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#legend .lzRow svg{display:block;width:15px;height:15px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6}#legend .lzRow .lzOpen{display:none;min-width:24px}
-#legend .lzRow.mini{padding:0 2px}#legend .lzRow.mini>*{display:none}#legend .lzRow.mini .lzOpen{display:block}
+#legend .lzRow .lzAdd{white-space:nowrap}#legend .lzRow.mini{padding:0 2px}#legend .lzRow.mini>*{display:none}#legend .lzRow.mini .lzOpen{display:block}
 #legend .cmpRow{align-items:center;column-gap:8px;min-height:24px;color:var(--ink)}#legend .cmpRow[hidden]{display:none}#legend .cmpRow i{flex:none;width:14px;height:3px;border-radius:2px;background:#ff4fd8}#legend .cmpRow b{color:inherit;font-weight:600;margin:0 0 0 4px}#legend .cmpRow b.up{color:var(--up)}#legend .cmpRow b.down{color:var(--down)}
 #legend .cmpRow button{pointer-events:auto;height:22px;min-height:0;padding:0 5px;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}#legend .cmpRow button:hover{background:rgba(128,138,150,.22)}#legend .cmpRow .cmpX{color:var(--dim)}#legend .cmpRow .cmpX:hover{color:var(--down)}#legend .cmpRow .cmpS{pointer-events:auto;cursor:help}
 #legend .wsRow{align-items:center;column-gap:4px;row-gap:2px;padding:0 2px}.ux-focus #legend .wsRow{display:none}
@@ -1054,7 +1059,7 @@ header>*{flex:none}#status,#undoBtn,#redoBtn,#rpBtn,#layBtn{display:none!importa
 #cfHud{display:none!important}
 #legend{left:6px;right:64px;font-size:10.5px;line-height:1.45}
 #legend .ilRow>button{width:32px}#legend .ilRow.mini .ilOpen,#legend .lzRow.mini .lzOpen{width:40px;height:32px}
-#legend .cmpRow button{min-width:40px;height:32px}#legend .lzRow{height:32px;flex-wrap:nowrap;column-gap:4px}#legend .lzRow input{width:96px;min-width:60px;height:32px}#legend .lzRow button,#legend .lzRow .lzHide,#legend .lzRow .lzOpen{min-width:40px;height:32px}
+#legend .lzRow .lzAdd span{display:none}#legend .cmpRow button{min-width:40px;height:32px}#legend .lzRow{height:32px;flex-wrap:nowrap;column-gap:4px}#legend .lzRow input{width:56px;min-width:56px;height:32px}#legend .lzRow button,#legend .lzRow .lzHide,#legend .lzRow .lzOpen{min-width:40px;height:32px}
 .ileg{flex-wrap:wrap;row-gap:0;max-width:100%;box-sizing:border-box}
 #dirBadge{left:auto;right:6px;bottom:auto;top:44px;transform:none;max-width:62%;font-size:10px;padding:4px 7px;text-align:left}
 }
@@ -1270,6 +1275,7 @@ aside#wl{padding:12px}#wl h2 button{width:32px;height:32px;font-size:18px}
       <button id="dtbDel" aria-label="Borrar dibujo" title="Borrar (Supr)"><svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button>
     </div>
     <div id="tramo" role="dialog" aria-label="Analizar tramo" hidden></div>
+    <div id="lzSum" role="dialog" aria-label="Sumar liquidaciones" hidden><div class="lsH">Liquidaciones del bloque<button data-x title="Cerrar (Esc)" aria-label="Cerrar">×</button></div><div id="lzSumB"></div></div>
     <input id="txtEd" aria-label="Texto del dibujo" maxlength="80">
     <div id="rpPick" role="status">Haz clic en la vela donde quieres empezar la repetición · <b>Esc</b> para cancelar</div>
     <div id="rpBar" role="toolbar" aria-label="Repetición de mercado">
@@ -1830,7 +1836,7 @@ No hace falta instalar las versiones intermedias: la última lo incluye todo.
 | Zona | Dónde | Para qué sirve |
 | --- | --- | --- |
 | Cabecera | Arriba | Par, mercado, temporalidades, tipo de gráfico, deshacer/rehacer, precio, estado de la conexión, actualizar, captura, repetición y diseño de varios gráficos |
-| Herramientas de dibujo | Barra izquierda | Líneas, canales, Fibonacci, patrones, posiciones, pincel y formas, textos, emojis, analizar tramo, regla y lupa; imán, seguir dibujando, bloquear, ocultar y quitar |
+| Herramientas de dibujo | Barra izquierda | Líneas, canales, Fibonacci, patrones, posiciones, pincel y formas, textos, emojis, analizar tramo, sumar liquidaciones, regla y lupa; imán, seguir dibujando, bloquear, ocultar y quitar |
 | Gráfico | Centro | Velas, volumen, indicadores y todo lo que actives. La leyenda de arriba a la izquierda muestra los valores de la vela bajo el cursor |
 | Paneles | Barra derecha | Buscar, Espacios, Avisos, Indicadores, Ajustes, Objetos, Niveles, Resumen y avisos, Estrategias y estudios, Alertas, Lista, Bitunix, Scripts, Guía, Atajos y Copias |
 | Tabla «Resumen» | En una franja debajo del gráfico | Cómo está cada cosa que vigilas en cada temporalidad (sección 10) |
@@ -2059,7 +2065,7 @@ El botón de las dos velitas (a la derecha de las temporalidades) abre:
 Se maneja igual que el RSI o una EMA, desde el propio gráfico: pasa el ratón por **«Volumen»** (arriba a la izquierda de su panel) y salen tres botones:
 
 - **👁** lo oculta o lo vuelve a enseñar.
-- **Ajustes** (la ruedita): **En su propio panel** (apágalo para verlo como antes, en la parte baja del gráfico), la **línea fina del volumen medio** y la **Media móvil** de las últimas velas que digas (20 al principio), que es una curva azul que va cambiando vela a vela.
+- **Ajustes** (la ruedita): **En su propio panel** (apágalo para verlo como antes, en la parte baja del gráfico) la **línea fina del volumen medio** y la **Media móvil** de las últimas velas que digas (20 al principio), que es una curva azul que va cambiando vela a vela.
 - **✕** lo quita. Sale un aviso con **Deshacer**. Para volver a ponerlo: **Indicadores → Volumen (barras)**, o Ajustes → Gráfico → Volumen.
 
 **La altura se ajusta sola.** Puedes estirar o encoger las barras arrastrando los números de la derecha del panel. Al cambiar de temporalidad o de par vuelven a ajustarse solas, para que se vean enteras. Si quieres volver al ajuste automático sin cambiar nada, haz doble clic en esos números.
@@ -2124,6 +2130,7 @@ Cada icono guarda varias herramientas: pasa el ratón por encima y pulsa la **fl
 | Texto | Texto y nota con fondo | Apuntar ideas |
 | Emojis | 250 emojis en 3D, con buscador | Marcar un sitio de un vistazo: una entrada, un muro, una noticia. Busca por palabra («toro», «alerta», «dinero») o salta a un grupo con los iconos de arriba; los últimos que uses salen los primeros. El tamaño lo pones tú: selecciónalo y estira una esquina, o mueve la barrita «Tamaño». El siguiente sale con el último tamaño que usaste |
 | Analizar tramo | Dos líneas con una estrella | Ver qué pasó en unas velas concretas |
+| Sumar liquidaciones | Una Σ | Saber cuánto dinero hay por liquidar entre dos precios (sección 8) |
 | Regla | Medir | Distancia en precio, %, tiempo y velas (o Mayús + arrastrar) |
 | Lupa | Ampliar | Arrastra un recuadro y lo ves en grande. Aparece otra lupa con «−» para volver |
 
@@ -2141,7 +2148,7 @@ El **pincel** y el **resaltador** siguen en la mano para hacer varios trazos; co
 - **Para afinar**, deja el dedo apoyado un momento y muévelo despacio. Si tocas sin haber movido la mira, la mira va a donde has tocado.
 - **Con dos dedos** acercas, alejas o desplazas el gráfico a mitad de un dibujo, sin perderlo. Si llevas la mira al borde, el gráfico también se desplaza.
 - **Para cambiar un dibujo:** tócalo para seleccionarlo y arrastra uno de sus puntos. Una **lupa** arriba enseña ampliado lo que tapa el dedo. Si arrastras un dibujo sin seleccionar, se mueve el gráfico y no el dibujo.
-- Pincel, resaltador, goma, analizar tramo y lupa van directos con el dedo. La ✕ los suelta.
+- Pincel, resaltador, goma, analizar tramo, sumar liquidaciones y lupa van directos con el dedo. La ✕ los suelta.
 
 ### Analizar tramo
 
@@ -2452,6 +2459,18 @@ Una cascada de rombos magenta en una caída suele ser la capitulación final. Se
 **¿Para qué sirve el contraste a mano?** Para distinguir las zonas importantes sin abrir Ajustes: cada moneda y temporalidad pide un contraste distinto.
 
 Es una estimación con el interés abierto, el ratio largos/cortos de los traders top y el funding de Binance (últimos 30 días; antes, con el volumen). Aleja el gráfico en vertical para ver las zonas lejanas.
+
+### Sumar las liquidaciones de un bloque
+
+**¿Para qué sirve?** Para saber cuánto dinero hay por liquidar en una zona entera, y no solo en una franja. Así comparas el bloque de arriba con el de abajo, o decides si una zona pesa lo bastante para esperar a que el precio llegue.
+
+1. Con las zonas puestas, pulsa **Σ Sumar** (arriba a la izquierda, junto al contraste) o la **Σ** de la barra de dibujo. Si las zonas estaban quitadas, la Σ de la barra las pone.
+2. Arrastra de un precio a otro, de arriba abajo o al revés. También vale un clic en cada precio. El número va cambiando mientras arrastras.
+3. Sale una ficha con el **total**, cuánto es de **cortos** y cuánto de **largos** (si de un lado no hay nada, no sale), los dos precios, la **distancia** desde el precio de ahora y el precio **donde más hay**.
+
+- La ficha se actualiza sola mientras se mueve el precio. Se cierra con la **✕** o con **Esc**, y no deja ningún dibujo guardado.
+- Suma lo que queda por liquidar ahora. Lo que el precio ya ha tocado no cuenta.
+- Es la misma estimación que pinta las zonas, no dinero exacto. Cambia con la temporalidad, porque cada una mira más o menos días atrás: compara bloques siempre en la misma.
 
 ### Panel de liquidaciones
 
@@ -6837,6 +6856,7 @@ const ICON = {      // trazos propios en una rejilla de 28 × 28
   text:'<path d="M6 9V6h16v3M14 6v16M11 22h6"/>',
   note:'<path d="M5 6h18v13H14l-4.5 4v-4H5zM9 10.5h10M9 14.5h7"/>',
   emoji:'<circle cx="14" cy="14" r="9.5"/><path d="M9.5 16c1.8 4 7.2 4 9 0"/><circle class="f" cx="10.7" cy="11.5" r="1.2"/><circle class="f" cx="17.3" cy="11.5" r="1.2"/>',
+  lzsum:'<path d="M20 9V6.5H8.5L15 14l-6.5 7.5H20V19"/>',
   tramo:'<path d="M4.5 4v20M23.5 4v20M14 7.5c.7 4.2 2.3 5.8 6 6.5-3.7.7-5.3 2.3-6 6.5-.7-4.2-2.3-5.8-6-6.5 3.7-.7 5.3-2.3 6-6.5z"/>',
   measure:'<path d="M4 18.5L18.5 4 24 9.5 9.5 24zM7.5 15l2.5 2.5M10.3 12.2l3.3 3.3M13.1 9.4l2.5 2.5M15.9 6.6l3.3 3.3"/>',
   zoom:'<circle cx="12.5" cy="12.5" r="7.5"/><path d="M18 18l6 6M9 12.5h7M12.5 9v7"/>',
@@ -6894,13 +6914,14 @@ const TOOLS = [
   {id:'note',    n:1, g:'notes', name:'Nota con fondo'},
   {id:'emoji',   n:1, name:'Emojis'},
   {id:'tramo',   n:2, name:'Analizar tramo: arrastra sobre unas velas y te cuenta qué pasó'},
+  {id:'lzsum',   n:2, name:'Sumar liquidaciones: arrastra de un precio a otro y te dice cuánto dinero hay en ese bloque'},
   {id:'measure', n:2, name:'Regla: mide precio, % y tiempo (o Mayús + arrastrar)'},
   {id:'zoom',    n:2, name:'Lupa: arrastra sobre la zona que quieres ampliar'}
 ];
 const GROUPS = {cur:{name:'Cursor', last:'cursor'}, lines:{name:'Líneas y canales', last:'trend'}, fibs:{name:'Fibonacci', last:'fib'}, pats:{name:'Patrones', last:'xabcd'}, fore:{name:'Posiciones y medición', last:'long'},
   shapes:{name:'Pincel y formas', last:'brush'}, notes:{name:'Texto', last:'text'}};
 const isFree = d => d.type === 'brush' || d.type === 'marker';          // trazos a mano alzada
-const isTemp = t => t === 'measure' || t === 'zoom' || t === 'tramo';    // herramientas que no dejan un dibujo guardado
+const isTemp = t => t === 'measure' || t === 'zoom' || t === 'tramo' || t === 'lzsum';    // herramientas que no dejan un dibujo guardado
 // Patrones por puntos: nombre de cada punto
 const PTL = {xabcd:['X','A','B','C','D'], abcd:['A','B','C','D'], hch:['','Hombro','','Cabeza','','Hombro',''], tripat:['A','B','C','D'], elliott:['0','1','2','3','4','5'], abc:['0','A','B','C']};
 // Tamaño libre de los emojis: d.width guarda el tamaño en pasos de 12 px (1 = 24 px), con decimales
@@ -6942,14 +6963,14 @@ function emoRender(){
   list.innerHTML = (rec.length ? '<h3>Recientes</h3>' + grid(rec.map(e => [e, names.get(e)])) : '') + cats.map((c, i) => `<h3 data-cat="${i}">${c[0]}</h3>${grid(c[1])}`).join('');
 }
 try{ const g = JSON.parse(localStorage.getItem('graficos.grupos') || '{}'); for (const k in GROUPS) if (k !== 'cur' && g[k] && TOOLS.some(t => t.id === g[k] && t.g === k)) GROUPS[k].last = g[k]; }catch(e){}
-const DEF_COLOR = {xabcd:'#42a5f5', abcd:'#26a69a', hch:'#26a69a', tripat:'#ab47bc', elliott:'#42a5f5', abc:'#f0b90b', brush:'#42a5f5', marker:'#f0b90b', ellipse:'#ab47bc', triangle:'#26a69a', emoji:'#d7dce3', zoom:'#42a5f5', tramo:'#42a5f5', info:'#42a5f5', extended:'#42a5f5', angle:'#42a5f5', cross:'#8a94a3', channel:'#42a5f5', regression:'#42a5f5', flat:'#ab47bc', disjoint:'#26a69a', trend:'#42a5f5', ray:'#42a5f5', hline:'#f0b90b', hray:'#f0b90b', vline:'#8a94a3', rect:'#42a5f5', fib:'#8a94a3', vprof:'#42a5f5', fibext:'#8a94a3', note:'#2962ff', arrow:'#d7dce3', arrowUp:'#26a69a', arrowDn:'#ef5350', prange:'#42a5f5', drange:'#42a5f5', long:'#26a69a', short:'#ef5350', text:'#d7dce3'};
+const DEF_COLOR = {xabcd:'#42a5f5', abcd:'#26a69a', hch:'#26a69a', tripat:'#ab47bc', elliott:'#42a5f5', abc:'#f0b90b', brush:'#42a5f5', marker:'#f0b90b', ellipse:'#ab47bc', triangle:'#26a69a', emoji:'#d7dce3', zoom:'#42a5f5', tramo:'#42a5f5', lzsum:'#42a5f5', info:'#42a5f5', extended:'#42a5f5', angle:'#42a5f5', cross:'#8a94a3', channel:'#42a5f5', regression:'#42a5f5', flat:'#ab47bc', disjoint:'#26a69a', trend:'#42a5f5', ray:'#42a5f5', hline:'#f0b90b', hray:'#f0b90b', vline:'#8a94a3', rect:'#42a5f5', fib:'#8a94a3', vprof:'#42a5f5', fibext:'#8a94a3', note:'#2962ff', arrow:'#d7dce3', arrowUp:'#26a69a', arrowDn:'#ef5350', prange:'#42a5f5', drange:'#42a5f5', long:'#26a69a', short:'#ef5350', text:'#d7dce3'};
 const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 const FIB_COL = ['#8a94a3','#ef5350','#f0b90b','#26a69a','#42a5f5','#ab47bc','#8a94a3'];
 
 let drawings = [], selId = null, tool = 'cursor', creating = null, drag = null, measureD = null;
 let AIM = null;                        // táctil: mira con la que se apunta al dibujar ({x, y} en píxeles del gráfico)
 let tapSel = null;                     // táctil: toque pendiente de ser «seleccionar» (si el dedo se mueve, solo se mueve el gráfico)
-let magnet = true, magnetStrong = false, stayDraw = false, lockDraw = false, tramoD = null, hideDrawings = false, undoStack = [], redoStack = [];
+let magnet = true, magnetStrong = false, stayDraw = false, lockDraw = false, tramoD = null, lzSumD = null, hideDrawings = false, undoStack = [], redoStack = [];
 
 // --- coordenadas -------------------------------------------------------
 const TS = () => chart.timeScale();
@@ -7355,6 +7376,7 @@ function drawOne(ctx, d, W, H, selected){
     case 'xabcd': case 'abcd': case 'hch': case 'tripat': case 'elliott': case 'abc': drawPattern(ctx, d, P, W); break;
     case 'zoom': { const xa = Math.min(P[0].x, P[1].x), ya = Math.min(P[0].y, P[1].y), ww = Math.abs(P[1].x - P[0].x), hh = Math.abs(P[1].y - P[0].y);
       ctx.fillStyle = hexA(c, .12); ctx.fillRect(xa, ya, ww, hh); ctx.setLineDash([4, 3]); ctx.lineWidth = 1; ctx.strokeRect(xa, ya, ww, hh); return; }
+    case 'lzsum': return;                                     // lo pinta lzSumDraw
     case 'tramo': { const xa = Math.min(P[0].x, P[1].x), xb = Math.max(P[0].x, P[1].x); ctx.fillStyle = hexA(c, .1); ctx.fillRect(xa, 0, xb - xa, H); ctx.setLineDash([]); ctx.lineWidth = 1; line({x:xa, y:0}, {x:xa, y:H}); line({x:xb, y:0}, {x:xb, y:H}); return; }
     case 'hline': line({x:0, y:P[0].y}, {x:W, y:P[0].y}); ctx.setLineDash([]); break;
     case 'hray': line(P[0], {x:W, y:P[0].y}); ctx.setLineDash([]); break;
@@ -7551,6 +7573,7 @@ class DrawLayer {
       if (creating && !hideDrawings && creating.d.type !== 'measure') drawOne(ctx, creating.d, W, H, true);
       if (measureD) drawMeasure(ctx, measureD);
       if (tramoD) drawOne(ctx, tramoD, W, H, false);
+      if (lzSumD) lzSumDraw(ctx, W, H);
       if (creating && creating.d.type === 'measure') drawMeasure(ctx, creating.d);
       if (AIM) aimDraw(ctx, W, H);
       ctx.restore();
@@ -7564,7 +7587,7 @@ candles.attachPrimitive(drawLayer);
 const dwKey = () => 'graficos.dibujos.' + cfg.symbol;
 function loadDrawings(){
   try{ const v = JSON.parse(localStorage.getItem(dwKey()) || '[]'); drawings = Array.isArray(v) ? v.filter(d => d && Array.isArray(d.pts)) : []; }catch(e){ drawings = []; }
-  selId = null; selLevel = null; creating = null; drag = null; measureD = null; tramoClose(); zoomReset(); undoStack = []; redoStack = []; syncDtb(); drawLayer.update(); syncUndoBtns();
+  selId = null; selLevel = null; creating = null; drag = null; measureD = null; tramoClose(); if (lzSumD && lzSumD.sym !== cfg.symbol) lzSumClose(); zoomReset(); undoStack = []; redoStack = []; syncDtb(); drawLayer.update(); syncUndoBtns();
 }
 function saveDrawings(){ try{ localStorage.setItem(dwKey(), JSON.stringify(drawings)); }catch(e){} }
 // withLevels: guarda también los niveles (solo en cambios hechos sobre un nivel desde el gráfico)
@@ -7684,7 +7707,7 @@ const groupBtn = g => {
 };
 $('tools').innerHTML = ['cur', 'lines', 'fibs', 'pats', 'fore', 'shapes', 'notes'].map(groupBtn).join('')
   + `<button id="tEmoji" data-tool="emoji" data-menu="emoji" title="Emojis: elige uno y haz clic en el gráfico" aria-label="Emojis" aria-haspopup="menu" aria-expanded="false" aria-pressed="false">${svgI('emoji')}</button>`
-  + '<hr>' + toolBtn('tramo') + toolBtn('measure') + toolBtn('zoom')
+  + '<hr>' + toolBtn('tramo') + toolBtn('lzsum') + toolBtn('measure') + toolBtn('zoom')
   + `<button id="tZoomOut" hidden title="Alejar: vuelve a como estaba antes de la lupa" aria-label="Alejar">${svgI('zoomout')}</button>`
   + '<hr>'
   + `<div class="tg"><button id="tMagnet" class="tog" aria-label="Imán" aria-pressed="true">${svgI('magnet')}</button>${moreBtn('magnet', 'Imán débil o fuerte')}</div>`
@@ -7706,7 +7729,8 @@ function setTool(id){
     try{ localStorage.setItem('graficos.grupos', JSON.stringify(Object.fromEntries(Object.entries(GROUPS).map(([k, v]) => [k, v.last])))); }catch(e){}
   }
   if (id === 'cursor' || id === 'eraser'){ GROUPS.cur.last = id; refreshGroupBtn('cur'); }
-  tool = id; creating = null; if (id !== 'cursor') tramoClose();
+  tool = id; creating = null; if (id !== 'cursor'){ tramoClose(); lzSumClose(); }
+  if (id === 'lzsum' && !cfg.lq.zones) lqSet({zones:true});            // sin las zonas puestas no se ve qué se suma
   { const c = $('wrap').classList; c.toggle('tl-eraser', id === 'eraser'); c.toggle('tl-zoom', id === 'zoom'); c.toggle('tl-draw', !['cursor', 'eraser', 'zoom'].includes(id)); }
   $('tools').querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === id));
   if (id !== 'cursor'){ selId = null; if (selLevel) selectLevel(null); syncDtb(); }
@@ -7898,6 +7922,46 @@ function tramoOpen(d){
 }
 $('tramo').addEventListener('click', e => { if (e.target.closest('[data-x]')) tramoClose(); });
 
+// --- Sumar liquidaciones: cuánto dinero estimado hay entre dos precios, según las zonas de liquidación de ahora ---
+// lzSumD = {sym, a, b}: el par y los dos precios. La ficha se actualiza sola con el precio y con las zonas, y se queda hasta cerrarla.
+function lzSumClose(){ if (!lzSumD) return; lzSumD = null; $('lzSum').hidden = true; drawLayer.update(); }
+function lzSumShow(d){ lzSumD = {sym:cfg.symbol, a:Math.min(d.pts[0].p, d.pts[1].p), b:Math.max(d.pts[0].p, d.pts[1].p)}; lzSumRender(); drawLayer.update(); }
+// Suma de las filas del mapa entre a y b; de las filas cortadas por el borde cuenta solo la parte de dentro
+function lzSumCalc(Z, a, b){
+  const lo = a/Z.step - Z.lo, hi = b/Z.step - Z.lo; let l = 0, s = 0, top = 0, k = -1;
+  for (let j = Math.max(0, Math.floor(lo)); j < Math.min(Z.n, Math.ceil(hi)); j++){
+    const f = Math.min(hi, j + 1) - Math.max(lo, j); if (f <= 0) continue;
+    const x = Z.curL[j]*f, y = Z.curS[j]*f; l += x; s += y; if (x + y > top){ top = x + y; k = j; }
+  }
+  return {l, s, max:k < 0 ? null : (Math.max(lo, k) + Math.min(hi, k + 1))/2*Z.step + Z.lo*Z.step};
+}
+function lzSumRender(){
+  if (!lzSumD || !bars.length) return;
+  const {a, b} = lzSumD, box = $('lzSum'), now = bars[bars.length - 1].close, ready = LZ.curL && LZ.sym === cfg.symbol + '|' + cfg.tf;
+  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`, near = now < a ? a : b, far = now < a ? b : a;
+  const r = ready ? lzSumCalc(LZ, a, b) : null, usd = v => v > 0 ? '≈ ' + lqUsd(v) : '0 $';
+  const html = `<div class="lsT">${r ? usd(r.l + r.s) : 'Calculando…'}</div>
+    <dl>${r && r.s ? row('<i style="background:#00e5ff"></i>Cortos', usd(r.s)) : ''}${r && r.l ? row('<i style="background:#e040fb"></i>Largos', usd(r.l)) : ''}${row('Precios', fmt(roundP(a)) + ' – ' + fmt(roundP(b)))}${row('Distancia', now >= a && now <= b ? 'el precio está dentro' : sgn(pct(now, near)) + ' a ' + sgn(pct(now, far)))}${r && r.max != null ? row('Donde más hay', fmt(roundP(r.max))) : ''}</dl>`;
+  if (box._h !== html){ box._h = html; $('lzSumB').innerHTML = html; }
+  box.hidden = false; lzSumPlace();
+}
+// A la izquierda y a la altura del bloque, sin tapar la leyenda ni salirse del gráfico
+function lzSumPlace(){
+  const box = $('lzSum'), y0 = p2y(lzSumD.a), y1 = p2y(lzSumD.b); if (y0 == null || y1 == null) return;
+  const h = box.offsetHeight, lg = $('legend'), min = Math.max(8, Math.min(lg.offsetTop + lg.offsetHeight + 6, paneH() - h - 8));
+  const y = Math.round(Math.max(min, Math.min(paneH() - h - 8, (y0 + y1)/2 - h/2))) + 'px'; if (box.style.top !== y) box.style.top = y;
+}
+function lzSumDraw(ctx, W){
+  const y0 = p2y(lzSumD.a), y1 = p2y(lzSumD.b); if (y0 == null || y1 == null) return;
+  const t = Math.min(y0, y1), h = Math.abs(y1 - y0);
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(0, t, W, h);
+  // línea blanca con borde oscuro: se distingue sobre cualquier color del mapa y en los dos temas
+  for (const y of [t, t + h]){ ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(0, y - 2.5, W, 5); ctx.fillStyle = '#fff'; ctx.fillRect(0, y - 1, W, 2); }
+  lzSumPlace();
+}
+$('lzSum').addEventListener('click', e => { if (e.target.closest('[data-x]')) lzSumClose(); });
+setInterval(lzSumRender, 1000);
+
 function syncDtb(){
   syncDtbBase(); syncAlertBtn(); $('dtbHide').style.display = selLevel ? '' : 'none';
   const d = getSel();
@@ -8072,7 +8136,7 @@ function updateCreating(x, y){
   } else if (PTL[d.type]){
     for (let i = creating.stage; i < d.pts.length; i++) d.pts[i] = {...b};
   } else if (creating.stage === 1){
-    d.pts[1] = b;
+    d.pts[1] = b; if (d.type === 'lzsum') lzSumShow(d);
     if (d.pts.length === 3) d.pts[2] = d.type === 'disjoint' ? {...d.pts[0]} : {...b};   // 3.er punto provisional: canal sin anchura
   } else {
     d.pts[2] = d.type === 'disjoint' ? {t:d.pts[0].t, p:b.p} : b;
@@ -8084,6 +8148,11 @@ function finishCreating(){
   if (free){ snapshot(); drawings.push(d); saveDrawings(); drawLayer.update(); return; }      // el pincel sigue en la mano hasta pulsar Esc
   if (d.type === 'zoom'){ setTool('cursor'); zoomTo(d); return; }
   if (d.type === 'tramo'){ setTool('cursor'); tramoOpen(d); return; }
+  if (d.type === 'lzsum'){
+    setTool('cursor');
+    if (Math.abs(p2y(d.pts[0].p) - p2y(d.pts[1].p)) < 4){ lzSumClose(); toast('Bloque muy estrecho', 'Arrastra de arriba abajo, desde un precio hasta otro', 'info', 3000); }
+    return;
+  }
   if (d.type === 'measure'){ measureD = d; drawLayer.update(); setTool('cursor'); return; }
   const a = scr(d.pts[0]), b = scr(d.pts[1]);
   if (Math.hypot(a.x - b.x, a.y - b.y) < 3 && d.type !== 'long' && d.type !== 'short' && !PTL[d.type]){ drawLayer.update(); endTool(d.type); return; }
@@ -8272,7 +8341,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) unsti
    se mueve arrastrando el dedo por cualquier parte del gráfico, y un toque en cualquier sitio pone el punto donde está la mira.
    Si la mira aún no se ha movido desde el último punto, el toque la lleva a ese sitio (y el siguiente ya pone el punto).
    Con dos dedos se acerca, se aleja y se desplaza el gráfico sin perder lo dibujado. */
-const DIRECT = {brush:'Dibuja con el dedo', marker:'Pinta con el dedo', eraser:'Toca los dibujos que quieras borrar', zoom:'Arrastra un recuadro sobre la zona', tramo:'Arrastra el dedo sobre las velas'};
+const DIRECT = {brush:'Dibuja con el dedo', marker:'Pinta con el dedo', eraser:'Toca los dibujos que quieras borrar', zoom:'Arrastra un recuadro sobre la zona', tramo:'Arrastra el dedo sobre las velas', lzsum:'Arrastra el dedo de un precio a otro'};
 const STEPS = {channel:['principio de la primera línea', 'final de la primera línea', 'anchura: sube o baja la mira'], flat:['principio de la línea inclinada', 'final de la línea inclinada', 'precio de la línea plana'],
   disjoint:['principio de la primera línea', 'final de la primera línea', 'principio de la segunda línea'], regression:['primera vela', 'última vela'], fib:['principio del movimiento', 'final del movimiento'],
   fibext:['principio del impulso', 'final del impulso', 'final del retroceso'], long:['precio de entrada', 'precio del stop'], short:['precio de entrada', 'precio del stop'], rect:['una esquina', 'la esquina contraria'], ellipse:['una esquina', 'la esquina contraria'],
@@ -8292,7 +8361,7 @@ function touchTool(id){
   if (id === 'cursor') return;
   bar.classList.toggle('direct', !AIM);
   $('aimName').textContent = TOOLS.find(t => t.id === id).name.split(/[:(]/)[0].trim();
-  if (AIM) aimSync(); else { $('aimTxt').textContent = DIRECT[id]; $('aimBack').disabled = id === 'zoom' || id === 'tramo'; $('aimBack').title = 'Deshacer'; }
+  if (AIM) aimSync(); else { $('aimTxt').textContent = DIRECT[id]; $('aimBack').disabled = id === 'zoom' || id === 'tramo' || id === 'lzsum'; $('aimBack').title = 'Deshacer'; }
 }
 function aimSync(){
   const n = TOOLS.find(t => t.id === tool).n, k = aimStep(), key = [tool, k, magnet, magnetStrong].join(); if (key === aimKey) return; aimKey = key;
@@ -8415,7 +8484,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape'){
     closeMenu();
     if (creating){ creating = null; }
-    tramoClose(); measureD = null; selId = null; if (selLevel) selectLevel(null); setTool('cursor'); syncDtb(); drawLayer.update();
+    tramoClose(); lzSumClose(); measureD = null; selId = null; if (selLevel) selectLevel(null); setTool('cursor'); syncDtb(); drawLayer.update();
   }
   if ((e.key === 'Delete' || e.key === 'Backspace') && (selId || selLevel)){ e.preventDefault(); deleteSel(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey){ e.preventDefault(); undo(); }
@@ -14630,7 +14699,7 @@ function lzCompute(){
   const r = lzModel(bars, D, {tfS:tfSeconds(cfg.tf), start, keepFrom:Math.max(start, N - 3000), near:full, look});
   if (!r) return;
   Object.assign(LZ, r, {sym:cfg.symbol + '|' + cfg.tf, err:D ? D.err : ''});
-  lzPrim._sig = ''; lzPrim.update(); lqPanel();
+  lzPrim._sig = ''; lzPrim.update(); lqPanel(); lzSumRender();
   if (prevSym === LZ.sym) lzSweptCheck(prevPeaks);
   if (full) scrRerunLiq();
 }
@@ -14882,11 +14951,13 @@ document.addEventListener('visibilitychange', lqTipHide);
 /* ---------- Contraste a mano, en la leyenda del gráfico, mientras se ven las zonas ---------- */
 const lzRow = document.createElement('div'); lzRow.className = 'lzRow'; lzRow.hidden = true;
 lzRow.innerHTML = '<span>Liquidaciones · Contraste</span><input type="range" min="0.3" max="4" step="0.1" aria-label="Contraste de las zonas de liquidación"><button type="button" class="lzVal"></button>'
+  + '<button type="button" class="lzAdd" title="Sumar un bloque: arrastra de un precio a otro y te dice cuánto dinero hay" aria-label="Sumar las liquidaciones de un bloque">Σ<span> Sumar</span></button>'
   + '<button type="button" class="lzHide" title="Ocultar esta barrita (las zonas siguen puestas)" aria-label="Ocultar el contraste"><svg viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5"/></svg></button>'
   + '<button type="button" class="lzOpen" title="Contraste de las zonas de liquidación" aria-label="Mostrar el contraste de las zonas de liquidación"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>';
 const lzRange = lzRow.querySelector('input'), lzVal = lzRow.querySelector('.lzVal');
 lzRange.title = 'A la derecha, las zonas se ven más; a la izquierda, solo destacan las más fuertes';
 lzVal.title = 'Volver al contraste normal (1,0)';
+lzRow.querySelector('.lzAdd').addEventListener('click', e => { e.currentTarget.blur(); setTool(tool === 'lzsum' ? 'cursor' : 'lzsum'); });
 function lzChip(){
   const lg = $('legend'); if (lg.querySelector('.lhead') && lzRow.parentNode !== lg) lg.append(lzRow);
   const on = !!cfg.lq.zones, btn = $('lzBtn'); btn.setAttribute('aria-pressed', on);
@@ -15132,7 +15203,7 @@ function lqUI(){
   if (cfg.market === 'bitunix' && lqSupported()) txt += ' · Bitunix no publica sus liquidaciones ni su interés abierto: se usan los de Binance, Bybit y OKX.';
   $('lqStatus').textContent = txt;
 }
-function lqSet(ch){ cfg.lq = {...cfg.lq, ...ch}; store.save(cfg); lqEnsure(); if (cfg.lq.zones || cfg.lq.zAlert || cfg.lq.zSwept) lzEnsure(true); lzPrim._sig = ''; lqUI(); lqPanel(); lqPrim.update(); lzPrim.update(); }
+function lqSet(ch){ cfg.lq = {...cfg.lq, ...ch}; store.save(cfg); if (!cfg.lq.zones){ lzSumClose(); if (tool === 'lzsum') setTool('cursor'); } lqEnsure(); if (cfg.lq.zones || cfg.lq.zAlert || cfg.lq.zSwept) lzEnsure(true); lzPrim._sig = ''; lqUI(); lqPanel(); lqPrim.update(); lzPrim.update(); }
 function lzToggle(on){ lqSet({zones:on}); if (on) toast('Zonas de liquidación', 'Estimación con el interés abierto de Binance: no son posiciones reales una a una', 'info', 4500); }
 $('lqReal').addEventListener('change', () => { lqSet({real:$('lqReal').checked}); if (cfg.lq.real && lqSupported()) toast('Liquidaciones reales', 'Se ven desde ahora: los exchanges no dan el historial', 'info', 4000); });
 $('lqRealMin').addEventListener('change', () => lqSet({realMin:Math.max(0, +$('lqRealMin').value || 0)}));
