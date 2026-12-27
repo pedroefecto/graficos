@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f1216">
 <link rel="icon" href="icon.png">
 <style>html{background:#0f1216}@supports(padding:env(safe-area-inset-top)){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}}</style>
-<meta name="graficos-version" content="1.144.0">
+<meta name="graficos-version" content="1.145.1">
 <title>Gráficos</title>
 <!--
   Gráfico propio tipo TradingView — SMC, niveles de precio y herramientas de dibujo
@@ -665,7 +665,7 @@ body:has(#indDlg.open) #toasts{z-index:61}
 .ileg .in{color:var(--ink);cursor:pointer}
 #volCfg{position:fixed;z-index:70;width:290px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45);font-size:13px}
 #volCfg[hidden]{display:none}#volCfg h4{margin:0 0 6px;font-size:14px}#volCfg .note{margin:0 0 8px;font-size:11.5px;color:var(--muted)}
-#volCfg .vcR{display:flex;align-items:center;gap:6px;margin:6px 0}#volCfg .num{width:52px}#volCfg .vcB{display:flex;justify-content:flex-end;margin-top:8px}#volCfg .vcB button{height:28px;padding:0 12px;cursor:pointer}
+#volCfg .vcR{display:flex;align-items:center;gap:6px;margin:6px 0}#volCfg .num{width:64px}#volCfg .vcB{display:flex;justify-content:flex-end;margin-top:8px}#volCfg .vcB button{height:28px;padding:0 12px;cursor:pointer}
 .ileg.hid .in{color:var(--dim);text-decoration:line-through}
 .ileg .ib{display:none;gap:2px}
 .ileg.hov .ib,.ileg:focus-within .ib{display:inline-flex}
@@ -2059,8 +2059,14 @@ El botón de las dos velitas (a la derecha de las temporalidades) abre:
 Se maneja igual que el RSI o una EMA, desde el propio gráfico: pasa el ratón por **«Volumen»** (arriba a la izquierda de su panel) y salen tres botones:
 
 - **👁** lo oculta o lo vuelve a enseñar.
-- **Ajustes** (la ruedita): **En su propio panel** (apágalo para verlo como antes, en la parte baja del gráfico) y **Línea de la media** de las velas que digas (20 al principio), para ver de un vistazo si el volumen de ahora es alto o bajo.
+- **Ajustes** (la ruedita): **En su propio panel** (apágalo para verlo como antes, en la parte baja del gráfico), la **línea fina del volumen medio** y la **Media móvil** de las últimas velas que digas (20 al principio), que es una curva azul que va cambiando vela a vela.
 - **✕** lo quita. Sale un aviso con **Deshacer**. Para volver a ponerlo: **Indicadores → Volumen (barras)**, o Ajustes → Gráfico → Volumen.
+
+**La altura se ajusta sola.** Puedes estirar o encoger las barras arrastrando los números de la derecha del panel. Al cambiar de temporalidad o de par vuelven a ajustarse solas, para que se vean enteras. Si quieres volver al ajuste automático sin cambiar nada, haz doble clic en esos números.
+
+**Línea del volumen medio.** Es la línea fina amarilla que cruza las barras: el volumen medio de **las velas que ves en ese momento**. Si mueves el gráfico o haces zoom, se calcula otra vez. El número sale al lado de «Volumen», como **media visible**.
+
+**¿Para qué sirve?** Para saber de un vistazo si una vela tiene mucho o poco volumen: si la barra pasa la línea, más de lo normal; si se queda debajo, menos. La vela en curso no cuenta para la media, porque todavía no ha terminado. Se quita en la ruedita de **Volumen**.
 
 También sale en **Indicadores → En el gráfico**, con los mismos botones.
 
@@ -5401,7 +5407,7 @@ const IND_DEFS = [
 const IND_INFO = {
   volbars:{es:'Las barras de volumen de siempre: cuánto se negoció en cada vela.',
     para:'Para saber si un movimiento va en serio. Si el precio se mueve con mucho volumen, hay mucha gente detrás; si se mueve con poco, es más fácil que se deshaga.',
-    leer:['Barra verde: la vela cerró subiendo. Barra roja: cerró bajando.', 'Compara cada barra con las de al lado: lo que importa es si es más alta de lo normal.', 'Con su botón de ajustes le pones una línea de media o lo llevas a la parte baja del gráfico.']},
+    leer:['Barra verde: la vela cerró subiendo. Barra roja: cerró bajando.', 'Compara cada barra con las de al lado: lo que importa es si es más alta de lo normal.', 'La línea fina amarilla es el volumen medio de las velas que ves en pantalla: barra por encima, más volumen de lo normal; por debajo, menos.', 'Con su botón de ajustes quitas esa línea, le pones una media móvil o lo llevas a la parte baja del gráfico.']},
   direccion:{es:'Un cartel que dice hacia dónde va el mercado en una temporalidad mayor, y una flecha «E» (entrada) cuando el precio retrocede.',
     para:'Para elegir el lado (largo o corto) y esperar un momento mejor para entrar, en vez de perseguir el precio.',
     leer:['Cartel: alcista, bajista o sin tendencia, cuántas de las 7 reglas lo apoyan y desde cuándo. Son las mismas 7 reglas del panel «Tendencia BTC» (impulso de 20, 60 y 120 velas, rupturas de 20 y 55 y cruces de EMA 20/100 y 50/200) y solo usa velas cerradas.', 'Qué temporalidad mira: en 1m–5m la de 1h, en 15m–30m la de 4h, en 1h–4h la diaria y en diario la semanal.', 'Flecha «E»: sale al cerrar la vela cuando el RSI 14 pasa de 60 en tendencia bajista, o baja de 40 en tendencia alcista.', 'La combinación que mejor salió en el estudio es «Siempre dirección diaria y entrada en 1h» (≈ +0,2 % a 24 h).'],
@@ -5875,7 +5881,7 @@ function volLegendHtml(idx){
   const b = idx != null && bars[idx] ? bars[idx] : bars[bars.length - 1], hid = !!cfg.volHide;
   const v = b && b.volume != null && !hid ? `<span style="color:${b.close >= b.open ? 'var(--up)' : 'var(--down)'}">${fmtVol(b.volume)}</span>` : '';
   const ma = cfg.volMa && !hid && VOLMA.vals ? VOLMA.vals[idx != null && bars[idx] ? idx : bars.length - 1] : null;
-  return `<span class="ileg${hid ? ' hid' : ''}" data-vol="1"><span class="in" data-act="cfg">Volumen${cfg.volMa ? ' · media ' + (+cfg.volMaLen || 20) : ''}</span> ${v}${ma != null ? ` <span style="color:#2962ff">${fmtVol(ma)}</span>` : ''}`
+  return `<span class="ileg${hid ? ' hid' : ''}" data-vol="1"><span class="in" data-act="cfg">Volumen${cfg.volMa ? ' · media ' + (+cfg.volMaLen || 20) : ''}</span> ${v}${ma != null ? ` <span style="color:#2962ff">${fmtVol(ma)}</span>` : ''}${!hid && VOLAVG.v != null ? ` <span style="color:${VOLAVG.color}">media visible ${fmtVol(VOLAVG.v)}</span>` : ''}`
     + `<span class="ib"><button data-act="eye" title="${hid ? 'Mostrar' : 'Ocultar'}" aria-label="${hid ? 'Mostrar el volumen' : 'Ocultar el volumen'}">${eyeSvg}</button>`
     + `<button data-act="info" title="¿Qué es y para qué sirve?" aria-label="¿Qué es y para qué sirve?" aria-haspopup="dialog">${infoSvg}</button><button data-act="cfg" title="Ajustes del volumen" aria-label="Ajustes del volumen">${gearSvg}</button><button data-act="del" title="Quitar el volumen" aria-label="Quitar el volumen">${xSvg}</button></span></span>`;
 }
@@ -6014,6 +6020,31 @@ function volMaSync(){
   const n = Math.max(2, Math.min(200, +cfg.volMaLen || 20)); VOLMA.vals = TA.sma(bars.map(b => b.volume || 0), n);
   VOLMA.s.setData(bars.map((b, i) => VOLMA.vals[i] != null ? {time:b.time, value:VOLMA.vals[i]} : {time:b.time}));
 }
+// En directo: la media móvil sigue con la vela en curso sin volver a calcularlo todo
+function volMaTick(){
+  const i = bars.length - 1, n = Math.max(2, Math.min(200, +cfg.volMaLen || 20)); if (!VOLMA.s || !VOLMA.vals || i < n - 1) return;
+  let t = 0; for (let k = i - n + 1; k <= i; k++) t += bars[k].volume || 0;
+  VOLMA.vals[i] = t/n; VOLMA.s.update({time:bars[i].time, value:t/n});
+}
+// 1.145.0: línea fina con el volumen medio de las velas que se ven en pantalla (cfg.volAvg, encendida si no se ha tocado).
+// La vela en curso no cuenta: lleva solo parte de su volumen y bajaría la media.
+const VOLAVG = {line:null, v:null, raf:0, color:'#f0b429'};
+function volAvgCalc(){
+  const r = chart.timeScale().getVisibleLogicalRange(); if (!r || !bars.length) return null;
+  let a = Math.max(0, Math.ceil(r.from)), b = Math.min(bars.length - 1, Math.floor(r.to)), t = 0, n = 0;
+  if (b === bars.length - 1 && !bars[b].closed) b--;
+  for (; a <= b; a++) if (bars[a].volume != null){ t += bars[a].volume; n++; }
+  return n && t > 0 ? t/n : null;
+}
+function volAvgSync(){
+  const v = cfg.vol && !cfg.volHide && cfg.volAvg !== false ? volAvgCalc() : null, was = VOLAVG.v; VOLAVG.v = v;
+  if (v == null){ if (VOLAVG.line){ volume.removePriceLine(VOLAVG.line); VOLAVG.line = null; } }
+  else if (!VOLAVG.line) VOLAVG.line = volume.createPriceLine({price:v, color:VOLAVG.color, lineWidth:1, lineStyle:LW.LineStyle.Solid, axisLabelVisible:false, title:''});
+  else if (v !== was) VOLAVG.line.applyOptions({price:v});
+  return v !== was;
+}
+// Al mover el gráfico o hacer zoom cambian las velas que se ven: se recalcula una vez por fotograma
+chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (!VOLAVG.raf) VOLAVG.raf = requestAnimationFrame(() => { VOLAVG.raf = 0; if (volAvgSync()) updateLegend(hovering ? LEG.p : null); }); });
 function volSet(ch){ Object.assign(cfg, ch); store.save(cfg); if ($('volOn')) $('volOn').checked = !!cfg.vol; if ($('volPaneOn')) $('volPaneOn').checked = !!cfg.volPane; if (bars.length) renderAll(); else rebuildIndSeries(); updateLegend(null); }
 function volAct(act, btn){
   if (act === 'eye') volSet({volHide:!cfg.volHide});
@@ -6027,12 +6058,13 @@ function volCfgOpen(anchor){
     document.addEventListener('pointerdown', e => { if (!m.hidden && !m.contains(e.target) && !e.target.closest('[data-vol]')) m.hidden = true; }, true);
     addEventListener('keydown', e => { if (e.key === 'Escape') m.hidden = true; });
     m.addEventListener('change', e => { const t = e.target;
-      if (t.id === 'vcPane') volSet({volPane:t.checked}); if (t.id === 'vcMa') volSet({volMa:t.checked});
+      if (t.id === 'vcPane') volSet({volPane:t.checked}); if (t.id === 'vcMa') volSet({volMa:t.checked}); if (t.id === 'vcAvg') volSet({volAvg:t.checked});
       if (t.id === 'vcLen'){ const v = Math.max(2, Math.min(200, Math.round(+t.value) || 20)); t.value = v; volSet({volMaLen:v}); } });
     m.addEventListener('click', e => { if (e.target.id === 'vcOk') m.hidden = true; }); }
   m.innerHTML = `<h4>Volumen</h4><p class="note">¿Para qué sirve? Cuánto se negoció en cada vela: un movimiento con volumen alto es más fiable. Con la media ves de un vistazo si el volumen de ahora es alto o bajo.</p>
     <label class="vcR"><input type="checkbox" id="vcPane"${cfg.volPane ? ' checked' : ''}> En su propio panel (debajo de las velas)</label>
-    <label class="vcR"><input type="checkbox" id="vcMa"${cfg.volMa ? ' checked' : ''}> Línea de la media de <input type="number" id="vcLen" min="2" max="200" value="${+cfg.volMaLen || 20}" class="num"> velas</label>
+    <label class="vcR"><input type="checkbox" id="vcAvg"${cfg.volAvg !== false ? ' checked' : ''}> Línea fina con el volumen medio de las velas que ves</label>
+    <label class="vcR"><input type="checkbox" id="vcMa"${cfg.volMa ? ' checked' : ''}> Media móvil de <input type="number" id="vcLen" min="2" max="200" value="${+cfg.volMaLen || 20}" class="num"> velas</label>
     <div class="vcB"><button id="vcOk" class="pri">Listo</button></div>`;
   m.hidden = false;
   const r = (anchor || $('legend')).getBoundingClientRect();
@@ -9480,7 +9512,7 @@ function renderAll(){
   try{ volume.applyOptions({visible:!cfg.volHide}); }catch(e){}
   volume.setData(cfg.vol ? bars.map(b => ({time:b.time, value:b.volume, color:volColor(b)})) : []);
   renderInds();
-  try{ volMaSync(); }catch(e){}
+  try{ volMaSync(); volAvgSync(); }catch(e){}
   recomputeOverlays();
   updateHeader(); updateLegend(null);
   if (cfg.scripts && cfg.scripts.length) scrRunAll();
@@ -9564,6 +9596,7 @@ function onTick(c){
   if (window.CMP) CMP.tick();
   if (bxLines.length) bxTick();
   if (cfg.vol) volume.update({time:c.time, value:c.volume, color:volColor(c)});
+  if (cfg.vol){ volMaTick(); volAvgSync(); }
 
   tickInds();
   scrTick(structureChanged);
@@ -9718,8 +9751,10 @@ function loadError(e){
 }
 // Al cambiar de par o de mercado, la escala de precios vuelve a ser automática: si la habías movido a mano, se quedaría en los precios del par anterior.
 // Con el mismo par (otra temporalidad, recargar) se respeta como la dejaste.
-let scaleKey = '';
+let scaleKey = '', volTf = '';
 function autoScaleOnNewPair(){
+  // El volumen de 1m y el de 1h no se parecen en nada: su panel se ajusta solo también al cambiar de temporalidad.
+  if (cfg.tf !== volTf){ volTf = cfg.tf; if (VOLP.on) try{ volume.priceScale().applyOptions({autoScale:true}); }catch(e){} }
   const key = cfg.market + ':' + cfg.symbol; if (key === scaleKey) return;
   scaleKey = key;
   chart.panes().forEach((p, k) => { try{ chart.priceScale('right', k).applyOptions({autoScale:true}); }catch(e){} });
